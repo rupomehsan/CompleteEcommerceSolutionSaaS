@@ -1,0 +1,31 @@
+diff a/resources/js/backend/Views/Layouts/Partials/Sidebar/Index.vue b/resources/js/backend/Views/Layouts/Partials/Sidebar/Index.vue	(rejected hunks)
+@@ -205,6 +205,29 @@
+         :route_name="`AllDeliveryArea`"
+         :search_query="search_query"
+       />
++
++      <!-- SaaS: billing, shop setup, custom domain -->
++      <side-bar-single-menu
++        v-if="has_permission('billing-manage')"
++        :icon="`zmdi zmdi-card`"
++        :menu_title="`বিলিং ও প্ল্যান`"
++        :route_name="`SaasBilling`"
++        :search_query="search_query"
++      />
++      <side-bar-single-menu
++        v-if="has_permission('settings-edit')"
++        :icon="`zmdi zmdi-flag`"
++        :menu_title="`শপ সেটআপ`"
++        :route_name="`SaasOnboarding`"
++        :search_query="search_query"
++      />
++      <side-bar-single-menu
++        v-if="has_permission('settings-edit')"
++        :icon="`zmdi zmdi-globe`"
++        :menu_title="`কাস্টম ডোমেইন`"
++        :route_name="`SaasDomains`"
++        :search_query="search_query"
++      />
+     </ul>
+ 
+     <!-- No results state -->

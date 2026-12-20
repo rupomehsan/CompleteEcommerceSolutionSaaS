@@ -1,0 +1,360 @@
+/* ==========================================================================
+   Design tokens
+   --------------------------------------------------------------------------
+   - Light is the default. Dark overrides live under [data-theme="dark"].
+   - Accent colours are swapped with [data-accent] on <html>.
+   - Sidebar colours are independent ([data-sidebar]) so a dark sidebar can
+     sit inside a light workspace.
+   - Every theme attribute lives on <html>, so a theme switch is a single
+     attribute change: no per-element classes, no transitions.
+   - The "legacy aliases" block keeps older components (which read
+     --bg-card, --text-primary, …) working unchanged.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Typography ------------------------------------------------------ */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  /* ---- Shape ----------------------------------------------------------- */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 999px;
+
+  /* ---- Layout ---------------------------------------------------------- */
+  --sidebar-w: 264px;
+  --sidebar-w-collapsed: 72px;
+  --topbar-h: 64px;
+  --content-pad: 24px;
+
+  /* ---- Motion ---------------------------------------------------------- */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --dur-slow: 260ms;
+
+  /* ---- Layers ---------------------------------------------------------- */
+  --z-sticky: 5;
+  --z-dropdown: 1000;
+  --z-topbar: 1020;
+  --z-sidebar: 1030;
+  --z-backdrop: 1040;
+  --z-sidebar-mobile: 1045;
+  --z-drawer-backdrop: 1054;
+  --z-drawer: 1055;
+  --z-popover: 1058;
+
+  /* ---- Neutrals -------------------------------------------------------- */
+  --bg-main: #f5f6fa;
+  --surface: #ffffff;
+  --surface-2: #f8f9fb;
+  --surface-3: #eef0f4;
+  --surface-elevated: #ffffff;
+  --input-bg: #ffffff;
+  --input-hover-border: #c4cad6;
+  --border: #e5e7ed;
+  --border-soft: #eff1f5;
+  --border-strong: #d6dae3;
+  --text: #101828;
+  --text-2: #344054;
+  --text-3: #667085;
+  --text-4: #98a2b3;
+  --overlay: rgb(16 24 40 / 0.45);
+  --scrollbar: #cfd4dd;
+  --scrollbar-hover: #aab2c0;
+  --table-hover: #f8f9fb;
+  --skeleton: #eceef3;
+  --skeleton-shine: #f6f7fa;
+
+  /* ---- Accent: indigo (default) --------------------------------------- */
+  --primary-rgb: 79 70 229;
+  --primary-hover-rgb: 67 56 202;
+  --primary-fg-rgb: 79 70 229;
+  --primary-chart-rgb: 79 70 229;
+  --on-primary: #ffffff;
+
+  /* ---- Semantic -------------------------------------------------------- */
+  --success-rgb: 22 163 74;
+  --success-fg-rgb: 21 128 61;
+  --warning-rgb: 217 119 6;
+  --warning-fg-rgb: 180 83 9;
+  --danger-rgb: 220 38 38;
+  --danger-fg-rgb: 185 28 28;
+  --info-rgb: 2 132 199;
+  --info-fg-rgb: 3 105 161;
+  --violet-rgb: 124 58 237;
+  --violet-fg-rgb: 109 40 217;
+  --neutral-rgb: 100 116 139;
+  --neutral-fg-rgb: 71 84 103;
+
+  --soft-alpha: 0.1;
+  --soft-alpha-strong: 0.16;
+  --ring-alpha: 0.28;
+
+  /* ---- Elevation ------------------------------------------------------- */
+  --shadow-xs: 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-md: 0 4px 10px -2px rgb(16 24 40 / 0.08), 0 2px 4px -2px rgb(16 24 40 / 0.05);
+  --shadow-lg: 0 12px 28px -6px rgb(16 24 40 / 0.14), 0 4px 10px -4px rgb(16 24 40 / 0.06);
+  --shadow-xl: 0 24px 48px -12px rgb(16 24 40 / 0.24);
+
+  /* ---- Sidebar (light) ------------------------------------------------- */
+  --sb-bg: #ffffff;
+  --sb-border: var(--border);
+  --sb-text: #475467;
+  --sb-text-strong: #101828;
+  --sb-icon: #667085;
+  --sb-muted: #98a2b3;
+  --sb-hover: #f2f4f7;
+  --sb-line: #e4e7ec;
+  --sb-input-bg: #f4f5f8;
+  --sb-input-border: transparent;
+  --sb-kbd-border: #e4e7ec;
+
+  /* ---- Topbar ---------------------------------------------------------- */
+  --tb-bg: rgb(255 255 255 / 0.86);
+  --tb-border: var(--border);
+
+  /* Chevron used by native <select> elements */
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M6 8l4 4 4-4' stroke='%23667085' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* ==========================================================================
+   Dark theme
+   ========================================================================== */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-main: #0b0f17;
+  --surface: #111722;
+  --surface-2: #161d2a;
+  --surface-3: #1e2736;
+  --surface-elevated: #151c28;
+  --input-bg: #0e141e;
+  --input-hover-border: #3a475c;
+  --border: #232c3b;
+  --border-soft: #1b2331;
+  --border-strong: #2e3a4d;
+  --text: #e8ecf3;
+  --text-2: #c3cad7;
+  --text-3: #8f9aad;
+  --text-4: #657189;
+  --overlay: rgb(2 6 14 / 0.66);
+  --scrollbar: #2c3748;
+  --scrollbar-hover: #3c495e;
+  --table-hover: #151c28;
+  --skeleton: #1a2230;
+  --skeleton-shine: #222c3c;
+
+  --success-rgb: 34 197 94;
+  --success-fg-rgb: 74 222 128;
+  --warning-rgb: 245 158 11;
+  --warning-fg-rgb: 251 191 36;
+  --danger-rgb: 239 68 68;
+  --danger-fg-rgb: 248 113 113;
+  --info-rgb: 14 165 233;
+  --info-fg-rgb: 56 189 248;
+  --violet-rgb: 139 92 246;
+  --violet-fg-rgb: 167 139 250;
+  --neutral-rgb: 148 163 184;
+  --neutral-fg-rgb: 203 213 225;
+
+  --soft-alpha: 0.14;
+  --soft-alpha-strong: 0.22;
+  --ring-alpha: 0.42;
+
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35), 0 1px 3px rgb(0 0 0 / 0.25);
+  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 14px 32px -8px rgb(0 0 0 / 0.6);
+  --shadow-xl: 0 24px 56px -12px rgb(0 0 0 / 0.7);
+
+  --sb-bg: #111722;
+  --sb-border: #1f2734;
+  --sb-text: #aab4c4;
+  --sb-text-strong: #eef1f6;
+  --sb-icon: #8390a5;
+  --sb-muted: #5f6b80;
+  --sb-hover: rgb(255 255 255 / 0.05);
+  --sb-line: #253043;
+  --sb-input-bg: #0c111a;
+  --sb-input-border: #1f2734;
+  --sb-kbd-border: #2a3445;
+
+  --tb-bg: rgb(17 23 34 / 0.84);
+  --tb-border: #1f2734;
+
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M6 8l4 4 4-4' stroke='%238f9aad' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* ==========================================================================
+   Sidebar variants
+   ========================================================================== */
+[data-sidebar="dark"] {
+  --sb-bg: #0f172a;
+  --sb-border: #0f172a;
+  --sb-text: #a3aec2;
+  --sb-text-strong: #f8fafc;
+  --sb-icon: #8592a8;
+  --sb-muted: #5b677d;
+  --sb-hover: rgb(255 255 255 / 0.06);
+  --sb-line: #253149;
+  --sb-input-bg: rgb(255 255 255 / 0.06);
+  --sb-input-border: transparent;
+  --sb-kbd-border: rgb(255 255 255 / 0.12);
+}
+
+[data-theme="dark"][data-sidebar="dark"] {
+  --sb-bg: #080c13;
+  --sb-border: #161d29;
+}
+
+/* ==========================================================================
+   Accent presets (light values first, dark refinements after)
+   ========================================================================== */
+[data-accent="blue"] {
+  --primary-rgb: 37 99 235;
+  --primary-hover-rgb: 29 78 216;
+  --primary-fg-rgb: 37 99 235;
+  --primary-chart-rgb: 37 99 235;
+}
+[data-accent="violet"] {
+  --primary-rgb: 124 58 237;
+  --primary-hover-rgb: 109 40 217;
+  --primary-fg-rgb: 124 58 237;
+  --primary-chart-rgb: 124 58 237;
+}
+[data-accent="emerald"] {
+  --primary-rgb: 4 120 87;
+  --primary-hover-rgb: 6 95 70;
+  --primary-fg-rgb: 4 120 87;
+  --primary-chart-rgb: 5 150 105;
+}
+[data-accent="rose"] {
+  --primary-rgb: 225 29 72;
+  --primary-hover-rgb: 190 18 60;
+  --primary-fg-rgb: 225 29 72;
+  --primary-chart-rgb: 225 29 72;
+}
+[data-accent="orange"] {
+  --primary-rgb: 194 65 12;
+  --primary-hover-rgb: 154 52 18;
+  --primary-fg-rgb: 194 65 12;
+  --primary-chart-rgb: 234 88 12;
+}
+
+[data-theme="dark"] {
+  --primary-hover-rgb: 99 102 241;
+  --primary-fg-rgb: 165 180 252;
+  --primary-chart-rgb: 129 140 248;
+}
+[data-theme="dark"][data-accent="blue"] {
+  --primary-hover-rgb: 59 130 246;
+  --primary-fg-rgb: 147 197 253;
+  --primary-chart-rgb: 96 165 250;
+}
+[data-theme="dark"][data-accent="violet"] {
+  --primary-hover-rgb: 139 92 246;
+  --primary-fg-rgb: 196 181 253;
+  --primary-chart-rgb: 167 139 250;
+}
+[data-theme="dark"][data-accent="emerald"] {
+  --primary-hover-rgb: 5 150 105;
+  --primary-fg-rgb: 110 231 183;
+  --primary-chart-rgb: 52 211 153;
+}
+[data-theme="dark"][data-accent="rose"] {
+  --primary-hover-rgb: 244 63 94;
+  --primary-fg-rgb: 253 164 175;
+  --primary-chart-rgb: 251 113 133;
+}
+[data-theme="dark"][data-accent="orange"] {
+  --primary-hover-rgb: 234 88 12;
+  --primary-fg-rgb: 253 186 116;
+  --primary-chart-rgb: 251 146 60;
+}
+
+/* ==========================================================================
+   Derived tokens — declared on every theme selector so they always resolve
+   against the -rgb channels of the same element (<html>).
+   ========================================================================== */
+:root,
+[data-theme],
+[data-accent],
+[data-sidebar] {
+  --primary: rgb(var(--primary-rgb));
+  --primary-hover: rgb(var(--primary-hover-rgb));
+  --primary-fg: rgb(var(--primary-fg-rgb));
+  --primary-soft: rgb(var(--primary-rgb) / var(--soft-alpha));
+  --primary-soft-2: rgb(var(--primary-rgb) / var(--soft-alpha-strong));
+  --primary-ring: rgb(var(--primary-rgb) / var(--ring-alpha));
+  --focus-ring: 0 0 0 3px var(--primary-ring);
+
+  --success: rgb(var(--success-rgb));
+  --success-fg: rgb(var(--success-fg-rgb));
+  --warning: rgb(var(--warning-rgb));
+  --warning-fg: rgb(var(--warning-fg-rgb));
+  --danger: rgb(var(--danger-rgb));
+  --danger-fg: rgb(var(--danger-fg-rgb));
+  --info: rgb(var(--info-rgb));
+  --info-fg: rgb(var(--info-fg-rgb));
+
+  --link: var(--primary-fg);
+  --link-hover: var(--primary-hover);
+
+  --sb-active-bg: var(--primary-soft);
+  --sb-active-text: var(--primary-fg);
+
+  /* ---- Legacy aliases (do not remove: used by existing modules) -------- */
+  --bg-card: var(--surface);
+  --bg-input: var(--input-bg);
+  --bg-hover: var(--surface-2);
+  --bg-disabled: var(--surface-3);
+  --text-primary: var(--text);
+  --text-secondary: var(--text-2);
+  --text-tertiary: var(--text-3);
+  --text-light: var(--text-4);
+  --border-color: var(--border);
+  --border-light: var(--border-soft);
+  --border-dark: var(--border-strong);
+  --sidebar-bg: var(--sb-bg);
+  --navbar-bg: var(--surface);
+  --table-header-bg: var(--surface-2);
+  --table-row-hover: var(--table-hover);
+  --table-active-row-bg: var(--primary-soft);
+  --table-active-text: var(--text);
+  --table-action-btn-bg: var(--surface-2);
+  --dropdown-bg: var(--surface-elevated);
+  --modal-bg: var(--surface-elevated);
+  --form-bg: var(--surface);
+  --primary-color: var(--primary);
+  --success-color: var(--success);
+  --danger-color: var(--danger);
+  --warning-color: var(--warning);
+  --info-color: var(--info);
+}
+
+[data-theme="dark"] {
+  --link-hover: rgb(var(--primary-fg-rgb) / 0.8);
+  --sb-active-text: var(--primary-fg);
+}
+
+[data-sidebar="dark"] {
+  --sb-active-bg: rgb(var(--primary-rgb) / 0.24);
+  --sb-active-text: #ffffff;
+}
+
+@media (max-width: 767.98px) {
+  :root {
+    --content-pad: 16px;
+  }
+}

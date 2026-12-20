@@ -1,0 +1,6 @@
+# crontab -u www-data -e
+# Laravel scheduler: billing lifecycle, domain checks (see app/Console/Kernel.php)
+* * * * * cd /var/www/saas && php artisan schedule:run >> /dev/null 2>&1
+
+# Nightly backup at 02:30 (see backup.sh)
+30 2 * * * /var/www/saas/deploy/saas/backup.sh >> /var/log/saas-backup.log 2>&1

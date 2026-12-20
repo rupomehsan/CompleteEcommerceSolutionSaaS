@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laravel → Multi-tenant SaaS: পুনর্ব্যবহারযোগ্য গাইড</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7fb;--surface:#fff;--ink:#0f172a;--muted:#475569;--soft:#64748b;--line:#e2e8f0;--accent:#0f766e;--accent-2:#14b8a6;--accent-soft:#e6fffa;--blue-soft:#eff6ff;--amber-soft:#fffbeb;--red-soft:#fef2f2;--green-soft:#f0fdf4;--code-bg:#0b1220;--code-ink:#dbe4f0}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;font-size:16px;line-height:1.75;color:var(--ink);background:var(--bg)}
+code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.85em;background:#eef2f7;padding:.1em .38em;border-radius:5px;color:#0f3d3a;word-break:break-word}
+a{color:var(--accent)}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow:auto;background:var(--surface);border-right:1px solid var(--line);padding:24px 16px 40px}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:16px}
+.brand .logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#1e3a8a);display:grid;place-items:center;color:#fff;font-weight:700}
+.brand b{display:block;font-size:15px;line-height:1.2}.brand small{color:var(--soft);font-size:12.5px}
+nav a{display:block;padding:5px 10px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:14.5px;line-height:1.45}
+nav a:hover{background:#f1f5f9;color:var(--ink)}
+nav a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav a.sub{padding-left:24px;font-size:13.5px}
+main{padding:36px clamp(16px,4.5vw,60px) 80px;max-width:1100px}
+.hero{background:linear-gradient(135deg,#0f766e,#1e3a8a);color:#fff;border-radius:18px;padding:34px clamp(20px,4vw,42px);margin-bottom:28px}
+.hero h1{margin:0 0 10px;font-size:clamp(25px,3.3vw,34px);line-height:1.3}
+.hero p{margin:0 0 10px;opacity:.94;max-width:840px}
+.hero .meta{font-size:13.5px;opacity:.85}
+.hero code{background:rgba(255,255,255,.16);color:#fff}
+section.doc{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px clamp(16px,3.4vw,36px);margin-bottom:24px;scroll-margin-top:12px}
+h2{font-size:24px;margin:0 0 6px;display:flex;align-items:center;gap:12px}
+h2 .num{flex:none;width:36px;height:36px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:16px}
+h2 + .lead{color:var(--muted);margin:0 0 18px}
+h3{font-size:19px;margin:28px 0 10px;scroll-margin-top:12px}
+h4{font-size:16.5px;margin:20px 0 8px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:3px 0}
+.callout{border-radius:12px;padding:13px 16px 13px 48px;margin:14px 0;position:relative;border:1px solid}
+.callout::before{position:absolute;left:15px;top:13px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff}
+.callout.ok{background:var(--green-soft);border-color:#bbf7d0}.callout.ok::before{content:"✓";background:#16a34a}
+.callout.info{background:var(--blue-soft);border-color:#bfdbfe}.callout.info::before{content:"i";background:#2563eb}
+.callout.warn{background:var(--amber-soft);border-color:#fde68a}.callout.warn::before{content:"!";background:#d97706}
+.callout.danger{background:var(--red-soft);border-color:#fecaca}.callout.danger::before{content:"✕";background:#dc2626}
+.callout p:last-child,.callout ul:last-child{margin-bottom:0}
+.grid{display:grid;gap:14px}.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}
+.card h4{margin:0 0 6px;font-size:16px}.card p{margin:0;color:var(--muted);font-size:15px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--accent);line-height:1.2}.stat span{font-size:13.5px;color:var(--muted)}
+.table-wrap{overflow-x:auto;margin:12px 0 18px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:620px}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#f8fafc;font-weight:600;color:#334155}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.tag.copy{background:#dcfce7;color:#166534}.tag.ns{background:#dbeafe;color:#1e40af}.tag.adapt{background:#fef3c7;color:#92400e}.tag.proj{background:#fee2e2;color:#991b1b}
+details.code{margin:10px 0 14px;border:1px solid #1e293b;border-radius:12px;background:var(--code-bg);overflow:hidden}
+details.code summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;padding:9px 14px;background:#111a2e;color:#cbd5e1;font-family:"JetBrains Mono",Consolas,monospace;font-size:13px}
+details.code summary::-webkit-details-marker{display:none}
+details.code summary::before{content:"▸";color:#64748b;margin-right:6px}
+details.code[open] summary::before{content:"▾"}
+details.code .fname{flex:1}
+details.code .meta{color:#64748b;white-space:nowrap}
+.code-tools{display:flex;justify-content:flex-end;padding:6px 10px 0}
+.code-tools button,.pre-wrap button{background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:6px;font-size:12px;padding:2px 10px;cursor:pointer;font-family:inherit}
+pre{margin:0;padding:12px 16px 16px;overflow-x:auto;color:var(--code-ink);font-family:"JetBrains Mono",Consolas,monospace;font-size:12.8px;line-height:1.6;tab-size:4}
+pre code{background:none;padding:0;color:inherit;font-size:inherit;word-break:normal}
+.pre-wrap{position:relative;margin:10px 0 16px;border-radius:12px;background:var(--code-bg);border:1px solid #1e293b}
+.pre-wrap button{position:absolute;top:8px;right:8px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:12px 0 16px}
+.flow .node{flex:1 1 150px;border:1.5px solid #cbd5e1;border-radius:12px;padding:10px 12px;font-size:14px;background:#fff}
+.flow .node b{display:block;font-size:14.5px}.flow .node small{color:var(--soft);font-size:12.5px;display:block}
+.flow .node.hl{border-color:var(--accent);background:var(--accent-soft)}
+.flow .arrow{align-self:center;color:#94a3b8;font-weight:700;font-size:20px}
+footer{text-align:center;color:var(--soft);font-size:13px;margin-top:24px}
+@media (max-width:980px){.layout{grid-template-columns:1fr}aside{position:relative;height:auto}nav a.sub{display:none}}
+@media print{aside,.code-tools,.pre-wrap button{display:none}.layout{display:block}details.code{break-inside:auto}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="brand"><div class="logo">S</div><div><b>SaaS Playbook</b><small>Laravel → Multi-tenant</small></div></div>
+  <nav id="toc">
+    <a href="#use">০. কীভাবে ব্যবহার করবেন</a>
+    <a href="#result">১. ফলাফল এক নজরে</a>
+    <a href="#concept">২. মূল ধারণা</a>
+    <a href="#arch">৩. আর্কিটেকচার</a>
+    <a href="#domain">৪. ডোমেইন পরিকল্পনা</a>
+    <a href="#kit">৫. কোর কিট (কোড)</a>
+    <a class="sub" href="#kit-core">৫.১ Tenancy কোর</a>
+    <a class="sub" href="#kit-mw">৫.২ Middleware</a>
+    <a class="sub" href="#kit-db">৫.৩ সেন্ট্রাল ডাটাবেস</a>
+    <a class="sub" href="#kit-signup">৫.৪ সাইনআপ ও প্রভিশনিং</a>
+    <a class="sub" href="#kit-billing">৫.৫ বিলিং ও পেমেন্ট</a>
+    <a class="sub" href="#kit-platform">৫.৬ প্ল্যাটফর্ম অ্যাডমিন</a>
+    <a class="sub" href="#kit-domains">৫.৭ কাস্টম ডোমেইন</a>
+    <a class="sub" href="#kit-cmd">৫.৮ কমান্ড ও জব</a>
+    <a class="sub" href="#kit-test">৫.৯ টেস্ট</a>
+    <a href="#adapt">৬. প্রজেক্ট অনুযায়ী বদলানো</a>
+    <a href="#phases">৭. ধাপে ধাপে বাস্তবায়ন</a>
+    <a href="#testing">৮. টেস্টিং কৌশল</a>
+    <a href="#deploy">৯. ডিপ্লয় রানবুক</a>
+    <a href="#lessons">১০. শেখা শিক্ষা ও ফাঁদ</a>
+    <a href="#ref">১১. রেফারেন্স</a>
+    <a href="#ref-project">১২. রেফারেন্স প্রজেক্টের অবস্থা</a>
+  </nav>
+</aside>
+
+<main>
+<header class="hero">
+  <h1>Laravel প্রজেক্টকে Multi-tenant SaaS বানানোর পুনর্ব্যবহারযোগ্য গাইড</h1>
+  <p>এটা পরিকল্পনা না, <b>বাস্তবে বানানো, টেস্ট করা আর লাইভ সার্ভারে চালু</b> করা একটা সিস্টেমের ডকুমেন্টেশন। কোর কিটের সব কোড সরাসরি রিপোজিটরি থেকে বসানো, তাই অন্য প্রজেক্টে কপি করে ব্যবহার করা যায়। সাথের <a href="saas-pipeline.html" style="color:#fff;text-decoration:underline">পাইপলাইন</a> ফাইলে ধাপে ধাপে চেকলিস্ট আছে।</p>
+  <div class="meta">রেফারেন্স প্রজেক্ট: Single-Page Single-Item Ecommerce (Laravel 10 · Vue 3 · Passport) · কোর কিট: <!--STATS--> · তৈরি: <!--BUILT_AT--></div>
+</header>
+
+<!-- ============================ 0. USE ============================ -->
+<section class="doc" id="use">
+  <h2><span class="num">০</span>কীভাবে ব্যবহার করবেন</h2>
+  <p class="lead">দুটো ডকুমেন্ট একসাথে কাজ করে।</p>
+  <div class="grid g3">
+    <div class="card"><h4>📘 এই গাইড</h4><p><b>কী আর কেন।</b> আর্কিটেকচার, আসল কোড, কোন অংশ প্রজেক্ট অনুযায়ী বদলাতে হবে, ডিপ্লয় কমান্ড আর বাস্তবে পাওয়া সমস্যা।</p></div>
+    <div class="card"><h4>✅ <a href="saas-pipeline.html">saas-pipeline.html</a></h4><p><b>কখন কী করবেন।</b> ৩১টি ফিচার আর ২৫০-এর বেশি চেকলিস্ট আইটেম। আগের ফিচারের টেস্ট পাস না হলে পরেরটা খোলে না।</p></div>
+    <div class="card"><h4>🧰 <code>docs/saas-kit/tools/</code></h4><p><b>স্বয়ংক্রিয় টুল।</b> সব মডেলে trait বসানো, migration-এ <code>tenant_id</code> যোগ, ঝুঁকিপূর্ণ কোয়েরি খোঁজা আর auth ছাড়া রাউট খোঁজা।</p></div>
+  </div>
+  <h3>নতুন প্রজেক্টে শুরু করার ক্রম</h3>
+  <ol>
+    <li>পুরো <code>docs/</code> ফোল্ডার নতুন প্রজেক্টে কপি করুন।</li>
+    <li><code>saas-pipeline.html</code> খুলে <b>"নতুন প্রজেক্ট"</b> বাটনে প্রজেক্টের নাম দিন। তাহলে আলাদা, খালি একটা চেকলিস্ট শুরু হবে।</li>
+    <li>এই গাইডের <a href="#domain">ডোমেইন পরিকল্পনা</a> আর <a href="#adapt">প্রজেক্ট অনুযায়ী বদলানো</a> অংশ পড়ে নিন। এখানেই সময় সবচেয়ে বেশি যায়।</li>
+    <li><code>bash docs/saas-kit/tools/find_tenant_risks.sh</code> আর <code>php docs/saas-kit/tools/find_open_write_routes.php</code> চালিয়ে প্রজেক্টের ঝুঁকির তালিকা বানান।</li>
+    <li>পাইপলাইনের ফেজ ০ থেকে শুরু করুন। প্রতিটি ফিচারের কোড <a href="#kit">কোর কিট</a> থেকে নিন।</li>
+  </ol>
+  <div class="callout info"><p><b>গাইড আপডেট:</b> কোড বদলালে <code>php docs/_build/build-guide.php</code> চালান। গাইডের সব কোড ব্লক নিজে থেকে রিপোজিটরির সাথে মিলে যাবে। লেখা বদলাতে হলে <code>docs/_build/guide.template.html</code> এডিট করুন। পুরনো পরিকল্পনা-সংস্করণ রাখা আছে <code>docs/archive/</code>-এ।</p></div>
+</section>
+
+<!-- ============================ 1. RESULT ============================ -->
+<section class="doc" id="result">
+  <h2><span class="num">১</span>ফলাফল এক নজরে</h2>
+  <p class="lead">রেফারেন্স প্রজেক্টে যা তৈরি ও যাচাই করা হয়েছে।</p>
+  <div class="grid g4">
+    <div class="stat"><b>১০</b><span>ফেজ (০–৯)</span></div>
+    <div class="stat"><b>৩৭</b><span>মডেল শপ-ভিত্তিক (৩৮টি টেবিল)</span></div>
+    <div class="stat"><b>১১১</b><span>অটোমেটেড টেস্ট</span></div>
+    <div class="stat"><b>লাইভ</b><span>aaPanel VPS, wildcard SSL</span></div>
+  </div>
+  <div class="table-wrap"><table>
+    <tr><th>ক্ষমতা</th><th>কীভাবে</th></tr>
+    <tr><td>ডাটা আইসোলেশন</td><td><code>BelongsToTenant</code> global scope, fail-closed। কোনো শপ জানা না থাকলে কোয়েরি কিছুই ফেরত দেয় না।</td></tr>
+    <tr><td>শপ চেনা</td><td>host থেকে: <code>{slug}.base</code> অথবা যাচাই করা কাস্টম ডোমেইন</td></tr>
+    <tr><td>সাইনআপ</td><td>প্ল্যান বাছাই, slug চেক, ইমেইল OTP, শপ প্রভিশনিং (queue), তারপর এককালীন অটো-লগইন লিংক</td></tr>
+    <tr><td>বিলিং</td><td>ইনভয়েস দিয়ে চলে। bKash/Nagad TrxID দিলে ম্যানুয়ালি যাচাই হয়, আর SSLCommerz IPN দিলে নিজে থেকে। একই পেমেন্ট দুবার এলেও একবারই ধরা হয় (idempotent)।</td></tr>
+    <tr><td>লাইফসাইকেল</td><td>trialing → active → past_due → suspended → cancelled → purge। প্রতিদিনের ৫টি scheduler কমান্ড এটা চালায়।</td></tr>
+    <tr><td>প্ল্যান লিমিট</td><td>প্রোডাক্ট, স্টাফ, স্টোরেজ, মাসিক অর্ডারের সীমা (soft)। কিছু ফিচার প্ল্যান অনুযায়ী খোলে, যেমন কাস্টম ডোমেইন আর ব্র্যান্ডিং ছাড়া।</td></tr>
+    <tr><td>প্ল্যাটফর্ম অ্যাডমিন</td><td>আলাদা Vue SPA, Sanctum লগইন। মেট্রিক্স, শপ, প্ল্যান, ইনভয়েস রিভিউ, impersonate আর অডিট লগ।</td></tr>
+    <tr><td>কাস্টম ডোমেইন</td><td>TXT রেকর্ড দিয়ে যাচাই। Caddy-র "ask" endpoint থাকায় শুধু যাচাই করা ডোমেইনেরই SSL তৈরি হয়।</td></tr>
+    <tr><td>অপারেশন</td><td>প্রতিটি শপের জন্য আলাদা rate limit, স্টোরেজ কোটা, ডাটা এক্সপোর্ট, <code>/health</code> আর job ফেল হলে অ্যালার্ট</td></tr>
+    <tr><td>পুরনো ডাটা</td><td><code>saas:adopt-existing-shop</code>: SaaS-এর আগের ডাটাবেসকে একটা শপে পরিণত করে। আসল ব্যাকআপে চালিয়ে যাচাই করা।</td></tr>
+  </table></div>
+</section>
+
+<!-- ============================ 2. CONCEPT ============================ -->
+<section class="doc" id="concept">
+  <h2><span class="num">২</span>মূল ধারণা</h2>
+  <div class="grid g3">
+    <div class="card"><h4>👑 Platform owner</h4><p>প্ল্যান ঠিক করেন, পেমেন্ট নেন, সব শপ দেখেন। কাজ করেন <code>platform.base</code>-এ, <b>central মোডে</b>।</p></div>
+    <div class="card"><h4>🏪 Tenant (মার্চেন্ট)</h4><p>নিজের শপের ডাটা শুধু নিজে দেখেন, <code>{slug}.base</code> বা নিজের ডোমেইনে।</p></div>
+    <div class="card"><h4>🛒 Customer</h4><p>শপে গিয়ে অর্ডার দেন। পেছনে যে SaaS চলছে, তা জানতেই পারেন না।</p></div>
+  </div>
+  <h3>তিনটি context, পুরো ডিজাইন এর উপর দাঁড়িয়ে</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Context</th><th>কখন</th><th>BelongsToTenant কোয়েরি</th><th>নতুন row তৈরি</th></tr>
+    <tr><td><b>tenant</b></td><td>শপের ডোমেইনে রিকোয়েস্ট, <code>runAs()</code>, queued job</td><td><code>WHERE tenant_id = ?</code></td><td>tenant_id নিজে থেকে বসে</td></tr>
+    <tr><td><b>central</b></td><td>প্ল্যাটফর্ম অ্যাডমিন API, <code>runCentral()</code></td><td>কোনো ফিল্টার নেই (সব শপ)</td><td>tenant_id হাতে দিতে হবে</td></tr>
+    <tr><td><b>none</b></td><td>central host-এ সাধারণ রিকোয়েস্ট, artisan, টেস্ট</td><td>কিছুই আসবে না (fail-closed)</td><td>exception</td></tr>
+  </table></div>
+  <div class="callout ok"><p><b>কেন fail-closed:</b> কোথাও tenant সেট করতে ভুলে গেলে fail-open পদ্ধতিতে সব শপের ডাটা ফাঁস হয়ে যায়। fail-closed পদ্ধতিতে কিছুই আসে না। ভুলটা চোখে পড়ে, কিন্তু কোনো ডাটা লিক হয় না।</p></div>
+</section>
+
+<!-- ============================ 3. ARCH ============================ -->
+<section class="doc" id="arch">
+  <h2><span class="num">৩</span>আর্কিটেকচার</h2>
+  <h3>রিকোয়েস্টের পথ</h3>
+  <div class="flow">
+    <div class="node"><b>DNS</b><small>*.base → সার্ভার, কাস্টম ডোমেইন CNAME/A</small></div><div class="arrow">→</div>
+    <div class="node"><b>Nginx / Caddy</b><small>wildcard SSL, exact server_name আগে মেলে</small></div><div class="arrow">→</div>
+    <div class="node hl"><b>IdentifyTenant</b><small>global middleware: host → tenant, push/pop context</small></div><div class="arrow">→</div>
+    <div class="node"><b>api গ্রুপ</b><small>RestrictDemoUser · FlushTenantCache · EnsureSubscriptionActive · EnsureStorageQuota</small></div><div class="arrow">→</div>
+    <div class="node hl"><b>Model</b><small>BelongsToTenant: WHERE tenant_id</small></div>
+  </div>
+  <h3>Queue-এর পথ: job নিজে থেকে শপ মনে রাখে</h3>
+  <div class="flow">
+    <div class="node"><b>dispatch()</b><small>tenant context-এর ভেতরে</small></div><div class="arrow">→</div>
+    <div class="node hl"><b>createPayloadUsing</b><small>payload-এ tenant_id যোগ হয়</small></div><div class="arrow">→</div>
+    <div class="node"><b>Worker / sync</b><small>Queue::before → push(tenant)</small></div><div class="arrow">→</div>
+    <div class="node"><b>job চলে</b><small>শপের context-এ</small></div><div class="arrow">→</div>
+    <div class="node"><b>Queue::after</b><small>pop(): আগের context ফেরত</small></div>
+  </div>
+  <div class="callout warn"><p>sync driver-এও <code>JobProcessing</code> ইভেন্ট আসে, আর সেটা রিকোয়েস্টের মাঝখানেই। তাই job শুরুর আগে "context মুছে ফেলা" ভুল, এতে রিকোয়েস্টের বাকি অংশ শপ হারিয়ে ফেলে। সঠিক উপায় হলো stack-এ <b>push/pop</b> করা।</p></div>
+  <h3>ফোল্ডার কাঠামো (রেফারেন্স প্রজেক্ট)</h3>
+  <div class="pre-wrap"><button type="button">কপি</button><pre><code>app/Tenancy/                  TenantManager, Concerns/BelongsToTenant, Billing, PlanLimits, MagicLink, DomainVerifier, TenantData
+app/Http/Middleware/          IdentifyTenant, EnsureCentralDomain, EnsurePlatformAdmin, EnsureSubscriptionActive,
+                              EnsurePlanFeature, EnsureStorageQuota, FlushTenantCache
+app/Payments/                 PaymentGateway, PaymentResult, PaymentManager, SslCommerzGateway
+app/Console/Commands/Saas/    trial reminders, renewal invoices, past-due, suspend, purge, verify-domains, export, adopt
+app/Jobs/                     ProvisionTenantContent, NotifyPlanLimitReached
+config/tenancy.php, config/payment.php
+Modules/Helpers/HelperFiles/TenancyHelpers.php     tenancy(), tenant(), tenant_key(), tenant_url(), central_url(), tenant_upload_path(), tenant_exists()
+Modules/Management/SaaSManagement/                 Plan, Tenant, Subscription, PlatformAdmin, Signup (migrations, models, controllers, routes)
+resources/js/platform/                             প্ল্যাটফর্ম অ্যাডমিন SPA
+resources/js/backend/Views/Management/Saas/        বিলিং, অনবোর্ডিং, ডোমেইন পেজ, SaasBanner
+resources/js/frontend/Pages/Saas/Signup.vue        সাইনআপ
+resources/views/saas/                              মার্কেটিং হোম, নীতিমালা, ম্যাজিক লগইন, শপ বন্ধ পেজ
+tests/TenancyTestCase.php, tests/Feature/Saas/     ১১১টি টেস্টের বড় অংশ
+deploy/saas/                                       nginx, Caddyfile, supervisor, cron, backup, README</code></pre></div>
+</section>
+
+<!-- ============================ 4. DOMAIN ============================ -->
+<section class="doc" id="domain">
+  <h2><span class="num">৪</span>ডোমেইন পরিকল্পনা: শুরুতেই সিদ্ধান্ত নিন</h2>
+  <div class="table-wrap"><table>
+    <tr><th>বিকল্প</th><th>উদাহরণ</th><th>কখন</th><th>.env</th></tr>
+    <tr><td><b>আলাদা ডোমেইন</b> (সবচেয়ে পরিষ্কার)</td><td>শপ <code>{slug}.brand.com</code>, প্ল্যাটফর্ম <code>brand.com</code></td><td>নতুন ব্র্যান্ড</td><td><code>TENANCY_BASE_DOMAIN=brand.com</code></td></tr>
+    <tr><td><b>বিদ্যমান ডোমেইনের নিচে</b> (রেফারেন্স প্রজেক্ট)</td><td>শপ <code>{slug}.softvanta.info</code>, প্ল্যাটফর্ম <code>app.</code> আর <code>platform.</code>; মূল ডোমেইনে অন্য সাইট</td><td>একই সার্ভারে অন্য প্রজেক্টও চলছে</td><td><code>TENANCY_CENTRAL_URL=https://app.…</code>, <code>TENANCY_CENTRAL_DOMAINS=app.…,platform.…</code></td></tr>
+    <tr><td><b>দুই ধাপ নিচে</b></td><td><code>{slug}.shop.example.com</code></td><td>এড়িয়ে চলুন</td><td>Cloudflare-এর ফ্রি SSL এটা কভার করে না</td></tr>
+  </table></div>
+  <div class="callout danger"><p><b>Wildcard DNS সব নাম ধরে ফেলে।</b> <code>*.base</code> চালু করার আগে সার্ভারের সব <code>server_name</code> আর DNS রেকর্ডের তালিকা বানিয়ে <code>TENANCY_RESERVED_SLUGS</code>-এ দিন, যেমন <code>ecom,lexicon,mail</code>। রেফারেন্স প্রজেক্টে <code>myvocab.</code>-এর কোনো vhost ছিল না, তাই সেটা চুপচাপ SaaS-এ চলে আসছিল।</p></div>
+  <div class="pre-wrap"><button type="button">কপি</button><pre><code># সার্ভারে কোন কোন নাম আগেই ব্যবহার হচ্ছে (aaPanel)
+grep -h server_name /www/server/panel/vhost/nginx/*.conf | tr -s ' ;' '\n' | grep -v server_name | sort -u</code></pre></div>
+</section>
+
+<!-- ============================ 5. KIT ============================ -->
+<section class="doc" id="kit">
+  <h2><span class="num">৫</span>কোর কিট: আসল কোড</h2>
+  <p class="lead">প্রতিটি ফাইলের পাশে লেবেল দেওয়া আছে, নতুন প্রজেক্টে কতটা বদলাতে হবে:
+    <span class="tag copy">হুবহু</span> সরাসরি কপি করা যায় ·
+    <span class="tag ns">namespace</span> শুধু মডেলের namespace বা path বদলাতে হবে ·
+    <span class="tag adapt">মানিয়ে নিন</span> প্রজেক্টের মডেল বা ফিল্ড অনুযায়ী বদলাতে হবে ·
+    <span class="tag proj">উদাহরণ</span> রেফারেন্স প্রজেক্টের নিজস্ব, শুধু ধারণা নিন</p>
+  <div class="callout info"><p>এখানে মডেলের namespace <code>Modules\Management\SaaSManagement\…\Model</code>। সাধারণ Laravel প্রজেক্টে এগুলো রাখুন <code>App\Models\Tenant</code>, <code>App\Models\Plan</code> ইত্যাদি নামে, আর import-গুলো সেই অনুযায়ী বদলে নিন।</p></div>
+
+  <h3 id="kit-core">৫.১ Tenancy কোর</h3>
+  <div class="table-wrap"><table>
+    <tr><th>ফাইল</th><th>কাজ</th><th></th></tr>
+    <tr><td><code>app/Tenancy/TenantManager.php</code></td><td>বর্তমান শপ, central মোড, runAs/runCentral, push/pop</td><td><span class="tag ns">namespace</span></td></tr>
+    <tr><td><code>app/Tenancy/Concerns/BelongsToTenant.php</code></td><td>global scope (fail-closed), creating hook, tenant_id বদলানো বন্ধ</td><td><span class="tag ns">namespace</span></td></tr>
+    <tr><td><code>TenancyHelpers.php</code></td><td>tenancy(), tenant(), tenant_key(), tenant_url(), central_url(), tenant_upload_path(), tenant_exists()</td><td><span class="tag copy">হুবহু</span> (composer files-এ যোগ করুন)</td></tr>
+    <tr><td><code>config/tenancy.php</code></td><td>ডোমেইন, সংরক্ষিত নাম, ট্রায়াল/গ্রেস, seeder তালিকা</td><td><span class="tag adapt">মানিয়ে নিন</span> (seeder তালিকা)</td></tr>
+    <tr><td><code>AppServiceProvider</code></td><td>singleton, tenant-aware queue, job ফেল হলে অ্যালার্ট</td><td><span class="tag copy">হুবহু</span></td></tr>
+  </table></div>
+  <!--CODE:app/Tenancy/TenantManager.php-->
+  <!--CODE:app/Tenancy/Concerns/BelongsToTenant.php-->
+  <!--CODE:Modules/Helpers/HelperFiles/TenancyHelpers.php-->
+  <!--CODE:config/tenancy.php-->
+  <!--CODE:app/Providers/AppServiceProvider.php-->
+  <!--CODE:Modules/Helpers/CommandFiles/Tenancy/TenancyStubs.php-->
+
+  <h3 id="kit-mw">৫.২ Middleware</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Middleware</th><th>কোথায়</th><th>কাজ</th></tr>
+    <tr><td><code>IdentifyTenant</code></td><td>global, TrustProxies-এর পরে</td><td>host থেকে tenant বের করে। অজানা হলে 404, বন্ধ স্টোরফ্রন্টে 402। push/pop করে।</td></tr>
+    <tr><td><code>EnsureCentralDomain</code></td><td>alias <code>central</code></td><td>সাইনআপ, মার্কেটিং আর IPN যেন শপের ডোমেইনে না চলে</td></tr>
+    <tr><td><code>EnsurePlatformAdmin</code></td><td>alias <code>platform</code></td><td>Sanctum দিয়ে PlatformAdmin চেক, তারপর central মোড</td></tr>
+    <tr><td><code>EnsureSubscriptionActive</code></td><td>api গ্রুপ</td><td>suspended শপে শুধু পড়া যায়, তবে বিলিং খোলা থাকে (402)</td></tr>
+    <tr><td><code>EnsurePlanFeature</code></td><td>alias <code>plan.feature:x</code></td><td>প্ল্যানে ফিচার না থাকলে 403 <code>plan_feature</code></td></tr>
+    <tr><td><code>EnsureStorageQuota</code></td><td>api গ্রুপ</td><td>ফাইল আপলোডের আগে <code>limits.storage_mb</code> চেক</td></tr>
+    <tr><td><code>FlushTenantCache</code></td><td>api গ্রুপ</td><td>অ্যাডমিন কিছু লিখলে শপের cache মোছে (bulk update-সহ)</td></tr>
+  </table></div>
+  <!--CODE:app/Http/Middleware/IdentifyTenant.php|open-->
+  <!--CODE:app/Http/Middleware/EnsureCentralDomain.php-->
+  <!--CODE:app/Http/Middleware/EnsurePlatformAdmin.php-->
+  <!--CODE:app/Http/Middleware/EnsureSubscriptionActive.php-->
+  <!--CODE:app/Http/Middleware/EnsurePlanFeature.php-->
+  <!--CODE:app/Http/Middleware/EnsureStorageQuota.php-->
+  <!--CODE:app/Http/Middleware/FlushTenantCache.php-->
+  <!--CODE:app/Http/Kernel.php-->
+
+  <h3 id="kit-db">৫.৩ সেন্ট্রাল ডাটাবেস</h3>
+  <p><b>সেন্ট্রাল টেবিলে</b> কোনো Global Scope থাকে না: plans, tenants, tenant_domains, subscriptions, invoices, platform_admins, platform_audit_logs। subscriptions আর invoices-এ <code>tenant_id</code> থাকলেও সেগুলো সেন্ট্রাল মডেল, তাই মার্চেন্টের পেজে হাতে <code>where('tenant_id', …)</code> দিয়ে ফিল্টার করতে হয়।</p>
+  <!--CODE:Modules/Management/SaaSManagement/Plan/Database/Migrations/2026_12_19_000001_create_plans_table.php-->
+  <!--CODE:Modules/Management/SaaSManagement/Tenant/Database/Migrations/2026_12_19_000002_create_tenants_table.php-->
+  <!--CODE:Modules/Management/SaaSManagement/Subscription/Database/Migrations/2026_12_19_000003_create_subscriptions_table.php-->
+  <!--CODE:Modules/Management/SaaSManagement/Subscription/Database/Migrations/2026_12_20_000001_add_billing_fields_to_invoices_table.php-->
+  <!--CODE:Modules/Management/SaaSManagement/PlatformAdmin/Database/Migrations/2026_12_19_000004_create_platform_admins_table.php-->
+  <!--CODE:Modules/Management/SaaSManagement/PlatformAdmin/Database/Migrations/2026_12_20_000002_create_platform_audit_logs_table.php-->
+  <!--CODE:Modules/Management/SaaSManagement/Tenant/Database/Migrations/2026_12_21_000001_add_tenant_id_to_legacy_tables.php-->
+  <!--CODE:Modules/Management/SaaSManagement/Tenant/Database/Models/Model.php-->
+  <!--CODE:Modules/Management/SaaSManagement/Tenant/Database/Models/TenantDomainModel.php-->
+  <!--CODE:Modules/Management/SaaSManagement/Plan/Database/Models/Model.php-->
+  <!--CODE:Modules/Management/SaaSManagement/Plan/Database/Seeders/Seeder.php-->
+  <!--CODE:Modules/Management/SaaSManagement/Subscription/Database/Models/Model.php-->
+  <!--CODE:Modules/Management/SaaSManagement/Subscription/Database/Models/InvoiceModel.php-->
+  <!--CODE:Modules/Management/SaaSManagement/PlatformAdmin/Database/Models/Model.php-->
+  <!--CODE:Modules/Management/SaaSManagement/PlatformAdmin/Database/Models/AuditLogModel.php-->
+  <!--CODE:database/factories/TenantFactory.php-->
+
+  <h3 id="kit-signup">৫.৪ সাইনআপ ও প্রভিশনিং</h3>
+  <div class="flow">
+    <div class="node"><b>check-slug</b><small>regex · সংরক্ষিত নাম · unique</small></div><div class="arrow">→</div>
+    <div class="node"><b>send-otp</b><small>otp_codes, tenant_id NULL</small></div><div class="arrow">→</div>
+    <div class="node hl"><b>RegisterTenant</b><small>transaction: tenant, domain, রোল, owner, subscription</small></div><div class="arrow">→</div>
+    <div class="node"><b>ProvisionTenantContent</b><small>queue: provision_seeders, তারপর trialing</small></div><div class="arrow">→</div>
+    <div class="node hl"><b>MagicLink</b><small>relative signed, ৫ মিনিট, একবারই</small></div>
+  </div>
+  <div class="callout warn"><p><b>দুই ধরনের seeder আলাদা রাখুন।</b> <code>demo_seeders</code>-এ থাকবে পরিচিত পাসওয়ার্ডের ডেমো অ্যাকাউন্ট, শুধু লোকালের জন্য। <code>provision_seeders</code>-এ থাকবে নতুন শপের ডিফল্ট কনটেন্ট। seeder-এ হার্ডকোড করা id (<code>role_id =&gt; 1</code>) চলবে না, প্রতিটি শপে id আলাদা হয়।</p></div>
+  <!--CODE:Modules/Management/SaaSManagement/Tenant/Actions/RegisterTenant.php-->
+  <!--CODE:app/Jobs/ProvisionTenantContent.php-->
+  <!--CODE:app/Tenancy/MagicLink.php-->
+  <!--CODE:Modules/Management/SaaSManagement/Tenant/Controller/MagicLoginController.php-->
+  <!--CODE:Modules/Management/SaaSManagement/Signup/Controller/Controller.php-->
+  <!--CODE:Modules/Management/SaaSManagement/Signup/Routes/Route.php-->
+  <!--CODE:database/seeders/DatabaseSeeder.php-->
+
+  <h3 id="kit-billing">৫.৫ বিলিং ও পেমেন্ট</h3>
+  <div class="table-wrap"><table>
+    <tr><th>অবস্থা</th><th>স্টোরফ্রন্ট</th><th>অ্যাডমিন</th><th>কে বদলায়</th></tr>
+    <tr><td>pending</td><td>বন্ধ</td><td>বন্ধ</td><td>RegisterTenant, তারপর প্রভিশনিং শেষে trialing</td></tr>
+    <tr><td>trialing</td><td>চালু</td><td>সব + ব্যানার</td><td>ট্রায়াল শেষে পেমেন্ট না হলে <code>saas:suspend-overdue</code></td></tr>
+    <tr><td>active</td><td>চালু</td><td>সব</td><td><code>Billing::markPaid()</code></td></tr>
+    <tr><td>past_due</td><td>চালু</td><td>সব + লাল ব্যানার</td><td><code>saas:mark-past-due</code></td></tr>
+    <tr><td>suspended</td><td>402</td><td>শুধু পড়া ও বিলিং</td><td>গ্রেস শেষে <code>saas:suspend-overdue</code>, অথবা প্ল্যাটফর্ম অ্যাডমিন</td></tr>
+    <tr><td>cancelled</td><td>বন্ধ</td><td>শুধু এক্সপোর্ট</td><td>cancel_at পার হলে, অথবা অনেকদিন সাসপেন্ড থাকলে। পরে <code>purge --force</code></td></tr>
+  </table></div>
+  <!--CODE:app/Tenancy/Billing.php|open-->
+  <!--CODE:app/Tenancy/PlanLimits.php-->
+  <!--CODE:Modules/Management/SaaSManagement/Tenant/Controller/ShopController.php-->
+  <!--CODE:Modules/Management/SaaSManagement/Tenant/Routes/Route.php-->
+  <!--CODE:config/payment.php-->
+  <!--CODE:app/Payments/PaymentGateway.php-->
+  <!--CODE:app/Payments/PaymentResult.php-->
+  <!--CODE:app/Payments/PaymentManager.php-->
+  <!--CODE:app/Payments/SslCommerzGateway.php-->
+  <!--CODE:Modules/Management/SaaSManagement/Subscription/Controller/PaymentController.php-->
+
+  <h3 id="kit-platform">৫.৬ প্ল্যাটফর্ম অ্যাডমিন</h3>
+  <p>API চলে শুধু <code>platform.base</code>-এ (<code>Route::domain</code>)। লগইন হয় Sanctum token দিয়ে। শপের ইউজাররা Passport ব্যবহার করেন, তাই দুই ধরনের লগইন কখনো মিশে যায় না। SPA-এর কোড আছে <code>resources/js/platform/</code>-এ (Vue 3 + vue-router + axios), আর <code>vite.config.js</code>-এ এটার জন্য আলাদা একটা input যোগ করতে হয়।</p>
+  <!--CODE:Modules/Management/SaaSManagement/PlatformAdmin/Routes/Route.php-->
+  <!--CODE:Modules/Management/SaaSManagement/PlatformAdmin/Controller/Controller.php-->
+  <!--CODE:Modules/Management/SaaSManagement/PlatformAdmin/Controller/TenantAdminController.php-->
+  <!--CODE:Modules/Management/SaaSManagement/PlatformAdmin/Controller/PlanAdminController.php-->
+  <!--CODE:Modules/Management/SaaSManagement/PlatformAdmin/Controller/InvoiceAdminController.php-->
+  <!--CODE:Modules/Management/SaaSManagement/PlatformAdmin/Controller/MetricsController.php-->
+  <!--CODE:Modules/Management/SaaSManagement/PlatformAdmin/Controller/HealthController.php-->
+  <!--CODE:resources/js/platform/api.js-->
+  <!--CODE:resources/js/platform/app.js-->
+
+  <h3 id="kit-domains">৫.৭ কাস্টম ডোমেইন</h3>
+  <!--CODE:app/Tenancy/DomainVerifier.php-->
+  <!--CODE:Modules/Management/SaaSManagement/Tenant/Controller/DomainController.php-->
+  <!--CODE:Modules/Management/SaaSManagement/Tenant/Controller/TlsCheckController.php-->
+
+  <h3 id="kit-cmd">৫.৮ কমান্ড ও জব</h3>
+  <div class="table-wrap"><table>
+    <tr><th>কমান্ড</th><th>কখন</th><th>কাজ</th></tr>
+    <tr><td><code>saas:send-trial-reminders</code></td><td>প্রতিদিন ০৯:০০</td><td>ট্রায়াল শেষের ৩ দিন ও ১ দিন আগে ইমেইল, একবারই</td></tr>
+    <tr><td><code>saas:generate-renewal-invoices</code></td><td>প্রতিদিন ০০:১০</td><td>৩ দিনের মধ্যে মেয়াদ শেষ হলে ইনভয়েস, একটার বেশি নয়</td></tr>
+    <tr><td><code>saas:mark-past-due</code></td><td>প্রতিদিন ০০:২০</td><td>বাতিলের তারিখ পার হলে cancelled; মেয়াদ শেষ অথচ পেমেন্ট নেই হলে past_due</td></tr>
+    <tr><td><code>saas:suspend-overdue</code></td><td>প্রতিদিন ০০:৩০</td><td>গ্রেস বা ট্রায়াল শেষ হলে suspended</td></tr>
+    <tr><td><code>saas:purge-cancelled</code></td><td>সাপ্তাহিক</td><td>শুধু রিপোর্ট দেয়। <code>--force</code> দিলে তবেই ডাটা মোছে।</td></tr>
+    <tr><td><code>saas:verify-domains</code></td><td>প্রতি ১০ মিনিটে</td><td>যাচাই বাকি থাকা কাস্টম ডোমেইনের DNS আবার চেক</td></tr>
+    <tr><td><code>saas:export-tenant {slug}</code></td><td>হাতে</td><td>একটা শপের সব ডাটা JSON-এ</td></tr>
+    <tr><td><code>saas:adopt-existing-shop</code></td><td>একবার</td><td>SaaS-এর আগের ডাটাবেসকে একটা শপে পরিণত করে (<code>--dry-run</code> আছে)</td></tr>
+  </table></div>
+  <!--CODE:app/Console/Commands/Saas/SaasCommand.php-->
+  <!--CODE:app/Console/Commands/Saas/SendTrialReminders.php-->
+  <!--CODE:app/Console/Commands/Saas/GenerateRenewalInvoices.php-->
+  <!--CODE:app/Console/Commands/Saas/MarkPastDue.php-->
+  <!--CODE:app/Console/Commands/Saas/SuspendOverdue.php-->
+  <!--CODE:app/Console/Commands/Saas/PurgeCancelled.php-->
+  <!--CODE:app/Console/Commands/Saas/VerifyDomains.php-->
+  <!--CODE:app/Console/Commands/Saas/ExportTenant.php-->
+  <!--CODE:app/Console/Commands/Saas/AdoptExistingShop.php-->
+  <!--CODE:app/Tenancy/TenantData.php-->
+  <!--CODE:app/Jobs/NotifyPlanLimitReached.php-->
+  <!--CODE:app/Console/Kernel.php-->
+
+  <h3 id="kit-test">৫.৯ টেস্ট</h3>
+  <!--CODE:tests/CreatesApplication.php-->
+  <!--CODE:tests/TenancyTestCase.php-->
+  <!--CODE:tests/Feature/Saas/AllModelsIsolationTest.php|open-->
+</section>
+
+<!-- ============================ 6. ADAPT ============================ -->
+<section class="doc" id="adapt">
+  <h2><span class="num">৬</span>প্রজেক্ট অনুযায়ী যা বদলাতে হবে</h2>
+  <p class="lead">কোর কিট প্রায় হুবহু কপি করা যায়। আসল কাজ হলো নিচের তালিকা ধরে প্রজেক্টের নিজস্ব কোড ঠিক করা।</p>
+  <h3>১. আগে ঝুঁকির তালিকা বানান</h3>
+  <div class="pre-wrap"><button type="button">কপি</button><pre><code>bash docs/saas-kit/tools/find_tenant_risks.sh app Modules      # raw query, truncate, unique:/exists:, cache, require_once, client price
+php docs/saas-kit/tools/find_open_write_routes.php               # auth ছাড়া POST/PUT/DELETE রাউট</code></pre></div>
+  <h3>২. চেকলিস্ট</h3>
+  <div class="table-wrap"><table>
+    <tr><th>#</th><th>কী</th><th>কীভাবে খুঁজবেন</th><th>সমাধান</th></tr>
+    <tr><td>1</td><td>সব বিজনেস মডেলে trait</td><td><code>grep -rl "extends Model"</code></td><td><code>php docs/saas-kit/tools/add_tenant_trait.php "&lt;glob&gt;" --skip=…</code>। সেন্ট্রাল মডেল আর permission বাদ দিন।</td></tr>
+    <tr><td>2</td><td>টেবিলে tenant_id</td><td>migration ফাইল</td><td>নতুন DB হলে <code>add_tenant_column.php</code>; লাইভ DB হলে legacy migration</td></tr>
+    <tr><td>3</td><td>unique ইনডেক্স শপ-ভিত্তিক</td><td><code>-&gt;unique(</code></td><td><code>unique(['tenant_id','email'])</code>, কোড/slug-এর ক্ষেত্রেও একইভাবে</td></tr>
+    <tr><td>4</td><td>Raw কোয়েরি</td><td><code>DB::table</code></td><td>হাতে <code>-&gt;where('tenant_id', tenancy()-&gt;id())</code> আর insert-এ tenant_id</td></tr>
+    <tr><td>5</td><td>Validation</td><td><code>unique:</code> <code>exists:</code></td><td><code>Rule::unique()-&gt;where('tenant_id', …)</code>, আর foreign id-র জন্য <code>tenant_exists('table')</code></td></tr>
+    <tr><td>6</td><td>Seeder</td><td><code>truncate()</code>, হার্ডকোড id</td><td>truncate সরান; id খুঁজে নিন (<code>Role::where('serial_no',1)</code>)</td></tr>
+    <tr><td>7</td><td>ফাইল আপলোড</td><td>আপলোড helper</td><td>path-এর জন্য <code>tenant_upload_path()</code></td></tr>
+    <tr><td>8</td><td>Cache</td><td><code>Cache::</code></td><td>key-এর জন্য <code>tenant_key()</code>, আর লেখার পরে flush</td></tr>
+    <tr><td>9</td><td>রাউট লোডিং</td><td><code>require_once</code> রাউটে</td><td>শুধু <code>require</code>/<code>include</code> ব্যবহার করুন, আর একই রাউট ফাইল দুবার লোড করা বন্ধ করুন</td></tr>
+    <tr><td>10</td><td>অনুমতি</td><td>open routes টুল</td><td>অ্যাডমিন-ধরনের সব write রাউটে <code>auth</code> + permission</td></tr>
+    <tr><td>11</td><td>দামের হিসাব</td><td>public checkout</td><td>সার্ভারে আবার হিসাব করুন, ক্লায়েন্টের দামে বিশ্বাস করবেন না</td></tr>
+    <tr><td>12</td><td>লগইন ও permission</td><td>auth middleware</td><td>user-এর tenant_id আর বর্তমান শপ মিলিয়ে দেখুন; সুপারঅ্যাডমিন bypass শুধু নিজের শপে</td></tr>
+    <tr><td>13</td><td>এক জায়গার CMS বা হোমপেজ</td><td>"latest()-&gt;first()"</td><td>scope দিয়ে নিজে থেকে ঠিক হয়; cache থাকলে per-tenant key</td></tr>
+    <tr><td>14</td><td>ফ্রন্টএন্ড</td><td>axios interceptor</td><td>402 এলে বিলিং পেজে, <code>plan_limit</code> এলে আপগ্রেড মেসেজ; বিলিং, অনবোর্ডিং ও ডোমেইন পেজ</td></tr>
+    <tr><td>15</td><td>লিগ্যাসি ডাটা</td><td>লাইভ DB</td><td>legacy migration-এর টেবিল তালিকা, তারপর <code>adopt --dry-run</code> করে দেখা, তারপর আসল adopt</td></tr>
+    <tr><td>16</td><td>ডোমেইন</td><td>সার্ভারের vhost</td><td><code>TENANCY_RESERVED_SLUGS</code>, <code>TENANCY_CENTRAL_URL</code></td></tr>
+  </table></div>
+  <h3>৩. টুলস</h3>
+  <!--CODE:docs/saas-kit/tools/find_tenant_risks.sh-->
+  <!--CODE:docs/saas-kit/tools/find_open_write_routes.php-->
+  <!--CODE:docs/saas-kit/tools/add_tenant_trait.php-->
+  <!--CODE:docs/saas-kit/tools/add_tenant_column.php-->
+  <h3>৪. রেফারেন্স প্রজেক্টের উদাহরণ</h3>
+  <p><span class="tag proj">উদাহরণ</span> আগে অর্ডারের দাম ক্লায়েন্ট পাঠাত। এখন সার্ভারে হিসাব হয়, আর মাসিক অর্ডারে soft limit আছে।</p>
+  <!--CODE:Modules/Controllers/Frontend/PublicOrderController.php-->
+  <!--CODE:Modules/Controllers/Frontend/HomePageCmsController.php-->
+  <!--CODE:app/Http/Middleware/CheckPermission.php-->
+</section>
+
+<!-- ============================ 7. PHASES ============================ -->
+<section class="doc" id="phases">
+  <h2><span class="num">৭</span>ধাপে ধাপে বাস্তবায়ন</h2>
+  <p class="lead">বিস্তারিত চেকলিস্ট আছে <a href="saas-pipeline.html">পাইপলাইনে</a>। এখানে প্রতিটি ফেজ কী, কোথায় করতে হয় আর কীভাবে প্রমাণ হয় যে শেষ হয়েছে।</p>
+  <div class="table-wrap"><table>
+    <tr><th>ফেজ</th><th>কাজ</th><th>প্রমাণ (টেস্ট)</th><th>রেফারেন্সে সময়</th></tr>
+    <tr><td>০</td><td>ব্যাকআপ, ব্রাঞ্চ, দামের হিসাব সার্ভারে, লিগ্যাসি কোড সরানো, seeder-এর truncate সরানো</td><td>PlaceOrderPriceTest</td><td>অর্ধেক দিন</td></tr>
+    <tr><td>১</td><td>config, সেন্ট্রাল টেবিল, TenantManager, IdentifyTenant</td><td>TenantManagerTest, IdentifyTenantTest</td><td>অর্ধেক দিন</td></tr>
+    <tr><td>২</td><td>trait, tenant_id, raw কোয়েরি, validation, আপলোড, cache, জেনারেটর</td><td>Product/Module/AllModels Isolation, RawQueryAndValidation, UploadAndCache</td><td>১ দিন</td></tr>
+    <tr><td>৩</td><td>শপ-ভিত্তিক রোল, লগইন আইসোলেশন, প্ল্যাটফর্ম অ্যাডমিন guard</td><td>AuthIsolationTest, PlatformAdminTest</td><td>অর্ধেক দিন</td></tr>
+    <tr><td>৪</td><td>সাইনআপ, প্রভিশনিং, ম্যাজিক লিংক, অনবোর্ডিং</td><td>SignupTest, MagicLoginAndOnboardingTest</td><td>১ দিন</td></tr>
+    <tr><td>৫</td><td>প্ল্যান লিমিট, সাবস্ক্রিপশন গেট, বিলিং, scheduler, ম্যানুয়াল পেমেন্ট</td><td>PlanLimits, Billing, SubscriptionLifecycle</td><td>১ দিন</td></tr>
+    <tr><td>৬</td><td>প্ল্যাটফর্ম SPA, মেট্রিক্স, impersonate, অডিট</td><td>PlatformPanelTest</td><td>১ দিন</td></tr>
+    <tr><td>৭</td><td>কাস্টম ডোমেইন, TLS ask, পেমেন্ট গেটওয়ে, সার্ভার</td><td>CustomDomainTest, PaymentGatewayTest</td><td>১ দিন + সার্ভার</td></tr>
+    <tr><td>৮</td><td>rate limit, স্টোরেজ কোটা, এক্সপোর্ট, health, অ্যালার্ট, worker, cron</td><td>InfrastructureTest</td><td>অর্ধেক দিন</td></tr>
+    <tr><td>৯</td><td>সব মডেলের টেস্ট, CI, লিগ্যাসি adopt, নীতিমালা, মার্কেটিং</td><td>AllModelsIsolation, AdoptExistingShop, MarketingHome</td><td>১ দিন</td></tr>
+  </table></div>
+  <div class="callout info"><p>রেফারেন্স প্রজেক্টে কোডের কাজ মোট প্রায় ৮–১০ দিনের সমান হয়েছে, কারণ কোর কিট তখন শূন্য থেকে বানাতে হয়েছিল। নতুন প্রজেক্টে কিট আগে থেকেই আছে, তাই মূল কাজ হবে <a href="#adapt">প্রজেক্ট অনুযায়ী বদলানো</a> আর টেস্ট।</p></div>
+</section>
+
+<!-- ============================ 8. TESTING ============================ -->
+<section class="doc" id="testing">
+  <h2><span class="num">৮</span>টেস্টিং কৌশল</h2>
+  <ul>
+    <li><b>আলাদা টেস্ট ডাটাবেস:</b> <code>phpunit.xml</code>-এ <code>DB_DATABASE=…_test</code> (<code>force="true"</code>)। <code>CreatesApplication</code> যাচাই করে নেয় নামের শেষে <code>_test</code> আছে কি না, না থাকলে টেস্ট চলতেই চায় না। এতে dev বা প্রোডাকশন DB ভুল করে মুছে যাওয়া অসম্ভব হয়।</li>
+    <li><b>TenancyTestCase:</b> একবার migration চালায়, প্রতিটি টেস্ট transaction-এর ভেতরে রাখে। শপ, owner, staff, subscription আর platform token বানানোর helper আছে।</li>
+    <li><b>Host দিয়ে রিকোয়েস্ট:</b> <code>$this-&gt;getJson('http://shop-a.localhost/api/…')</code>। তবে একই টেস্টে কয়েকটা রিকোয়েস্ট করলে মাঝে <code>freshAuth()</code> দিন, কারণ Laravel auth guard-এ আগের user রেখে দেয়।</li>
+    <li><b>Fake:</b> DNS আসে <code>DomainVerifier</code>-এর callable দিয়ে, HTTP আসে <code>Http::fake</code> দিয়ে (SSLCommerz), ইমেইল <code>Mail::fake</code>, সময় <code>travel()</code>।</li>
+    <li><b>স্বয়ংক্রিয় কভারেজ:</b> <code>AllModelsIsolationTest</code> নিজে থেকেই প্রতিটি <code>BelongsToTenant</code> মডেল খুঁজে চার ভাবে পরীক্ষা করে: নিজের শপে দেখা যায়, অন্য শপে যায় না, শপ ছাড়া কিছু আসে না, central মোডে সব দেখা যায়।</li>
+    <li><b>আসল ব্যাকআপে লিগ্যাসি টেস্ট:</b> SaaS-এর আগের DB dump একটা স্ক্র্যাচ DB-তে restore করুন। তারপর migrate, adopt, আর সার্ভার চালিয়ে পুরনো ডোমেইন ও পুরনো লগইন যাচাই করুন।</li>
+    <li><b>লাইভ smoke test:</b> সাইনআপে OTP সার্ভারের DB থেকে পড়ে নিন, তারপর শপ তৈরি, queue worker, স্টোরফ্রন্ট আর owner লগইন একবার করে দেখুন।</li>
+  </ul>
+  <!--CODE:.github/workflows/tests.yml-->
+</section>
+
+<!-- ============================ 9. DEPLOY ============================ -->
+<section class="doc" id="deploy">
+  <h2><span class="num">৯</span>ডিপ্লয় রানবুক (aaPanel + Cloudflare, যেখানে আগে থেকে অন্য সাইট চলছে)</h2>
+  <p class="lead">রেফারেন্স প্রজেক্টে আসলে যে ক্রমে কাজ হয়েছে। <code>DOMAIN</code>, <code>IP</code> আর পাথ নিজের মতো বদলে নিন। সাধারণ Ubuntu সার্ভারের জন্য দেখুন <code>deploy/saas/README.md</code>।</p>
+  <h3>১. নিরাপদ অ্যাক্সেস (পাসওয়ার্ড চ্যাটে বা স্ক্রিপ্টে নয়)</h3>
+  <div class="pre-wrap"><button type="button">কপি</button><pre><code># লোকাল কম্পিউটারে
+ssh-keygen -t ed25519 -f ~/.ssh/saas_vps_ed25519 -N "" -C "saas-deploy"
+# public key সার্ভারে যোগ করুন (aaPanel Terminal-এ):
+echo "ssh-ed25519 AAAA… saas-deploy" &gt;&gt; ~/.ssh/authorized_keys &amp;&amp; chmod 600 ~/.ssh/authorized_keys
+# শুধু-পড়া পরীক্ষা
+ssh -i ~/.ssh/saas_vps_ed25519 -o IdentitiesOnly=yes root@IP 'grep PRETTY /etc/os-release; free -h; df -h /; ls /www/server/php; ls /www/wwwroot'</code></pre></div>
+  <h3>২. প্যানেলে (মানুষের কাজ)</h3>
+  <ul>
+    <li><b>PHP → Install extensions:</b> <code>fileinfo</code> (intervention/image আর image validation-এর জন্য লাগে), সাথে <code>opcache</code></li>
+    <li><b>Databases → Add:</b> <code>saas</code>। পাসওয়ার্ড নিজে <code>.env</code>-এ বসান।</li>
+    <li><b>Cloudflare token:</b> Edit zone DNS, Specific zone, IP filter = সার্ভারের IP, No expiration। তারপর নিচের কমান্ড দিয়ে সার্ভারে রাখুন:</li>
+  </ul>
+  <div class="pre-wrap"><button type="button">কপি</button><pre><code>mkdir -p /root/.secrets &amp;&amp; chmod 700 /root/.secrets &amp;&amp; read -rsp "Cloudflare token: " T &amp;&amp; echo &amp;&amp; \
+printf 'dns_cloudflare_api_token = %s\n' "$T" &gt; /root/.secrets/cloudflare.ini &amp;&amp; chmod 600 /root/.secrets/cloudflare.ini &amp;&amp; unset T</code></pre></div>
+  <h3>৩. টুলস, কোড, composer</h3>
+  <div class="pre-wrap"><button type="button">কপি</button><pre><code>apt-get install -y --no-install-recommends supervisor certbot python3-certbot-dns-cloudflare
+# সার্ভারের composer পুরনো হলে (&lt; 2.2): আলাদা জায়গায় নতুন, checksum মিলিয়ে
+mkdir -p /opt/saas-tools &amp;&amp; cd /opt/saas-tools
+EXPECTED="$(curl -fsSL https://composer.github.io/installer.sig)"; curl -fsSL https://getcomposer.org/installer -o setup.php
+[ "$EXPECTED" = "$(php -r 'echo hash_file("sha384","setup.php");')" ] &amp;&amp; php setup.php --install-dir=/opt/saas-tools --filename=composer; rm setup.php
+# কোড (লোকাল থেকে; .env, vendor, node_modules, .deploy_tools বাদ)
+git ls-files --cached --others --exclude-standard | while read f; do [ -f "$f" ] &amp;&amp; echo "$f"; done &gt; list.txt
+find public/build -type f &gt;&gt; list.txt
+tar --force-local -czf up.tgz -T list.txt
+ssh … 'mkdir -p /www/wwwroot/saas.DOMAIN &amp;&amp; tar -xzf - -C /www/wwwroot/saas.DOMAIN' &lt; up.tgz
+cd /www/wwwroot/saas.DOMAIN &amp;&amp; COMPOSER_ALLOW_SUPERUSER=1 php /opt/saas-tools/composer install --no-dev --optimize-autoloader</code></pre></div>
+  <h3>৪. .env (মূল অংশ)</h3>
+  <div class="pre-wrap"><button type="button">কপি</button><pre><code>APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://app.DOMAIN
+TENANCY_BASE_DOMAIN=DOMAIN
+TENANCY_CENTRAL_DOMAINS=app.DOMAIN,platform.DOMAIN,127.0.0.1
+TENANCY_PLATFORM_DOMAIN=platform.DOMAIN
+TENANCY_CENTRAL_URL=https://app.DOMAIN
+TENANCY_RESERVED_SLUGS=&lt;সার্ভারে আগে থেকে থাকা সাবডোমেইন&gt;,mail,ftp,webmail
+TENANCY_SERVER_IP=IP
+CACHE_DRIVER=file           # Redis থাকলে redis
+QUEUE_CONNECTION=database   # Redis থাকলে redis
+SESSION_DRIVER=file
+SESSION_DOMAIN=             # খালি রাখুন!
+MAIL_MAILER=smtp            # log থাকলে সাইনআপের OTP কেউ পাবে না</code></pre></div>
+  <h3>৫. মাইগ্রেশন, seed, অ্যাডমিন</h3>
+  <div class="pre-wrap"><button type="button">কপি</button><pre><code>A="sudo -u www php -d error_reporting=E_ALL&amp;~E_DEPRECATED artisan"
+$A key:generate --force &amp;&amp; $A passport:keys --force
+$A migrate --force
+for p in "Modules/Management/*/Migrations" "Modules/Management/*/*/Migrations" "Modules/Management/*/*/*/Migrations"; do $A migrate --force --path="$p"; done
+$A db:seed --force --class="…\PermissionSeeder"; $A db:seed --force --class="…\Plan\Database\Seeders\Seeder"
+$A passport:client --personal --name="SaaS Personal Access Client" --no-interaction
+# প্ল্যাটফর্ম অ্যাডমিন: র‍্যান্ডম পাসওয়ার্ড root-only ফাইলে; sudo-তে env পাঠাতে --preserve-env
+export PLATFORM_PW="$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-20)"
+printf 'Email: admin@DOMAIN\nPassword: %s\n' "$PLATFORM_PW" &gt; /root/.secrets/platform-admin.txt; chmod 600 /root/.secrets/platform-admin.txt
+sudo --preserve-env=PLATFORM_PW -u www php artisan tinker --execute='…PlatformAdmin::updateOrCreate(["email"=&gt;"admin@DOMAIN"],["name"=&gt;"Platform Admin","password"=&gt;getenv("PLATFORM_PW")]);'
+chown -R www:www . &amp;&amp; chmod -R 775 storage bootstrap/cache public/uploads</code></pre></div>
+  <h3>৬. SSL, Nginx, worker, cron</h3>
+  <div class="pre-wrap"><button type="button">কপি</button><pre><code>certbot certonly --non-interactive --agree-tos --register-unsafely-without-email --dns-cloudflare \
+  --dns-cloudflare-credentials /root/.secrets/cloudflare.ini --dns-cloudflare-propagation-seconds 30 \
+  --cert-name saas-wildcard -d "*.DOMAIN"
+printf '#!/bin/sh\n/www/server/nginx/sbin/nginx -s reload\n' &gt; /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh; chmod +x $_
+# vhost: /www/server/panel/vhost/nginx/saas.DOMAIN.conf  (server_name app.DOMAIN platform.DOMAIN *.DOMAIN)
+/www/server/nginx/sbin/nginx -t &amp;&amp; /www/server/nginx/sbin/nginx -s reload     # test ফেল করলে কনফিগ সরিয়ে দিন
+# worker: /etc/supervisor/conf.d/saas-worker.conf  →  supervisorctl reread &amp;&amp; supervisorctl update
+# cron (www): set -e ছাড়া!
+{ crontab -u www -l 2&gt;/dev/null | grep -v "saas.*schedule:run" || true; echo "* * * * * cd /www/wwwroot/saas.DOMAIN &amp;&amp; php artisan schedule:run &gt;&gt; /dev/null 2&gt;&amp;1"; } | crontab -u www -
+$A config:cache &amp;&amp; $A route:cache &amp;&amp; $A view:cache
+certbot renew --dry-run --cert-name saas-wildcard</code></pre></div>
+  <!--CODE:deploy/saas/nginx-saas.conf-->
+  <!--CODE:deploy/saas/supervisor-saas-worker.conf-->
+  <!--CODE:deploy/saas/backup.sh-->
+  <h3>৭. লাইভ smoke test</h3>
+  <div class="pre-wrap"><button type="button">কপি</button><pre><code>for u in https://app.DOMAIN/ https://app.DOMAIN/signup https://app.DOMAIN/health https://platform.DOMAIN/ \
+         https://no-such-shop.DOMAIN/ https://&lt;অন্য-পুরনো-সাইট&gt;/; do printf "%-45s %s\n" $u "$(curl -s -o /dev/null -w '%{http_code}' $u)"; done
+# প্রত্যাশিত: 200 200 200 200 404, আর পুরনো সাইটগুলো আগের মতো</code></pre></div>
+</section>
+
+<!-- ============================ 10. LESSONS ============================ -->
+<section class="doc" id="lessons">
+  <h2><span class="num">১০</span>শেখা শিক্ষা ও ফাঁদ (বাস্তবে যা ঘটেছে)</h2>
+  <div class="table-wrap"><table>
+    <tr><th>#</th><th>সমস্যা</th><th>লক্ষণ</th><th>সমাধান</th></tr>
+    <tr><td>1</td><td>রাউট ফাইলে <code>require_once</code></td><td>দ্বিতীয় টেস্ট বা Octane-এ সব মডিউল রাউট 404 দেয়</td><td>শুধু <code>require</code>। একই রাউট ফাইল দুবার লোড করবেন না। রাউটের সংখ্যা আগে ও পরে মিলিয়ে দেখুন।</td></tr>
+    <tr><td>2</td><td>Passport অচেনা bearer token পেলে <code>Authorization</code> header মুছে দেয়</td><td>প্ল্যাটফর্ম API-তে POST 401, কিন্তু GET কাজ করে</td><td>central host-এ <code>auth('api')</code> ছোঁবেন না (রেফারেন্সে <code>RestrictDemoUser</code>-এ ঠিক করা)</td></tr>
+    <tr><td>3</td><td>টেস্টে auth guard আগের user রেখে দেয়</td><td>অন্য শপের token দিলেও 500 বা 200 আসে</td><td>রিকোয়েস্টের মাঝে <code>$this-&gt;app['auth']-&gt;forgetGuards()</code></td></tr>
+    <tr><td>4</td><td><code>dispatch()</code> ফেরত দিলে job দেরিতে পাঠানো হয়</td><td>job-এ tenant null আসে</td><td><code>runAs</code>-এর ভেতরে dispatch আলাদা statement হিসেবে লিখুন, return করবেন না</td></tr>
+    <tr><td>5</td><td>sync queue-তেও JobProcessing ইভেন্ট আসে</td><td>job-এর পরে রিকোয়েস্ট শপ হারিয়ে ফেলে</td><td>context push/pop করুন, মুছে ফেলবেন না</td></tr>
+    <tr><td>6</td><td><code>truncate()</code> scope মানে না</td><td>সব শপের ডাটা মুছে যায়</td><td>seeder থেকে সরান</td></tr>
+    <tr><td>7</td><td><code>unique:</code> আর <code>exists:</code> scope মানে না</td><td>অন্য শপের ক্যাটাগরি বা ইমেইলে আটকে যায়</td><td><code>Rule::…-&gt;where('tenant_id')</code>, <code>tenant_exists()</code></td></tr>
+    <tr><td>8</td><td>rules() নির্ভর করে tenant context-এর উপর</td><td>টেস্টে validation সবসময় পাস করে</td><td>rules() বানান <code>runAs</code>-এর ভেতরে</td></tr>
+    <tr><td>9</td><td>Windows ফোল্ডারের নামে বড়-ছোট হাতের অক্ষর আলাদা করে না, Linux করে</td><td>Linux-এ <code>database/Migrations</code> খুঁজে পায় না</td><td><code>git mv</code> দিয়ে lowercase করুন (দুই ধাপে)</td></tr>
+    <tr><td>10</td><td>সার্ভারের composer 2.0</td><td><code>composer-runtime-api ^2.2</code> ব্যর্থ হয়</td><td>আলাদা জায়গায় নতুন composer; সিস্টেমেরটায় হাত দেবেন না</td></tr>
+    <tr><td>11</td><td><code>sudo</code> environment variable মুছে দেয়</td><td>পাসওয়ার্ড খালি সেট হয়, লগইন 401</td><td><code>sudo --preserve-env=VAR</code>; সবসময় আসল লগইন দিয়ে যাচাই করুন</td></tr>
+    <tr><td>12</td><td><code>set -e</code> + খালি <code>grep</code> subshell থামিয়ে দেয়</td><td>crontab খালি হয়ে যায়</td><td><code>grep … || true</code></td></tr>
+    <tr><td>13</td><td>Artisan signature-এর বর্ণনায় <code>{…}</code></td><td>"Not enough arguments"</td><td>বর্ণনায় brace লিখবেন না</td></tr>
+    <tr><td>14</td><td>Wildcard DNS আর vhost</td><td>যে সাবডোমেইনের vhost নেই, সেটা SaaS-এ চলে আসে</td><td>reserved slugs-এ যোগ করুন, server_name-এর তালিকা দেখুন</td></tr>
+    <tr><td>15</td><td>aaPanel-এ সাইটের নাম বদলালেও সার্টিফিকেট আগেরটাই থাকে</td><td>HTTPS 000 বা সার্টিফিকেটের নাম মেলে না</td><td>wildcard সার্টিফিকেট দিন, অথবা নতুন সার্টিফিকেট নিন (আগে ব্যাকআপ, তারপর <code>nginx -t</code>)</td></tr>
+    <tr><td>16</td><td>প্রোডাকশনে <code>APP_DEBUG=true</code></td><td>এরর পেজে DB পাসওয়ার্ড দেখা যায়</td><td>লাইভের আগে চেক করুন</td></tr>
+    <tr><td>17</td><td>public write রাউট বা permission ছাড়া রাউট</td><td>যে কেউ ক্যাটাগরি বা সেটিং বদলাতে পারে, staff নিজেকে Owner বানাতে পারে</td><td><code>find_open_write_routes.php</code></td></tr>
+    <tr><td>18</td><td>দাম ক্লায়েন্ট থেকে আসে</td><td>৳১ দামে অর্ডার দেওয়া যায়</td><td>সার্ভারে হিসাব; অন্য শপের প্রোডাক্ট হলে 422</td></tr>
+    <tr><td>19</td><td>প্রোডাকশনে <code>MAIL_MAILER=log</code></td><td>সাইনআপের OTP কেউ পায় না</td><td>সাইনআপ খোলার আগে SMTP ঠিক করুন</td></tr>
+    <tr><td>20</td><td>PHP 8.4 + Laravel 10</td><td>CLI-তে deprecation-এর ঝড়</td><td><code>-d error_reporting=E_ALL&amp;~E_DEPRECATED</code>; সাইট ঠিকই চলে</td></tr>
+  </table></div>
+</section>
+
+<!-- ============================ 11. REFERENCE ============================ -->
+<section class="doc" id="ref">
+  <h2><span class="num">১১</span>রেফারেন্স</h2>
+  <h3>Environment</h3>
+  <div class="table-wrap"><table>
+    <tr><th>ভেরিয়েবল</th><th>কাজ</th></tr>
+    <tr><td><code>TENANCY_BASE_DOMAIN</code></td><td>শপ চলে <code>{slug}.এখানে</code></td></tr>
+    <tr><td><code>TENANCY_CENTRAL_DOMAINS</code></td><td>যে host-এ কোনো শপ নেই</td></tr>
+    <tr><td><code>TENANCY_PLATFORM_DOMAIN</code></td><td>প্ল্যাটফর্ম API ও SPA-র host</td></tr>
+    <tr><td><code>TENANCY_CENTRAL_URL</code></td><td>মার্কেটিং, সাইনআপ ও IPN-এর URL (base domain অন্য কাজে ব্যবহার হলে)</td></tr>
+    <tr><td><code>TENANCY_RESERVED_SLUGS</code></td><td>যে নামে কেউ শপ খুলতে পারবে না</td></tr>
+    <tr><td><code>TENANCY_SERVER_IP</code>, <code>TENANCY_VERIFY_PREFIX</code></td><td>কাস্টম ডোমেইনের নির্দেশনা ও TXT রেকর্ড</td></tr>
+    <tr><td><code>TENANCY_ORDERS_PER_MINUTE</code></td><td>পাবলিক অর্ডার ফর্মের rate limit</td></tr>
+    <tr><td><code>SAAS_ALERT_EMAIL</code></td><td>job ফেল হলে ইমেইল যাবে যেখানে</td></tr>
+    <tr><td><code>SAAS_BKASH_NUMBER</code>, <code>SAAS_NAGAD_NUMBER</code></td><td>ম্যানুয়াল পেমেন্টের নম্বর</td></tr>
+    <tr><td><code>SAAS_PAYMENT_GATEWAY</code>, <code>SSLCOMMERZ_*</code></td><td>অনলাইন পেমেন্ট</td></tr>
+  </table></div>
+  <h3>API এক নজরে</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Host</th><th>রাউট</th></tr>
+    <tr><td>central</td><td><code>/</code> মার্কেটিং · <code>/signup</code> · <code>/terms /privacy /refund /help</code> · <code>/api/saas/{plans,check-slug,signup/send-otp,signup}</code> · <code>/api/billing/ipn/{gateway}</code> · <code>/health</code> · <code>/internal/tls-check</code></td></tr>
+    <tr><td>platform</td><td><code>/</code> SPA · <code>/api/platform/{login,logout,me,metrics,audit-logs,tenants,tenants/{id}/{suspend,activate,extend-trial,plan,impersonate},plans,invoices/{id}/{mark-paid,void}}</code></td></tr>
+    <tr><td>shop</td><td><code>/api/v1/saas/{shop,billing,billing/checkout,billing/invoices/{no}/pay,…/pay-online,billing/cancel,billing/resume,export,onboarding/{step},domains…}</code> · <code>/saas/magic-login/{user}</code> · <code>/saas/payment-return/{gateway}/{result}</code></td></tr>
+  </table></div>
+</section>
+
+<!-- ============================ 12. REFERENCE PROJECT ============================ -->
+<section class="doc" id="ref-project">
+  <h2><span class="num">১২</span>রেফারেন্স প্রজেক্টের বর্তমান অবস্থা</h2>
+  <div class="table-wrap"><table>
+    <tr><th>বিষয়</th><th>অবস্থা</th></tr>
+    <tr><td>কোড</td><td>ফেজ ০–৯ সম্পন্ন, ১১১টি টেস্ট পাস</td></tr>
+    <tr><td>সার্ভার</td><td>aaPanel VPS (Ubuntu 24.04, PHP 8.4, MariaDB)। শপ চলে <code>*.softvanta.info</code>-এ, প্ল্যাটফর্ম <code>app.</code> আর <code>platform.</code>-এ। wildcard SSL নিজে থেকে রিনিউ হয়, worker আর cron চালু।</td></tr>
+    <tr><td>লাইভ যাচাই</td><td>আসল সাইনআপ করে <code>demo.softvanta.info</code> তৈরি হয়েছে; প্রভিশনিং, স্টোরফ্রন্ট আর owner লগইন কাজ করেছে</td></tr>
+    <tr><td>বাকি</td><td>SMTP · রাতের ব্যাকআপ · <code>ecom.softvanta.info</code>-কে শপ #1 বানানো · SSLCommerz sandbox · git commit · নীতিমালা চূড়ান্ত করা · বেটা মার্চেন্ট</td></tr>
+  </table></div>
+</section>
+
+<footer>এই গাইড <code>docs/_build/build-guide.php</code> দিয়ে তৈরি, কোড এসেছে রিপোজিটরি থেকে। শেষ build: <!--BUILT_AT--></footer>
+</main>
+</div>
+
+<script>
+document.addEventListener('click', function (e) {
+  if (!e.target.matches('.code-tools button, .pre-wrap button')) return;
+  var box = e.target.closest('details.code, .pre-wrap');
+  var text = box.querySelector('pre').innerText;
+  var done = function () { e.target.textContent = 'কপি হয়েছে ✓'; setTimeout(function () { e.target.textContent = 'কপি'; }, 1400); };
+  if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done); }
+  else { var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (x) {} t.remove(); }
+});
+(function () {
+  var links = [].slice.call(document.querySelectorAll('#toc a'));
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      links.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id); });
+    });
+  }, { rootMargin: '-10% 0px -80% 0px' });
+  links.forEach(function (a) { var t = document.querySelector(a.getAttribute('href')); if (t) io.observe(t); });
+})();
+</script>
+</body>
+</html>

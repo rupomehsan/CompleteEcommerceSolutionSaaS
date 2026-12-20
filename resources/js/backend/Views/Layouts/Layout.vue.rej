@@ -1,0 +1,20 @@
+diff a/resources/js/backend/Views/Layouts/Layout.vue b/resources/js/backend/Views/Layouts/Layout.vue	(rejected hunks)
+@@ -3,6 +3,7 @@
+   <div class="content-wrapper">
+     <div class="page-body">
+       <div class="container-fluid">
++        <saas-banner></saas-banner>
+         <router-view></router-view>
+       </div>
+     </div>
+@@ -11,8 +12,9 @@
+ 
+ <script>
+ import SideBar from "./Partials/Sidebar/Index.vue";
++import SaasBanner from "../Management/Saas/SaasBanner.vue";
+ export default {
+-  components: { SideBar },
++  components: { SideBar, SaasBanner },
+ };
+ </script>
+ 

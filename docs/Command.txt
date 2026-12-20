@@ -1,0 +1,361 @@
+/*
+|==========================================================================
+| MODULE BUILD COMMANDS — built from docs/database (PriyoCorner root)
+|==========================================================================
+| Run all:  php artisan run:modules
+|
+| Rules applied to every command below:
+|  * make:module / make:table already add: id, creator, slug, status
+|    (active/inactive), timestamps, softDeletes  -> NOT repeated in fields.
+|  * Any other "status" column in the DB docs is renamed so it does not clash
+|    (order_status, ticket_status, review_status, commission_status ...).
+|  * Coded tinyint columns (1=COD, 2=bKash ...) are written as readable enums.
+|  * Money columns use "double" (generator "decimal" is fixed at 8,2).
+|  * Typos in the old tables are fixed: warrenty -> warranty,
+|    delivey -> delivery, cartoon -> carton.
+|  * Child / line-item / log tables use make:table (migration + model only).
+|  * Sections are in dependency order — keep the order when running.
+|
+| Skipped (already exist or are framework tables):
+|  * users, user_addresses, user_activities  -> UserManagement/User
+|  * user_roles, permission_routes, role_permissions, user_role_permissions
+|                                             -> UserManagement/Role
+|  * password_resets, personal_access_tokens, jobs, failed_jobs -> Laravel
+|  * blog_categories, blogs                   -> Blog Management section below
+|==========================================================================
+*/
+
+
+/*
+|--------------------------------------------------------------------------
+| Blog Management
+|--------------------------------------------------------------------------
+*/
+
+php artisan make:module BlogManagement/BlogCategory "[name:string-150,description:text,thumbnail:image-150,color:string-50,sort_order:integer,is_active:boolean]" --vue
+
+php artisan make:module BlogManagement/BlogTag "[name:string-150,color:color,sort_order:integer,is_active:boolean]" --vue
+
+php artisan make:module BlogManagement/BlogWriter "[name:string-150,email:string-150,phone:string-20,bio:text,avatar:image-150,website:url,facebook_url:url,twitter_url:url,linkedin_url:url,is_active:boolean]" --vue
+
+php artisan make:module BlogManagement/Blog "[blog_category_id:bigint{BlogManagement/BlogCategory},writer_id:bigint{BlogManagement/BlogWriter},title:string-200,short_description:text,content:longtext,reading_time:integer,average_rating:decimal,publish_date:date,scheduled_at:datetime,thumbnail_image:image-150,gallery:images,blog_type:enum-news.tutorial.opinion.review.case_study,content_format:enum-article.video.podcast.infographic,external_url:url,show_on_top:boolean-yes.no,allow_comments:boolean-yes.no,is_featured:boolean,is_published:boolean,video_link:string-200,meta_title:string-200,meta_description:text,meta_keywords:json]" --vue
+
+php artisan make:table BlogManagement/BlogTag/BlogBlogTag "[blog_id:bigint,blog_tag_id:bigint]"
+
+
+/*
+|--------------------------------------------------------------------------
+| User Management (extra tables)   — docs: 12-core-platform.md
+|--------------------------------------------------------------------------
+| user_cards: the card security "code" (CVV) column is left out on purpose —
+| storing CVV is not allowed (PCI-DSS). Keep only a token / last 4 digits.
+*/
+
+php artisan make:table UserManagement/User/UserCard "[user_id:bigint,type:enum-visa.master,card_name:string-255,card_no:string-50,expiry_date:string-10,is_default:boolean]"
+
+
+/*
+|--------------------------------------------------------------------------
+| Configuration Management   — docs: 09-system-configurations.md, 12 (sims)
+|--------------------------------------------------------------------------
+*/
+
+php artisan make:module ConfigurationManagement/Sim "[name:string-255]" --vue
+
+php artisan make:module ConfigurationManagement/StorageType "[ram:string-100,rom:string-100,serial:integer]" --vue
+
+php artisan make:module ConfigurationManagement/DeviceCondition "[name:string-255,serial:integer]" --vue
+
+php artisan make:module ConfigurationManagement/Country "[name:string-255,code:string-10]" --vue
+
+php artisan make:module ConfigurationManagement/Division "[name:string-50,bn_name:string-50,url:url]" --vue
+
+php artisan make:module ConfigurationManagement/District "[division_id:bigint{ConfigurationManagement/Division},name:string-50,bn_name:string-50,lat:string-20,lon:string-20,url:url,delivery_charge:decimal]" --vue
+
+php artisan make:module ConfigurationManagement/Upazila "[district_id:bigint{ConfigurationManagement/District},name:string-50,bn_name:string-50,lat:string-20,lon:string-20,url:url]" --vue
+
+php artisan make:module ConfigurationManagement/Union "[upazila_id:bigint{ConfigurationManagement/Upazila},name:string-50,bn_name:string-50,url:url]" --vue
+
+php artisan make:module ConfigurationManagement/EmailConfigure "[host:string-255,port:integer,email:email,password:password,mail_from_name:string-255,mail_from_email:email,encryption:enum-none.tls.ssl]" --vue
+
+php artisan make:module ConfigurationManagement/SmsGateway "[provider_name:string-255,image:image-255,api_endpoint:url,api_key:string-255,secret_key:string-255,sender_id:string-255]" --vue
+
+php artisan make:module ConfigurationManagement/PaymentGateway "[provider_name:string-255,api_key:string-255,secret_key:string-255,username:string-255,password:password,mode:enum-live.sandbox]" --vue
+
+php artisan make:module ConfigurationManagement/ConfigSetup "[name:string-255,icon:image-255,code:string-100,industry:string-255]" --vue
+
+
+/*
+|--------------------------------------------------------------------------
+| CRM Management   — docs: 02-crm.md
+|--------------------------------------------------------------------------
+| customers.reference_by is a plain bigint (no {} hint): a self-relation in
+| $with would eager-load forever.
+*/
+
+php artisan make:module CrmManagement/CustomerCategory "[title:string-255,description:text]" --vue
+
+php artisan make:module CrmManagement/CustomerSourceType "[title:string-255,description:text]" --vue
+
+php artisan make:module CrmManagement/Customer "[customer_category_id:bigint{CrmManagement/CustomerCategory},customer_source_type_id:bigint{CrmManagement/CustomerSourceType},reference_by:bigint,name:string-255,phone:string-60,email:email,address:text]" --vue
+
+php artisan make:module CrmManagement/CustomerContactHistory "[customer_id:bigint{CrmManagement/Customer},employee_id:bigint{UserManagement/User},date:date,note:text,contact_history_status:enum-planned.held.not_held,priority:enum-low.normal.medium.high.urgent.immediate]" --vue
+
+php artisan make:module CrmManagement/CustomerNextContactDate "[customer_id:bigint{CrmManagement/Customer},employee_id:bigint{UserManagement/User},next_date:date,contact_status:enum-pending.missed.done]" --vue
+
+php artisan make:module CrmManagement/ContactRequest "[name:string-255,email:email,phone:string-60,company_name:string-255,message:longtext,serve_status:enum-not_served.served]" --vue
+
+php artisan make:module CrmManagement/SubscribedUser "[email:email]" --vue
+
+php artisan make:module CrmManagement/SupportTicket "[ticket_no:string-100,support_taken_by:bigint{UserManagement/User},subject:string-255,message:longtext,attachment:file,ticket_status:enum-pending.in_progress.solved.rejected.on_hold]" --vue
+
+php artisan make:table CrmManagement/SupportTicket/SupportMessage "[support_ticket_id:bigint,sender_id:bigint,sender_type:enum-support_agent.customer,message:longtext,attachment:string-255]"
+
+
+/*
+|--------------------------------------------------------------------------
+| Website Management   — docs: 10-website-content.md, 11 (about_us)
+|--------------------------------------------------------------------------
+| about_us -> AboutPage (Str::plural("about_us") would give "about_uses").
+*/
+
+php artisan make:module WebsiteManagement/Outlet "[title:string-255,image:image-255,address:string-255,description:text,opening:string-255,contact_number_1:string-60,contact_number_2:string-60,contact_number_3:string-60,map:text,video_link:url]" --vue
+
+php artisan make:module WebsiteManagement/Banner "[title:string-255,sub_title:string-255,type:enum-slider.banner,image:image-255,description:string-255,link:url,position:string-100,btn_text:string-100,btn_link:url,text_position:string-50,serial:integer]" --vue
+
+php artisan make:module WebsiteManagement/PromotionalBanner "[title:string-255,heading:string-255,icon:image-255,heading_color:color,title_color:color,description:string-255,description_color:color,url:url,btn_text:string-100,btn_text_color:color,btn_bg_color:color,background_color:color,background_image:image-255,product_image:image-255,video_url:url,started_at:datetime,end_at:datetime,time_bg_color:color,time_font_color:color]" --vue
+
+php artisan make:module WebsiteManagement/SideBanner "[title:string-255,banner_img:image-255,banner_link:url,button_title:string-100,button_url:url]" --vue
+
+php artisan make:module WebsiteManagement/CustomPage "[page_title:string-255,image:image-255,description:longtext,meta_title:string-255,meta_keyword:string-255,meta_description:text]" --vue
+
+php artisan make:module WebsiteManagement/Faq "[question:string-255,answer:longtext]" --vue
+
+php artisan make:module WebsiteManagement/Testimonial "[customer_name:string-255,designation:string-255,customer_image:image-255,description:longtext,rating:decimal]" --vue
+
+php artisan make:module WebsiteManagement/VideoGallery "[title:string-255,source:text]" --vue
+
+php artisan make:module WebsiteManagement/TermsAndPolicy "[terms:longtext,terms_bg:image-255,privacy_policy:longtext,privacy_policy_bg:image-255,shipping_policy:longtext,shipping_policy_bg:image-255,return_policy:longtext,return_policy_bg:image-255]" --vue
+
+php artisan make:module WebsiteManagement/AboutPage "[section_title:string-255,section_sub_title:string-255,banner_bg:image-255,image:image-255,section_description:longtext,btn_icon_class:string-100,btn_text:string-100,btn_link:url]" --vue
+
+
+/*
+|--------------------------------------------------------------------------
+| Setting Management   — docs: 11-site-integration-settings.md
+|--------------------------------------------------------------------------
+| Note: SettingManagement/WebsiteSettings (key/value) already exists and may
+| cover some of general_infos. Remove GeneralInfo if you keep using it.
+*/
+
+php artisan make:module SettingManagement/GeneralInfo "[company_name:string-255,tab_title:string-255,logo:image-255,logo_dark:image-255,fav_icon:image-255,short_description:longtext,contact:string-100,email:email,address:longtext,google_map_link:longtext,footer_copyright_text:string-255,payment_banner:image-255,guest_checkout:boolean-yes.no,play_store_link:url,app_store_link:url,custom_css:longtext,custom_js:longtext,header_script:longtext,footer_script:longtext,primary_color:color,secondary_color:color,tertiary_color:color,title_color:color,paragraph_color:color,border_color:color,meta_title:string-255,meta_keywords:string-255,meta_description:longtext,meta_og_title:string-255,meta_og_image:image-255,meta_og_description:longtext,facebook:url,instagram:url,twitter:url,linkedin:url,youtube:url,messenger:url,whatsapp:string-100,telegram:string-100,tiktok:url,pinterest:url,viber:string-100,google_analytic_status:boolean,google_analytic_tracking_id:string-255,google_tag_manager_status:boolean,google_tag_manager_id:string-255,fb_pixel_status:boolean,fb_pixel_app_id:string-255,fb_page_id:string-255,tawk_chat_status:boolean,tawk_chat_link:url,crisp_chat_status:boolean,crisp_website_id:string-255,messenger_chat_status:boolean,about_us:longtext,admin_login_bg_image:image-255,admin_login_bg_color:color]" --vue
+
+php artisan make:module SettingManagement/GoogleRecaptcha "[captcha_site_key:string-255,captcha_secret_key:string-255]" --vue
+
+php artisan make:module SettingManagement/SocialLogin "[fb_login_status:boolean,fb_app_id:string-255,fb_app_secret:string-255,fb_redirect_url:url,gmail_login_status:boolean,gmail_client_id:string-255,gmail_secret_id:string-255,gmail_redirect_url:url]" --vue
+
+
+/*
+|--------------------------------------------------------------------------
+| Product Management   — docs: 03-product-catalog.md, 08 (wish_lists)
+|--------------------------------------------------------------------------
+*/
+
+php artisan make:module ProductManagement/Category "[name:string-255,icon:image-255,banner_image:image-255,featured:boolean,show_on_navbar:boolean-yes.no,serial:integer]" --vue
+
+php artisan make:module ProductManagement/Subcategory "[category_id:bigint{ProductManagement/Category},name:string-255,icon:image-255,image:image-255,featured:boolean]" --vue
+
+php artisan make:module ProductManagement/ChildCategory "[category_id:bigint{ProductManagement/Category},subcategory_id:bigint{ProductManagement/Subcategory},name:string-255]" --vue
+
+php artisan make:module ProductManagement/Brand "[name:string-255,logo:image-255,banner:image-255,categories:json,subcategories:json,childcategories:json,featured:boolean,serial:integer]" --vue
+
+php artisan make:module ProductManagement/Color "[name:string-255,code:color]" --vue
+
+php artisan make:module ProductManagement/Flag "[name:string-255,icon:image-255,featured:boolean]" --vue
+
+php artisan make:module ProductManagement/ProductModel "[brand_id:bigint{ProductManagement/Brand},name:string-255,code:string-100]" --vue
+
+php artisan make:module ProductManagement/ProductSize "[name:string-255,serial:integer]" --vue
+
+php artisan make:table ProductManagement/ProductSize/ProductSizeValue "[product_size_id:bigint,name:string-255]"
+
+php artisan make:module ProductManagement/Unit "[name:string-255]" --vue
+
+php artisan make:module ProductManagement/ProductWarranty "[name:string-255,serial:integer]" --vue
+
+php artisan make:module ProductManagement/Product "[category_id:bigint{ProductManagement/Category},subcategory_id:bigint{ProductManagement/Subcategory},childcategory_id:bigint{ProductManagement/ChildCategory},brand_id:bigint{ProductManagement/Brand},model_id:bigint{ProductManagement/ProductModel},unit_id:bigint{ProductManagement/Unit},warranty_id:bigint{ProductManagement/ProductWarranty},flag_id:bigint{ProductManagement/Flag},store_id:bigint,name:string-255,product_type:string-100,code:string-100,image:image-255,multiple_images:images,short_description:longtext,description:longtext,size_chart:longtext,specification:longtext,warranty_policy:longtext,chest:string-100,length:string-100,sleeve:string-100,waist:string-100,weight:string-100,size_ratio:string-100,fabrication:text,fabrication_gsm_ounce:string-100,contact_number:string-60,price:double,discount_price:double,stock:double,low_stock:integer,reward_points:integer,avg_cost_price:double,last_purchase_price:double,average_costing_price:double,tags:json,video_url:url,is_product_qty_multiply:boolean,has_variant:boolean,is_demo:boolean,is_package:boolean,meta_title:string-255,meta_keywords:string-255,meta_description:text]" --vue
+
+php artisan make:table ProductManagement/Product/ProductImage "[product_id:bigint,image:string-255]"
+
+php artisan make:table ProductManagement/Product/ProductVariant "[product_id:bigint,image:string-255,color_id:bigint,size_id:bigint,region_id:bigint,sim_id:bigint,storage_type_id:bigint,device_condition_id:bigint,warranty_id:bigint,stock:double,price:double,discounted_price:double]"
+
+php artisan make:table ProductManagement/Product/PackageProductItem "[package_product_id:bigint,product_id:bigint,color_id:bigint,size_id:bigint,quantity:integer]"
+
+php artisan make:table ProductManagement/Product/WishList "[user_id:bigint,product_id:bigint]"
+
+php artisan make:module ProductManagement/ProductReview "[product_id:bigint{ProductManagement/Product},user_id:bigint{UserManagement/User},rating:decimal,review:longtext,reply:longtext,review_status:enum-pending.approved]" --vue
+
+php artisan make:module ProductManagement/ProductQuestionAnswer "[product_id:bigint{ProductManagement/Product},full_name:string-255,email:email,question:longtext,answer:longtext]" --vue
+
+
+/*
+|--------------------------------------------------------------------------
+| Inventory Management   — docs: 05-inventory-warehousing.md
+|--------------------------------------------------------------------------
+*/
+
+php artisan make:module InventoryManagement/ProductWarehouse "[title:string-255,code:string-100,address:text,description:text,image:image-255]" --vue
+
+php artisan make:module InventoryManagement/ProductWarehouseRoom "[product_warehouse_id:bigint{InventoryManagement/ProductWarehouse},title:string-255,code:string-100,description:text,image:image-255]" --vue
+
+php artisan make:module InventoryManagement/ProductWarehouseRoomCarton "[product_warehouse_id:bigint{InventoryManagement/ProductWarehouse},product_warehouse_room_id:bigint{InventoryManagement/ProductWarehouseRoom},title:string-255,code:string-100,description:text]" --vue
+
+php artisan make:module InventoryManagement/SupplierSourceType "[title:string-255,description:text]" --vue
+
+php artisan make:module InventoryManagement/ProductSupplier "[name:string-255,supplier_type:string-100,address:text,image:image-255]" --vue
+
+php artisan make:table InventoryManagement/ProductSupplier/ProductSupplierContact "[product_supplier_id:bigint,contact_number:string-60]"
+
+php artisan make:module InventoryManagement/ProductPurchaseOtherCharge "[title:string-255,type:string-100]" --vue
+
+php artisan make:module InventoryManagement/ProductPurchaseQuotation "[product_warehouse_id:bigint{InventoryManagement/ProductWarehouse},product_warehouse_room_id:bigint{InventoryManagement/ProductWarehouseRoom},product_warehouse_room_carton_id:bigint{InventoryManagement/ProductWarehouseRoomCarton},product_supplier_id:bigint{InventoryManagement/ProductSupplier},code:string-100,reference:string-255,date:date,is_ordered:boolean,subtotal:double,discount_type:string-50,discount_amount:double,calculated_discount_amount:double,other_charge_type:string-100,other_charge_percentage:decimal,other_charge_amount:double,round_off:double,total:double,note:text]" --vue
+
+php artisan make:table InventoryManagement/ProductPurchaseQuotation/ProductPurchaseQuotationProduct "[product_purchase_quotation_id:bigint,product_id:bigint,product_warehouse_id:bigint,product_warehouse_room_id:bigint,product_warehouse_room_carton_id:bigint,product_supplier_id:bigint,product_name:string-255,qty:integer,product_price:double,discount_type:string-50,discount_amount:double,tax:double,purchase_price:double]"
+
+php artisan make:module InventoryManagement/ProductPurchaseOrder "[product_warehouse_id:bigint{InventoryManagement/ProductWarehouse},product_warehouse_room_id:bigint{InventoryManagement/ProductWarehouseRoom},product_warehouse_room_carton_id:bigint{InventoryManagement/ProductWarehouseRoomCarton},product_supplier_id:bigint{InventoryManagement/ProductSupplier},product_purchase_quotation_id:bigint{InventoryManagement/ProductPurchaseQuotation},code:string-100,reference:string-255,date:date,order_status:enum-pending.received,payment_status:string-50,subtotal:double,discount_type:string-50,discount_amount:double,calculated_discount_amount:double,other_charge_type:string-100,other_charge_percentage:decimal,other_charge_amount:double,round_off:double,total:double,note:text]" --vue
+
+php artisan make:table InventoryManagement/ProductPurchaseOrder/ProductPurchaseOrderProduct "[product_purchase_order_id:bigint,product_id:bigint,product_warehouse_id:bigint,product_warehouse_room_id:bigint,product_warehouse_room_carton_id:bigint,product_supplier_id:bigint,product_name:string-255,qty:integer,product_price:double,discount_type:string-50,discount_amount:double,tax:double,purchase_price:double]"
+
+php artisan make:module InventoryManagement/ProductStock "[product_id:bigint{ProductManagement/Product},product_warehouse_id:bigint{InventoryManagement/ProductWarehouse},product_warehouse_room_id:bigint{InventoryManagement/ProductWarehouseRoom},product_warehouse_room_carton_id:bigint{InventoryManagement/ProductWarehouseRoomCarton},product_supplier_id:bigint{InventoryManagement/ProductSupplier},product_purchase_order_id:bigint{InventoryManagement/ProductPurchaseOrder},date:date,qty:integer,purchase_price:double]" --vue
+
+
+/*
+|--------------------------------------------------------------------------
+| Order Management   — docs: 04-orders-fulfillment.md, 12 (carts)
+|--------------------------------------------------------------------------
+| order_status 1..7 -> the DB doc lists only "1=pending … 7=returned";
+| the middle five names are assumed — adjust if yours differ.
+| created_by is covered by the generator's "creator" column.
+*/
+
+php artisan make:module OrderManagement/Order "[order_no:string-100,user_id:bigint{UserManagement/User},outlet_id:bigint{WebsiteManagement/Outlet},customer_src_type_id:bigint{CrmManagement/CustomerSourceType},order_date:datetime,estimated_dd:date,delivery_date:datetime,delivery_method:enum-home_delivery.store_pickup.pos_handover,payment_method:enum-cod.bkash.nagad.card.bank.sslcommerz.paypal.stripe,payment_status:enum-unpaid.success.failed,trx_id:string-255,bank_tran_id:string-255,order_status:enum-pending.confirmed.processing.shipped.delivered.cancelled.returned,sub_total:double,coupon_code:string-100,reference_code:string-100,discount:double,delivery_fee:double,vat:double,tax:double,coupon_price:double,coupon_discount:double,round_off:double,total:double,invoice_no:string-100,invoice_date:timestamp,invoice_generated:boolean,order_from:enum-web.app.pos.social,order_source:enum-ecommerce.pos,order_note:longtext,order_remarks:longtext,complete_order:boolean]" --vue
+
+php artisan make:table OrderManagement/Order/OrderDetail "[order_id:bigint,product_id:bigint,store_id:bigint,warehouse_id:bigint,warehouse_room_id:bigint,warehouse_room_carton_id:bigint,color_id:bigint,size_id:bigint,region_id:bigint,sim_id:bigint,storage_id:bigint,warranty_id:bigint,device_condition_id:bigint,unit_id:bigint,qty:double,unit_price:double,total_price:double,special_discount:double,reward_points:integer,avg_cost_price:double]"
+
+php artisan make:table OrderManagement/Order/ShippingInfo "[order_id:bigint,full_name:string-255,phone:string-60,email:string-255,gender:string-20,address:string-255,thana:string-100,post_code:string-20,city:string-100,country:string-100]"
+
+php artisan make:table OrderManagement/Order/BillingAddress "[order_id:bigint,full_name:string-255,phone:string-60,email:string-255,gender:string-20,address:string-255,thana:string-100,post_code:string-20,city:string-100,country:string-100]"
+
+php artisan make:table OrderManagement/Order/OrderPayment "[order_id:bigint,payment_through:string-100,tran_id:string-255,val_id:string-255,amount:double,store_amount:double,currency:string-10,card_type:string-100,card_no:string-100,card_issuer:string-255,card_brand:string-100,card_sub_brand:string-100,card_issuer_country:string-100,bank_tran_id:string-255,payment_status:string-50,tran_date:string-50,store_id:string-100]"
+
+php artisan make:table OrderManagement/Order/OrderDeliveryMan "[order_id:bigint,delivery_man_id:bigint,delivery_status:enum-pending.accepted.rejected.delivered.returned]"
+
+php artisan make:table OrderManagement/Order/OrderLog "[order_id:bigint,activity_type:enum-status_change.created.updated.cancelled.delivered.payment_update.commission_distributed.commission_reversed.other,old_status:string-50,new_status:string-50,performed_by:bigint,action_source:enum-admin.customer.system.api.observer.manual,title:string-255,description:text,metadata:json,ip_address:string-45,user_agent:string-500]"
+
+php artisan make:table OrderManagement/Order/Cart "[user_unique_cart_no:string-255,product_id:bigint,color_id:bigint,size_id:bigint,region_id:bigint,sim_id:bigint,storage_id:bigint,warranty_id:bigint,device_condition_id:bigint,unit_id:bigint,qty:double,unit_price:double,total_price:double]"
+
+
+/*
+|--------------------------------------------------------------------------
+| Account Management   — docs: 06-accounting-finance.md
+|--------------------------------------------------------------------------
+| Built on the newer double-entry system (account_types -> groups ->
+| subsidiary ledgers -> transactions). Prefixes ac_ / db_ are dropped, and
+| debit/credit account ids point to AccountSubsidiaryLedger.
+| Dropped columns: store_id, count_id, system_ip, system_name, created_time,
+| created_by/updated_by/deleted_by (generator "creator" + softDeletes cover them).
+| accounts_configurations.is_active -> generator "status".
+*/
+
+php artisan make:module AccountManagement/AccountsConfiguration "[account_name:string-255,account_type:enum-control_group.subsidiary_ledger.general_ledger,account_code:string-20,description:text,sort_order:integer]" --vue
+
+php artisan make:module AccountManagement/AccountType "[name:string-255,code:string-100]" --vue
+
+php artisan make:module AccountManagement/AccountGroup "[account_type_id:bigint{AccountManagement/AccountType},name:string-255,code:string-100,note:text]" --vue
+
+php artisan make:module AccountManagement/AccountSubsidiaryLedger "[account_type_id:bigint{AccountManagement/AccountType},group_id:bigint{AccountManagement/AccountGroup},name:string-255,ledger_code:string-100]" --vue
+
+php artisan make:module AccountManagement/AccountTransaction "[voucher_no:string-30,voucher_int_no:integer,auto_voucher:boolean,amount:double,comments:string-200,trans_date:date,trans_type:enum-payment.receive.journal_voucher,valid:boolean]" --vue
+
+php artisan make:table AccountManagement/AccountTransaction/AccountTransactionDetail "[acc_transaction_id:bigint,dr_adjust_trans_id:integer,dr_adjust_voucher_no:string-30,dr_adjust_voucher_date:date,cr_adjust_trans_id:integer,cr_adjust_voucher_no:string-30,cr_adjust_voucher_date:date,dr_gl_ledger:integer,dr_sub_ledger:integer,cr_gl_ledger:integer,cr_sub_ledger:integer,ref_sub_ledger:integer,amount:double,valid:boolean]"
+
+php artisan make:table AccountManagement/AccountTransaction/SubsidiaryCalculation "[transaction_id:bigint,tran_details_id:bigint,particular:integer,particular_control_group:integer,particular_sub_ledger_group_id:integer,trans_date:date,sub_ledger:integer,gl_ledger:integer,nature_id:string-11,debit_amount:double,credit_amount:double,transaction_type:enum-opening.transaction.closing_stock,adjust_trans_id:integer,adjust_voucher_date:date,valid:boolean]"
+
+php artisan make:module AccountManagement/PaymentVoucher "[voucher_no:string-100,payment_date:date,total_amount:double,paid_amount:double,general_ledger_id:bigint,subsidiary_ledger_id:string-255,payment_by:string-255,remarks:text,note:text]" --vue
+
+php artisan make:module AccountManagement/PaymentType "[payment_type:string-100,payment:double]" --vue
+
+php artisan make:module AccountManagement/Tax "[tax_name:string-100,tax:decimal,group_bit:boolean,subtax_ids:json]" --vue
+
+php artisan make:module AccountManagement/ExpenseCategory "[category_name:string-100,category_code:string-100,description:text]" --vue
+
+php artisan make:module AccountManagement/Expense "[category_id:bigint{AccountManagement/ExpenseCategory},payment_type_id:bigint{AccountManagement/PaymentType},account_id:bigint{AccountManagement/AccountSubsidiaryLedger},debit_account_id:bigint,credit_account_id:bigint,expense_code:string-100,expense_date:date,reference_no:string-100,expense_for:string-255,expense_amt:double,note:text]" --vue
+
+php artisan make:module AccountManagement/MoneyDeposit "[deposit_date:date,reference_no:string-100,debit_account_id:bigint,credit_account_id:bigint,amount:double,note:text]" --vue
+
+php artisan make:module AccountManagement/MoneyTransfer "[transfer_code:string-100,transfer_date:date,reference_no:string-100,debit_account_id:bigint,credit_account_id:bigint,amount:double,note:text]" --vue
+
+php artisan make:module AccountManagement/CustomerPayment "[customer_id:bigint{CrmManagement/Customer},orderpayment_id:bigint,payment_date:date,payment_type:string-150,payment:double,payment_note:text]" --vue
+
+php artisan make:module AccountManagement/SupplierPayment "[supplier_id:bigint{InventoryManagement/ProductSupplier},purchasepayment_id:bigint,payment_date:date,payment_type:string-100,payment:double,payment_note:text]" --vue
+
+php artisan make:module AccountManagement/PurchasePayment "[purchase_id:bigint{InventoryManagement/ProductPurchaseOrder},supplier_id:bigint{InventoryManagement/ProductSupplier},account_id:bigint{AccountManagement/AccountSubsidiaryLedger},payment_code:string-150,payment_date:date,payment_type:string-150,payment:double,payment_note:text]" --vue
+
+// ── Legacy tables (optional — remove the leading // to build them) ────────
+// ac_accounts / ac_transactions are replaced by AccountSubsidiaryLedger / AccountTransaction.
+// db_suppliers duplicates InventoryManagement/ProductSupplier.
+// php artisan make:module AccountManagement/AcAccount "[parent_id:bigint,account_name:string-100,account_code:string-100,sort_code:string-100,short_code:string-100,account_selection_name:string-50,balance:double,supplier_id:bigint,customer_id:bigint,paymenttypes_id:bigint,expense_id:bigint,note:text]" --vue
+// php artisan make:module AccountManagement/AcTransaction "[payment_code:string-100,transaction_date:date,transaction_type:string-200,debit_account_id:bigint,credit_account_id:bigint,debit_amt:double,credit_amt:double,ref_accounts_id:bigint,ref_moneytransfer_id:bigint,ref_moneydeposits_id:bigint,ref_salespayments_id:bigint,ref_salespaymentsreturn_id:bigint,ref_purchasepayments_id:bigint,ref_purchasepaymentsreturn_id:bigint,ref_expense_id:bigint,supplier_id:bigint,customer_id:bigint,short_code:string-100,note:text]" --vue
+
+
+/*
+|--------------------------------------------------------------------------
+| MLM Management   — docs: 07-mlm-referral-commissions.md
+|--------------------------------------------------------------------------
+| Needs on users table (not created here): referral_code, referred_by,
+| wallet_balance — add them to UserManagement/User if missing.
+| mlm_commissions_settings -> mlm_commission_settings,
+| mlm_withdrawal_history  -> mlm_withdrawal_histories (generator plural).
+*/
+
+php artisan make:module MlmManagement/MlmCommissionSetting "[level_1_percentage:decimal,level_2_percentage:decimal,level_3_percentage:decimal,minimum_withdrawal:double]" --vue
+
+php artisan make:module MlmManagement/CommissionRate "[min_price:double,max_price:double,level_1_commission:double,level_2_commission:double,level_3_commission:double,level_4_commission:double,sort_order:integer]" --vue
+
+php artisan make:module MlmManagement/MlmCommission "[order_id:bigint{OrderManagement/Order},buyer_id:bigint{UserManagement/User},referrer_id:bigint{UserManagement/User},level:integer,commission_amount:double,percentage_used:decimal,commission_status:enum-pending.approved.paid.rejected,notes:text]" --vue
+
+php artisan make:table MlmManagement/MlmCommission/MlmCommissionLog "[commission_id:bigint,order_id:bigint,referrer_id:bigint,activity_type:enum-created.calculated.approved.rejected.paid.reversed.status_changed.wallet_credited.wallet_debited.error.other,old_status:string-50,new_status:string-50,amount:double,old_wallet_balance:double,new_wallet_balance:double,performed_by:bigint,action_source:enum-admin.system.api.observer.service.manual.cron,title:string-255,description:text,metadata:json,ip_address:string-45,user_agent:string-500,error_message:text,error_trace:text]"
+
+php artisan make:table MlmManagement/MlmCommission/MlmReferralActivityLog "[buyer_id:bigint,referrer_id:bigint,order_id:bigint,level:integer,commission_amount:double,commission_status:enum-pending.approved.paid.cancelled,activity_type:enum-order_placed.commission_generated.commission_approved.commission_paid,meta:json]"
+
+php artisan make:table MlmManagement/MlmCommission/PassiveIncomeStat "[user_id:bigint,is_verified_seller:boolean,level_1_count:integer,level_2_count:integer,level_3_count:integer,level_4_count:integer,delivered_orders:integer,estimated_daily_commission:double]"
+
+php artisan make:module MlmManagement/PassiveIncomeContent "[header_title:string-255,header_subtitle:string-255,intro_text:text,what_is_title:string-255,what_is_text:text,how_title:string-255,how_text:text,seller_code_title:string-255,seller_code_text:text,why_title:string-255,why_text:text,commission_title:string-255,commission_table_html:longtext,conclusion_text:text,terms_title:string-255,terms_html:longtext]" --vue
+
+php artisan make:module MlmManagement/MlmWalletTransaction "[user_id:bigint{UserManagement/User},mlm_commission_id:bigint{MlmManagement/MlmCommission},order_id:bigint{OrderManagement/Order},transaction_type:enum-commission_credit.withdrawal.commission_reversal.admin_adjustment.other,amount:double,balance_after:double,description:string-500,notes:text]" --vue
+
+php artisan make:table MlmManagement/MlmWalletTransaction/MlmUserWalletBalance "[user_id:bigint,total_balance:double,pending_withdrawal:double,total_earned:double,total_withdrawn:double,last_transaction_at:timestamp]"
+
+php artisan make:module MlmManagement/MlmWithdrawalRequest "[user_id:bigint{UserManagement/User},processed_by:bigint{UserManagement/User},wallet_transaction_id:bigint{MlmManagement/MlmWalletTransaction},amount:double,payment_method:string-50,payment_details:text,request_status:enum-pending.approved.rejected.processing.completed,processed_at:timestamp,admin_notes:text,meta:json]" --vue
+
+php artisan make:table MlmManagement/MlmWithdrawalRequest/MlmWithdrawalHistory "[withdrawal_request_id:bigint,user_id:bigint,performed_by:bigint,action:enum-created.approved.rejected.processing.completed.cancelled,old_status:enum-pending.approved.rejected.processing.completed.cancelled,new_status:enum-pending.approved.rejected.processing.completed.cancelled,amount:double,payment_method:string-50,transaction_reference:string-100,notes:text,meta:json]"
+
+
+/*
+|--------------------------------------------------------------------------
+| Marketing Management   — docs: 08-marketing-notifications.md, 12 (fcm_tokens)
+|--------------------------------------------------------------------------
+| notifications -> push_notifications (avoids Laravel's own notifications table).
+*/
+
+php artisan make:module MarketingManagement/PromoCode "[title:string-255,code:string-100,icon:image-255,description:longtext,effective_date:date,expire_date:date,type:enum-amount.percentage,value:double,minimum_order_amount:double]" --vue
+
+php artisan make:module MarketingManagement/PushNotification "[title:string-255,server_key:string-255,fcm_url:url,topic:string-255,description:longtext]" --vue
+
+php artisan make:table MarketingManagement/PushNotification/FcmToken "[token:string-255,user_id:bigint]"
+
+php artisan make:module MarketingManagement/SmsTemplate "[title:string-255,description:text]" --vue
+
+php artisan make:module MarketingManagement/SmsHistory "[template_id:bigint{MarketingManagement/SmsTemplate},template_title:string-255,template_description:longtext,sending_type:enum-individual.everyone,individual_contact:string-255,sms_receivers:enum-no_order.having_orders,min_order:double,max_order:double,min_order_value:double,max_order_value:double]" --vue
+
+php artisan make:module MarketingManagement/EmailTemplate "[title:string-255,type:string-100,template_image:image-255,serial:integer]" --vue

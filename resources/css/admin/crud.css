@@ -1,0 +1,611 @@
+/* ==========================================================================
+   CRUD pages (generated management modules)
+   All / Form / Details pages + shared components in resources/js/backend/shared
+   ========================================================================== */
+
+/* ---- List page ---------------------------------------------------------- */
+.crud-card {
+  overflow: hidden;
+}
+
+.crud-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.crud-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.crud-toolbar .search-field {
+  width: 280px;
+  max-width: 100%;
+}
+
+.crud-filter-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  color: var(--on-primary);
+  background: var(--primary);
+  border-radius: var(--radius-full);
+}
+
+.bulk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text-2);
+  background: var(--primary-soft);
+  border-bottom: 1px solid rgb(var(--primary-rgb) / 0.18);
+  animation: ui-fade-in var(--dur) var(--ease-out);
+}
+
+.bulk-bar-count {
+  font-weight: 600;
+  color: var(--primary-fg);
+}
+
+.bulk-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.bulk-action-select {
+  width: auto;
+  min-width: 160px;
+}
+
+/* Scroll container: sticky header, internal scroll on tall lists */
+.table_responsive,
+.crud-table-wrap {
+  position: relative;
+  width: 100%;
+  overflow: auto;
+}
+
+.card_body_fixed_height {
+  max-height: calc(100vh - 300px);
+  min-height: 160px;
+  overflow-y: auto;
+}
+
+@media print {
+  .card_body_fixed_height {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+
+.table_responsive table thead th,
+.crud-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+}
+
+.crud-table td {
+  white-space: nowrap;
+}
+
+.crud-table td.text-wrap {
+  white-space: normal;
+}
+
+.crud-table .col-check {
+  width: 44px;
+  padding-right: 4px;
+}
+
+.crud-table .col-index {
+  width: 56px;
+  color: var(--text-4);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Actions stay reachable on wide tables: pinned to the right edge. */
+.crud-table .col-actions {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  width: 64px;
+  text-align: right;
+  background-color: var(--surface);
+  box-shadow: inset 1px 0 0 var(--border-soft);
+}
+
+.crud-table thead th.col-actions {
+  z-index: calc(var(--z-sticky) + 1);
+  background-color: var(--surface-2);
+}
+
+.crud-table.table-hover tbody tr:hover > td.col-actions {
+  background-color: var(--table-hover);
+}
+
+.crud-table tbody tr.is-selected > td.col-actions {
+  background-color: var(--surface);
+  background-image: linear-gradient(var(--primary-soft), var(--primary-soft));
+}
+
+.crud-table .cell-muted {
+  color: var(--text-3);
+}
+
+.crud-table .cell-strong {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.crud-table .max-w-120 {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.crud-table tbody tr.is-selected > td {
+  background: var(--primary-soft);
+}
+
+.crud-skeleton-row td {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+/* Row action trigger */
+.row-action-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  font-size: 14px;
+  color: var(--text-3);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.row-action-btn:hover,
+.row-action-btn.is-open {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: var(--shadow-xs);
+}
+
+.row-actions-menu {
+  min-width: 190px;
+}
+
+/* Footer: pagination */
+.crud-footer {
+  padding: 10px 16px;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.pager-info strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.pager-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+
+.pager-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.pager-size select {
+  width: auto;
+}
+
+.pager-pages {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pager-btn {
+  min-width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 9px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.pager-btn:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--surface-3);
+}
+
+.pager-btn.is-active {
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.pager-btn.is-nav {
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+.pager-btn:disabled {
+  color: var(--text-4);
+  cursor: not-allowed;
+}
+
+.pager-btn.is-gap {
+  cursor: default;
+}
+
+/* ---- Form page ---------------------------------------------------------- */
+.crud-form .card-body .row > [class*="col-"] .form-group {
+  margin-bottom: 0.25rem;
+}
+
+.form-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding-bottom: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  background: var(--surface);
+}
+
+.form-actions-hint {
+  margin-right: auto;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+/* ---- Details page ------------------------------------------------------- */
+.details-table {
+  width: 100%;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.details-table th,
+.details-table td {
+  padding: 13px 20px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.details-table tr:last-child > th,
+.details-table tr:last-child > td {
+  border-bottom: 0;
+}
+
+.details-table .dd-key {
+  width: 220px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--text-3);
+}
+
+.details-table .dd-val {
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--text);
+}
+
+.details-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Legacy key/value tables (User details, quick view) */
+.quick_modal_table th,
+.quick_modal_table td {
+  font-weight: 400;
+  color: var(--text);
+}
+
+.quick_modal_table tr > th:first-child {
+  width: 200px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+/* ---- Legacy row action strip (old "gear icon" pattern) -------------------
+   Shared tables now use a dropdown (TableRowAction.vue). This fallback keeps
+   any module still on the old markup usable.
+   ------------------------------------------------------------------------- */
+.table_responsive tbody tr {
+  position: relative;
+}
+
+.table_responsive tbody tr.active > td {
+  background: var(--primary-soft);
+}
+
+.table_action_btns {
+  display: none;
+}
+
+.table_responsive tbody tr.active .table_action_btns {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 4;
+  display: flex;
+  padding: 6px 8px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: 0 0 var(--radius) var(--radius);
+  box-shadow: var(--shadow-md);
+}
+
+.table_action_btns ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.table_action_btns a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  border-radius: var(--radius-sm);
+}
+
+.table_action_btns a:hover {
+  color: var(--text);
+  background: var(--surface-3);
+}
+
+/* ---- Filter / quick view drawers (shared canvas components) ------------- */
+.filter-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.filter-fields .form-group {
+  margin: 0;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.quick-view-image {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  margin-bottom: 16px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+/* Legacy off-canvas (any module still using .off_canvas markup) */
+.off_canvas {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: var(--z-drawer);
+  width: min(400px, 100vw);
+  height: 100vh;
+  background: var(--surface-elevated);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-xl);
+  transform: translateX(105%);
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+.off_canvas.active {
+  transform: none;
+}
+
+.off_canvas .off_canvas_body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.off_canvas .header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.off_canvas .data_content {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.filter_item {
+  margin-bottom: 16px;
+}
+
+/* ---- Custom multi-select dropdown (shared/components/dropdown) ---------- */
+.custom_drop_down {
+  position: relative;
+}
+
+.custom_drop_down .selected_list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 10px;
+  background: var(--input-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.custom_drop_down .selected_item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  font-size: 12.5px;
+  color: var(--primary-fg);
+  background: var(--primary-soft);
+  border-radius: var(--radius-full);
+}
+
+.custom_drop_down .selected_item .remove {
+  cursor: pointer;
+}
+
+.custom_drop_down .drop_down_items {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: var(--z-dropdown);
+  width: 100%;
+  padding: 10px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.custom_drop_down .drop_down_data_search {
+  display: flex;
+  gap: 8px;
+}
+
+.custom_drop_down .option_list {
+  max-height: 226px;
+  margin-top: 10px;
+  overflow-y: auto;
+}
+
+.custom_drop_down .option_item label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 7px 8px;
+  font-weight: 400;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.custom_drop_down .option_item label:hover {
+  background: var(--surface-3);
+}
+
+.custom_drop_down .drop_down_footer {
+  margin-top: 10px;
+}
+
+/* ---- Responsive ---------------------------------------------------------- */
+@media (max-width: 767.98px) {
+  .crud-toolbar {
+    align-items: stretch;
+  }
+
+  .crud-toolbar .segmented {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .crud-toolbar-actions,
+  .crud-toolbar .search-field {
+    width: 100%;
+  }
+
+  .crud-toolbar .search-field {
+    flex: 1;
+  }
+
+  .details-table .dd-key {
+    width: 130px;
+    white-space: normal;
+  }
+
+  .card_body_fixed_height {
+    max-height: none;
+  }
+}

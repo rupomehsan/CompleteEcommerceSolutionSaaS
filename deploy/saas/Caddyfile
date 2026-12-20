@@ -1,0 +1,30 @@
+# Alternative to Nginx: Caddy issues certificates automatically,
+# including "on-demand" certificates for merchants' custom domains.
+# /etc/caddy/Caddyfile
+
+{
+    email ops@yourapp.com
+    on_demand_tls {
+        # Caddy asks the app before issuing a certificate (only verified domains / existing shops pass)
+        ask http://127.0.0.1:8080/internal/tls-check
+    }
+}
+
+# Internal port used only by the "ask" check above (bound to localhost)
+http://127.0.0.1:8080 {
+    root * /var/www/saas/public
+    php_fastcgi unix//run/php/php8.2-fpm.sock
+}
+
+# Platform + all shops + custom domains
+https:// {
+    tls {
+        on_demand
+    }
+    root * /var/www/saas/public
+    encode gzip
+    @uploadsPhp path_regexp ^/uploads/.*\.php$
+    respond @uploadsPhp 403
+    php_fastcgi unix//run/php/php8.2-fpm.sock
+    file_server
+}

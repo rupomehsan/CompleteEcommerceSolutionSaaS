@@ -1,0 +1,271 @@
+/* ==========================================================================
+   Third-party widgets, themed with tokens so they follow light/dark/accent.
+   ========================================================================== */
+
+/* ---- Pace: slim top progress bar (no full-screen overlay) --------------- */
+.pace {
+  pointer-events: none;
+  user-select: none;
+}
+
+.pace-inactive {
+  display: none;
+}
+
+.pace .pace-progress {
+  position: fixed;
+  top: 0;
+  right: 100%;
+  z-index: 2000;
+  width: 100%;
+  height: 2px;
+  background: var(--primary);
+}
+
+.pace .pace-progress-inner {
+  position: absolute;
+  right: 0;
+  display: block;
+  width: 100px;
+  height: 100%;
+  opacity: 1;
+  box-shadow:
+    0 0 10px var(--primary),
+    0 0 5px var(--primary);
+  transform: rotate(3deg) translate(0, -4px);
+}
+
+.pace .pace-activity {
+  display: none;
+}
+
+/* ---- SweetAlert2 ----------------------------------------------------------
+   Prefixed with .swal2-container so these rules also beat older SweetAlert
+   builds that inject plain class selectors at runtime.
+   ------------------------------------------------------------------------- */
+body .swal2-container.swal2-backdrop-show {
+  background: var(--overlay);
+}
+
+.swal2-container .swal2-popup {
+  padding: 24px 24px 20px;
+  font-family: var(--font-sans);
+  color: var(--text-2);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
+}
+
+.swal2-container .swal2-title {
+  padding: 8px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.swal2-container .swal2-html-container {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.swal2-container .swal2-html-container h5 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.swal2-container .swal2-html-container .text-danger {
+  color: var(--danger-fg) !important;
+}
+
+.swal2-container .swal2-icon {
+  margin: 8px auto 0;
+  transform: scale(0.78);
+}
+
+.swal2-container .swal2-actions {
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.swal2-container .swal2-styled {
+  margin: 0;
+  padding: 9px 18px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+
+.swal2-container .swal2-styled.swal2-confirm {
+  color: var(--on-primary);
+  background: var(--primary);
+}
+
+.swal2-container .swal2-styled.swal2-confirm:hover {
+  background: var(--primary-hover);
+}
+
+.swal2-container .swal2-styled.swal2-cancel {
+  color: var(--text-2);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+}
+
+.swal2-container .swal2-styled.swal2-cancel:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.swal2-container .swal2-styled.swal2-deny {
+  background: var(--danger);
+}
+
+.swal2-container .swal2-styled:focus,
+.swal2-container .swal2-styled:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.swal2-container .swal2-popup.swal2-toast {
+  padding: 10px 14px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.swal2-container .swal2-popup.swal2-toast .swal2-title {
+  margin: 0 0 0 8px;
+  padding: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.swal2-container .swal2-popup.swal2-toast .swal2-icon {
+  transform: none;
+}
+
+.swal2-container .swal2-timer-progress-bar {
+  background: rgb(var(--primary-rgb) / 0.45);
+}
+
+.swal2-container .swal2-input,
+.swal2-container .swal2-textarea,
+.swal2-container .swal2-select {
+  color: var(--text);
+  background: var(--input-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+
+/* ---- Summernote (bs4 build) --------------------------------------------- */
+.note-editor.note-frame,
+.note-editor.note-airframe {
+  overflow: hidden;
+  background: var(--input-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.note-editor.note-frame .note-toolbar,
+.note-toolbar {
+  padding: 6px 6px 0;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.note-toolbar .note-btn {
+  min-height: 30px;
+  padding: 4px 9px;
+}
+
+.note-editor.note-frame .note-editing-area .note-editable,
+.note-editor.note-airframe .note-editing-area .note-editable {
+  color: var(--text);
+  background-color: var(--input-bg);
+}
+
+.note-editor.note-frame .note-placeholder {
+  color: var(--text-4);
+}
+
+.note-editor.note-frame .note-statusbar {
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+}
+
+.note-editor.note-frame .note-statusbar .note-resizebar .note-icon-bar {
+  border-top-color: var(--border-strong);
+}
+
+.note-editor.note-frame.focus,
+.note-editor.note-frame:focus-within {
+  border-color: rgb(var(--primary-rgb) / 0.6);
+  box-shadow: var(--focus-ring);
+}
+
+.note-dropdown-menu,
+.note-popover .popover-content,
+.note-popover .note-popover-content {
+  color: var(--text-2);
+  background: var(--surface-elevated);
+  border-color: var(--border);
+}
+
+.note-modal-content {
+  color: var(--text);
+  background: var(--surface-elevated);
+  border-color: var(--border);
+}
+
+/* ---- Bootstrap Tags Input ----------------------------------------------- */
+.bootstrap-tagsinput {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 38px;
+  padding: 5px 8px;
+  color: var(--text);
+  background: var(--input-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-xs);
+}
+
+.bootstrap-tagsinput input {
+  flex: 1;
+  min-width: 120px;
+  padding: 2px 4px;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+
+.bootstrap-tagsinput .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  font-size: 12.5px;
+  color: var(--primary-fg);
+  background: var(--primary-soft);
+  border-radius: var(--radius-full);
+}
+
+.bootstrap-tagsinput .tag [data-role="remove"] {
+  cursor: pointer;
+}
+
+.bootstrap-tagsinput .tag [data-role="remove"]::after {
+  content: "\00d7";
+  font-size: 14px;
+  line-height: 1;
+}

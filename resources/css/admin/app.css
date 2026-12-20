@@ -1,0 +1,23 @@
+/* ==========================================================================
+   Admin panel design system — entry point
+   --------------------------------------------------------------------------
+   Built by Vite (see vite.config.js) and linked from
+   resources/views/backend/app.blade.php, after Bootstrap 4 and the icon
+   fonts so these rules win without !important.
+
+   tokens      colours, spacing, radii, shadows (light / dark / accents)
+   base        typography, focus, scrollbars, theme-switch guard
+   layout      app shell: sidebar, topbar, content, footer
+   components  Bootstrap components + admin UI primitives
+   crud        generated management pages (list / form / details)
+   vendors     SweetAlert2, Summernote, Pace, tags input
+   utilities   colour utilities, Bootstrap 5 shims, legacy helpers
+   ========================================================================== */
+
+@import "./tokens.css";
+@import "./base.css";
+@import "./layout.css";
+@import "./components.css";
+@import "./crud.css";
+@import "./vendors.css";
+@import "./utilities.css";

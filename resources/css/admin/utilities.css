@@ -1,0 +1,116 @@
+/* ==========================================================================
+   Utilities
+   - Token-aware overrides for Bootstrap 4 colour utilities.
+   - Bootstrap 5 class names that templates use on top of the Bootstrap 4 CSS.
+   - Legacy helpers that used to come from the old template stylesheet.
+   ========================================================================== */
+
+/* ---- Text colours ------------------------------------------------------- */
+.text-primary { color: var(--primary-fg) !important; }
+.text-success { color: var(--success-fg) !important; }
+.text-warning { color: var(--warning-fg) !important; }
+.text-danger { color: var(--danger-fg) !important; }
+.text-info { color: var(--info-fg) !important; }
+.text-dark,
+.text-body { color: var(--text) !important; }
+.text-secondary { color: var(--text-3) !important; }
+.text-muted { color: var(--text-3) !important; }
+.text-subtle { color: var(--text-4) !important; }
+
+/* ---- Backgrounds -------------------------------------------------------- */
+.bg-primary { background-color: var(--primary) !important; }
+.bg-success { background-color: var(--success) !important; }
+.bg-warning { background-color: var(--warning) !important; }
+.bg-danger { background-color: var(--danger) !important; }
+.bg-info { background-color: var(--info) !important; }
+.bg-light { background-color: var(--surface-2) !important; }
+.bg-white { background-color: var(--surface) !important; }
+.bg-body { background-color: var(--bg-main) !important; }
+
+/* ---- Borders & shadows -------------------------------------------------- */
+.border,
+.border-top,
+.border-right,
+.border-bottom,
+.border-left {
+  border-color: var(--border) !important;
+}
+
+.border-primary { border-color: var(--primary) !important; }
+.border-light { border-color: var(--border-soft) !important; }
+
+.shadow-sm { box-shadow: var(--shadow-sm) !important; }
+.shadow { box-shadow: var(--shadow-md) !important; }
+.shadow-lg { box-shadow: var(--shadow-lg) !important; }
+
+/* ---- Bootstrap 5 compatibility ----------------------------------------- */
+.gap-0 { gap: 0 !important; }
+.gap-1 { gap: 0.25rem !important; }
+.gap-2 { gap: 0.5rem !important; }
+.gap-3 { gap: 1rem !important; }
+.gap-4 { gap: 1.5rem !important; }
+.gap-5 { gap: 3rem !important; }
+
+.row.g-0 { margin-left: 0; margin-right: 0; row-gap: 0; }
+.row.g-0 > * { padding-left: 0; padding-right: 0; }
+.row.g-2 { margin-left: -0.25rem; margin-right: -0.25rem; row-gap: 0.5rem; }
+.row.g-2 > * { padding-left: 0.25rem; padding-right: 0.25rem; }
+.row.g-3 { margin-left: -0.5rem; margin-right: -0.5rem; row-gap: 1rem; }
+.row.g-3 > * { padding-left: 0.5rem; padding-right: 0.5rem; }
+.row.g-4 { margin-left: -0.75rem; margin-right: -0.75rem; row-gap: 1.5rem; }
+.row.g-4 > * { padding-left: 0.75rem; padding-right: 0.75rem; }
+
+.ms-auto { margin-left: auto !important; }
+.me-auto { margin-right: auto !important; }
+.ms-1 { margin-left: 0.25rem !important; }
+.ms-2 { margin-left: 0.5rem !important; }
+.ms-3 { margin-left: 1rem !important; }
+.me-1 { margin-right: 0.25rem !important; }
+.me-2 { margin-right: 0.5rem !important; }
+.me-3 { margin-right: 1rem !important; }
+.ps-0 { padding-left: 0 !important; }
+.pe-0 { padding-right: 0 !important; }
+
+.fw-normal { font-weight: 400 !important; }
+.fw-medium { font-weight: 500 !important; }
+.fw-semibold,
+.font-weight-semibold { font-weight: 600 !important; }
+.fw-bold { font-weight: 700 !important; }
+
+.rounded-1 { border-radius: var(--radius-sm) !important; }
+.rounded-2 { border-radius: var(--radius) !important; }
+.rounded-3 { border-radius: var(--radius-lg) !important; }
+
+.text-end { text-align: right !important; }
+.text-start { text-align: left !important; }
+
+/* ---- Misc helpers ------------------------------------------------------- */
+.c-pointer,
+.cursor-pointer,
+.cursor_pointer { cursor: pointer; }
+
+.w-10 { width: 10px; }
+.min-w-0 { min-width: 0 !important; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.extra-small-font { font-size: 12px; }
+.fs-sm { font-size: 0.8125rem !important; }
+.fs-xs { font-size: 0.75rem !important; }
+
+@media (max-width: 1024px) {
+  .hidden-xs {
+    display: none !important;
+  }
+}
+
+.visually-hidden,
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
