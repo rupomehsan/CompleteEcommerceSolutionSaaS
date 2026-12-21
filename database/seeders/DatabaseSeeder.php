@@ -2,8 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Jobs\ProvisionTenantContent;
+use App\Tenancy\PackageContent;
 use Illuminate\Database\Seeder;
 use Modules\Management\SaaSManagement\Plan\Database\Models\Model as Plan;
+use Modules\Management\SaaSManagement\Subscription\Database\Models\Model as Subscription;
 use Modules\Management\SaaSManagement\Tenant\Database\Models\Model as Tenant;
 
 /**
@@ -11,43 +14,54 @@ use Modules\Management\SaaSManagement\Tenant\Database\Models\Model as Tenant;
  *
  *  1) Global data, once: permissions, plans, the first platform admin
  *     (config('tenancy.global_seeders')).
- *  2) Two demo shops, each with its own default content
- *     (config('tenancy.provision_seeders')), seeded inside runAs() so every
- *     row gets that shop's tenant_id.
+ *  2) One demo shop per package (config('tenancy.demo_shops')) with that
+ *     package's starter content plus sample customers, orders and reviews.
+ *     A demo shop that already exists is left alone, so seeding twice is safe.
  *
  * Locally (TENANCY_BASE_DOMAIN=localhost):
- *   http://demo.localhost:8000   and   http://shop2.localhost:8000
- *   platform API: http://platform.localhost:8000/api/platform/login
+ *   http://demo-basic.localhost:8000, demo-medium…, demo-pro…
+ *   platform owner: http://localhost:8000/login
  */
 class DatabaseSeeder extends Seeder
 {
-    /** Demo shops created on a fresh database. */
-    private const DEMO_SHOPS = [
-        ['slug' => 'demo',  'name' => 'Demo Shop',   'plan' => 'pro'],
-        ['slug' => 'shop2', 'name' => 'Second Shop', 'plan' => 'starter'],
-    ];
-
     public function run(): void
     {
         $this->call(config('tenancy.global_seeders'));
 
-        foreach (self::DEMO_SHOPS as $shop) {
+        foreach (config('tenancy.demo_shops') as $package => $slug) {
             $tenant = Tenant::firstOrCreate(
-                ['slug' => $shop['slug']],
+                ['slug' => $slug],
                 [
-                    'name'    => $shop['name'],
+                    'name'    => config("packages.packages.$package.label") . ' Demo',
                     'status'  => 'active',
-                    'plan_id' => Plan::where('slug', $shop['plan'])->value('id'),
+                    'plan_id' => Plan::where('slug', $package)->value('id'),
                 ]
             );
+
+            if (!$tenant->wasRecentlyCreated) {
+                continue;
+            }
 
             $tenant->domains()->firstOrCreate(
                 ['domain' => $tenant->slug . '.' . config('tenancy.base_domain')],
                 ['is_primary' => true, 'verified_at' => now()]
             );
 
-            tenancy()->runAs($tenant, function () {
-                $this->call([...config('tenancy.demo_seeders'), ...config('tenancy.provision_seeders')]);
+            Subscription::create([
+                'tenant_id'            => $tenant->id,
+                'plan_id'              => $tenant->plan_id,
+                'billing_cycle'        => 'monthly',
+                'status'               => 'active',
+                'current_period_start' => now(),
+                'current_period_end'   => now()->addYears(5),          // a demo never expires
+            ]);
+
+            // Shop content first: demo orders and reviews are built from its products
+            PackageContent::provision($tenant);
+            tenancy()->runAs($tenant, function () use ($tenant) {
+                $this->call(config('tenancy.demo_seeders'));
+                ProvisionTenantContent::setSetting('site_name', $tenant->name);
+                ProvisionTenantContent::setSetting('meta_title', $tenant->name);
             });
         }
     }

@@ -20,6 +20,9 @@ class GetAllDashboardData
 {
     /** @var array<string, class-string> key => Eloquent model */
     protected static array $models = [
+        'orders'          => \Modules\Management\OrderManagement\Order\Database\Models\Model::class,
+        'products'        => \Modules\Management\ProductManagement\Product\Database\Models\Model::class,
+        'customers'       => \Modules\Management\CustomerManagement\Customer\Database\Models\Model::class,
         'users'           => \Modules\Management\UserManagement\User\Database\Models\Model::class,
         'roles'           => \Modules\Management\UserManagement\Role\Database\Models\Model::class,
         'blogs'           => \Modules\Management\BlogManagement\Blog\Database\Models\Model::class,
@@ -34,6 +37,9 @@ class GetAllDashboardData
      * left out of the response, so its card and chart line disappear.
      */
     protected static array $permissions = [
+        'orders'          => 'order-view',
+        'products'        => 'product-view',
+        'customers'       => 'customer-view',
         'users'           => 'user-view',
         'roles'           => 'role-view',
         'blogs'           => 'blog-view',
@@ -43,7 +49,7 @@ class GetAllDashboardData
     ];
 
     /** @var string[] keys from $models plotted as "new records per month" */
-    protected static array $trend = ['users', 'blogs'];
+    protected static array $trend = ['orders', 'users', 'blogs'];
 
     /** Size of the comparison window for the KPI trend badges. */
     protected const PERIOD_DAYS = 30;

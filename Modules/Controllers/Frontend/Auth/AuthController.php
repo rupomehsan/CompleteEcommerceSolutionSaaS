@@ -9,9 +9,15 @@ use Inertia\Inertia;
 class AuthController extends Controller
 {
 
-    public function LoginPage()
+    public function LoginPage(Request $request)
     {
+        $platform = $request->getHost() === config('tenancy.platform_domain');
+        if (!$platform && !tenancy()->check()) {
+            return Inertia::location(platform_url('/login'));
+        }
+
         return Inertia::render('Auth/Login', [
+            'platform' => $platform,
             'event' => [
                 'title' => 'Login Page',
             ]

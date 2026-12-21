@@ -29,6 +29,8 @@ import UserAvatar from "../GlobalComponents/UI/UserAvatar.vue";
 // project rotes
 // project rotes
 import Routes from "./Routes/routes.js";
+import PlatformRoutes from "./Management/Platform/routes.js";
+import { is_platform } from "../utils/context.js";
 import { auth_store } from "../GlobalStore/auth_store";
 // roters
 // roters
@@ -38,7 +40,7 @@ const router = createRouter({
     {
       path: "/",
       component: App,
-      children: [Routes],
+      children: is_platform ? PlatformRoutes : [Routes],
     },
   ],
 });
@@ -54,6 +56,9 @@ router.beforeEach(async (to, from, next) => {
       await authStore.check_is_auth();
     }
     if (!authStore.has_permission(requiredPermission)) {
+      if (authStore.upgrade_for(requiredPermission)) {
+        return next({ name: "SaasUpgrade", query: { permission: requiredPermission } });
+      }
       return next(false);
     }
   }

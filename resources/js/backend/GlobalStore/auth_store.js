@@ -1,5 +1,7 @@
 import axios from "axios";
 import { defineStore } from "pinia";
+import { is_platform } from "../utils/context.js";
+import platform_api, { TOKEN_KEY as PLATFORM_TOKEN_KEY } from "../Views/Management/Platform/api.js";
 
 /** localStorage key of the header package select (local development only). */
 export const PACKAGE_PREVIEW_KEY = "package_preview";
@@ -29,15 +31,32 @@ export const auth_store = defineStore("auth_store", {
     get_auth_info: function () {
       return this.auth_info;
     },
-    /** Current package from check_user: { key, label, common, modules, except, switcher, all } */
+    /** Current package from check_user: { key, label, common, modules, except, switcher, preview, all } */
     package_info: (state) => state.auth_info?.package || null,
     has_permission: (state) => (permission_slug) => {
+      if (is_platform) return false; // shop permissions mean nothing here
       // Package first: a module outside the current package is hidden for everyone
       if (!package_allows(state.auth_info?.package, permission_slug)) return false;
       // Super admin check, assumption: role serial_no 1 is super admin
       if (state.role && state.role.serial_no == 1) return true;
       if (!state.role || !state.role.permissions) return false;
       return state.role.permissions.some((p) => p.slug === permission_slug);
+    },
+    /**
+     * The package that would open a closed module, e.g. { key: "pro", label: "Professional" },
+     * or null when there is nothing to sell: the module is open, no later package has it,
+     * or this user can't manage billing. Never while previewing a package: there the
+     * panel looks exactly like that package.
+     */
+    upgrade_for(state) {
+      return (permission_slug) => {
+        const pkg = state.auth_info?.package;
+        if (!pkg || pkg.preview || !permission_slug || package_allows(pkg, permission_slug)) return null;
+        if (!this.has_permission("billing-manage")) return null;
+        const all = pkg.all || [];
+        const later = all.slice(all.findIndex((p) => p.key === pkg.key) + 1);
+        return later.find((p) => package_allows({ ...pkg, ...p }, permission_slug)) || null;
+      };
     },
   },
   actions: {
@@ -48,6 +67,12 @@ export const auth_store = defineStore("auth_store", {
     sign_out: async function () {
       const confirmed = await window.s_confirm("Sign out of the admin panel?", "Sign out");
       if (!confirmed) return;
+      if (is_platform) {
+        await platform_api.post("logout").catch(() => {}); // the token may already be gone
+        localStorage.removeItem(PLATFORM_TOKEN_KEY);
+        window.location.href = "/login";
+        return;
+      }
       localStorage.removeItem("auth_token");
       window.location.href = "/";
     },
@@ -79,8 +104,16 @@ export const auth_store = defineStore("auth_store", {
       this.isCheckingAuth = true;
 
       try {
+        if (is_platform) {
+          if (!localStorage.getItem(PLATFORM_TOKEN_KEY)) return;
+          const { data } = await platform_api.get("me");
+          this.auth_info = { ...data.data, context: "platform" };
+          this.role = { name: "Platform owner" };
+          this.is_auth = 1;
+          return;
+        }
+
         let response = await axios.get("/check_user");
-        console.log("data", response);
 
         if (response.data?.status === "success") {
           this.auth_info = response.data?.data;

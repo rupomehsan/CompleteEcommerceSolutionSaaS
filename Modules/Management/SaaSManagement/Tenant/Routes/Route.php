@@ -19,6 +19,8 @@ Route::prefix('v1/saas')->middleware('auth:api')->group(function () {
         Route::post('billing/checkout', [ShopController::class, 'checkout']);
         Route::post('billing/invoices/{number}/pay', [ShopController::class, 'submitPayment'])->middleware('throttle:billing-pay');
         Route::post('billing/invoices/{number}/pay-online', [PaymentController::class, 'payOnline'])->middleware('throttle:billing-pay');
+        Route::post('billing/change-plan', [ShopController::class, 'changePlan']);
+        Route::post('billing/keep-plan', [ShopController::class, 'keepPlan']);
         Route::post('billing/cancel', [ShopController::class, 'cancel']);
         Route::post('billing/resume', [ShopController::class, 'resume']);
         Route::get('export', [ShopController::class, 'export'])->middleware('throttle:shop-export');

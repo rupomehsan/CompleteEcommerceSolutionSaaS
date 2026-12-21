@@ -49,17 +49,20 @@ class Billing
      */
     public static function issueInvoice(Subscription $sub, ?Plan $plan = null, ?string $cycle = null): Invoice
     {
-        $plan  = $plan ?? $sub->plan;
+        // A smaller plan chosen earlier starts with the period this invoice buys
+        $plan  = $plan ?? $sub->nextPlan ?? $sub->plan;
         $cycle = $cycle ?? $sub->billing_cycle;
 
         return DB::transaction(function () use ($sub, $plan, $cycle) {
             $open = $sub->invoices()->where('status', 'unpaid')->lockForUpdate()->get();
 
-            $same = $open->first(fn ($i) => (int) $i->plan_id === (int) $plan->id && $i->billing_cycle === $cycle);
+            $same = $open->first(fn ($i) => $i->kind === Invoice::RENEWAL && (int) $i->plan_id === (int) $plan->id && $i->billing_cycle === $cycle);
             if ($same) {
                 return $same;
             }
-            $open->each->update(['status' => 'void', 'notes' => 'Replaced by a newer invoice']);
+            // An upgrade whose TrxID is waiting for review must stay payable
+            $open->reject(fn ($i) => $i->kind === Invoice::UPGRADE && $i->submitted_at)
+                ->each->update(['status' => 'void', 'notes' => 'Replaced by a newer invoice']);
 
             $start = $sub->current_period_end && $sub->current_period_end->isFuture() ? $sub->current_period_end : now();
 
@@ -115,12 +118,24 @@ class Billing
             ]);
 
             $sub   = Subscription::whereKey($invoice->subscription_id)->lockForUpdate()->firstOrFail();
+            $plan  = Plan::find($invoice->plan_id) ?? $sub->plan;
+
+            // An upgrade invoice is only the price difference: the plan changes, the period
+            // never grows. Paid late (period over), the shop still has to renew.
+            if ($invoice->kind === Invoice::UPGRADE) {
+                ChangePlan::apply($sub, $plan, 'invoice ' . $invoice->invoice_number);
+
+                return $invoice->fresh();
+            }
+
             $cycle = $invoice->billing_cycle ?: $sub->billing_cycle;
             // Paying early (during the trial or before renewal) never loses remaining days
             $start = $sub->current_period_end?->isFuture() ? $sub->current_period_end : now();
 
+            // Paid ahead for a smaller plan: it starts when the current period ends
+            $waits = (int) $sub->next_plan_id === (int) $plan->id && $sub->plan_changes_at?->isFuture();
+
             $sub->update([
-                'plan_id'              => $invoice->plan_id ?: $sub->plan_id,
                 'billing_cycle'        => $cycle,
                 'status'               => 'active',
                 'current_period_start' => $start,
@@ -130,9 +145,12 @@ class Billing
 
             Tenant::whereKey($sub->tenant_id)->update([
                 'status'       => 'active',
-                'plan_id'      => $sub->plan_id,
                 'suspended_at' => null,
             ]);
+
+            if (!$waits) {
+                ChangePlan::apply($sub, $plan, 'invoice ' . $invoice->invoice_number);
+            }
 
             return $invoice->fresh();
         });

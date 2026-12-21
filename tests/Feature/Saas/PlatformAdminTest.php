@@ -14,7 +14,7 @@ class PlatformAdminTest extends TenancyTestCase
         $this->makeTenant('plat-b');
         $token = $this->platformToken();
 
-        $this->withToken($token)->getJson($this->centralUrl('api/platform/tenants?limit=100', 'platform'))
+        $this->withToken($token)->getJson($this->centralUrl('api/platform/tenants?limit=100'))
             ->assertOk()
             ->assertJsonFragment(['slug' => 'plat-a'])
             ->assertJsonFragment(['slug' => 'plat-b']);
@@ -26,7 +26,7 @@ class PlatformAdminTest extends TenancyTestCase
     {
         PlatformAdmin::create(['name' => 'Boss', 'email' => 'boss2@platform.test', 'password' => 'platform-123']);
 
-        $this->postJson($this->centralUrl('api/platform/login', 'platform'), ['email' => 'boss2@platform.test', 'password' => 'nope'])
+        $this->postJson($this->centralUrl('api/platform/login'), ['email' => 'boss2@platform.test', 'password' => 'nope'])
             ->assertUnauthorized();
     }
 
@@ -36,8 +36,8 @@ class PlatformAdminTest extends TenancyTestCase
         $this->makeOwner($a);
         $shopToken = $this->loginToken($a);
 
-        $this->freshAuth()->withToken($shopToken)->getJson($this->centralUrl('api/platform/tenants', 'platform'))->assertUnauthorized();
-        $this->freshAuth()->withToken('')->getJson($this->centralUrl('api/platform/tenants', 'platform'))->assertUnauthorized();
+        $this->freshAuth()->withToken($shopToken)->getJson($this->centralUrl('api/platform/tenants'))->assertUnauthorized();
+        $this->freshAuth()->withToken('')->getJson($this->centralUrl('api/platform/tenants'))->assertUnauthorized();
     }
 
     public function test_platform_routes_do_not_exist_on_shop_domains(): void

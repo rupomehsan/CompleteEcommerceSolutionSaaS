@@ -37,6 +37,16 @@
         <input type="file" accept="image/*" class="form-control" @change="files.image = $event.target.files[0]" />
       </template>
 
+      <template v-else-if="step === 'categories'">
+        <p class="text-muted small">আপনার দোকানে কী ধরনের পণ্য থাকবে? নমুনা নামগুলো বদলে নিন। বাদ দেওয়া ক্যাটাগরি বন্ধ থাকবে, মুছবে না।</p>
+        <div v-for="(c, i) in v.categories" :key="i" class="row g-2 mb-2">
+          <div class="col-10"><input v-model="c.category_name" class="form-control" placeholder="ক্যাটাগরির নাম" required maxlength="255" /></div>
+          <div class="col-2"><button type="button" class="btn btn-outline-danger w-100" :disabled="v.categories.length <= 1" aria-label="বাদ দিন" @click="v.categories.splice(i, 1)">✕</button></div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-primary" @click="v.categories.push({ category_name: '' })">+ ক্যাটাগরি যোগ করুন</button>
+        <p class="mt-3 mb-0"><router-link :to="{ name: 'AllProduct' }">প্রোডাক্টের তালিকা</router-link> থেকে নমুনা পণ্য বদলে নিজের পণ্য দিন।</p>
+      </template>
+
       <template v-else-if="step === 'delivery'">
         <p class="text-muted small">কোন কোন এলাকায় ডেলিভারি দেবেন এবং চার্জ কত।</p>
         <div v-for="(a, i) in v.delivery_areas" :key="i" class="row g-2 mb-2">
@@ -59,7 +69,7 @@
       <template v-else>
         <h5>সব প্রস্তুত! 🎉</h5>
         <p>আপনার শপ দেখুন: <a :href="shopUrl" target="_blank" rel="noopener">{{ shopUrl }}</a></p>
-        <p class="text-muted small">হিরো সেকশন, গ্যালারি, FAQ ইত্যাদি সাইডবারের "Content Management" থেকে সাজাতে পারবেন।</p>
+        <p class="text-muted small">হিরো সেকশন, FAQ ইত্যাদি সাইডবারের "Website" অংশ থেকে সাজাতে পারবেন।</p>
       </template>
 
       <div class="d-flex justify-content-between mt-4">
@@ -74,14 +84,13 @@
 import axios from "axios";
 import { saas_store } from "./saas_store.js";
 
+const TITLES = { shop: "শপ", product: "প্রোডাক্ট", categories: "ক্যাটাগরি", delivery: "ডেলিভারি", contact: "যোগাযোগ", finish: "শেষ" };
+
 export default {
   data: () => ({
-    steps: [
-      { key: "shop", title: "শপ" }, { key: "product", title: "প্রোডাক্ট" }, { key: "delivery", title: "ডেলিভারি" },
-      { key: "contact", title: "যোগাযোগ" }, { key: "finish", title: "শেষ" },
-    ],
+    steps: [], // depends on the package, see ShopController::STEPS
     step: "shop", completed: false, loaded: false, saving: false, shopUrl: "",
-    v: { product: {}, delivery_areas: [] }, files: {},
+    v: { product: {}, categories: [], delivery_areas: [] }, files: {},
   }),
   computed: {
     stepIndex() {
@@ -91,7 +100,9 @@ export default {
   async mounted() {
     const { data } = await axios.get("saas/onboarding");
     const d = data.data;
-    this.step = d.step || "shop";
+    this.steps = d.steps.map((key) => ({ key, title: TITLES[key] || key }));
+    // The package may have changed since the last visit
+    this.step = d.steps.includes(d.step) ? d.step : "shop";
     this.completed = d.completed;
     this.shopUrl = d.shop_url;
     this.v = { ...d.values, product: d.values.product || { name: "", regular_price: 0 }, delivery_areas: d.values.delivery_areas.length ? d.values.delivery_areas : [{ area_name: "ঢাকার ভেতরে", delivery_charge: 60 }] };
@@ -103,6 +114,7 @@ export default {
       switch (this.step) {
         case "shop": return this.form({ site_name: v.site_name, phone_number: v.phone_number || "", logo: this.files.logo });
         case "product": return this.form({ ...v.product, sales_price: v.product.sales_price ?? "", description: v.product.description || "", image: this.files.image, id: undefined });
+        case "categories": return { categories: v.categories.map(({ id, category_name }) => ({ id: id || null, category_name })) };
         case "delivery": return { areas: v.delivery_areas.map(({ area_name, delivery_charge }) => ({ area_name, delivery_charge })) };
         case "contact": return { whatsapp_number: v.whatsapp_number || null, messenger_url: v.messenger_url || null, address: v.address || null };
         default: return {};

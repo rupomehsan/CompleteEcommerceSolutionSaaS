@@ -27,6 +27,30 @@
 export default {
   stats: [
     {
+      key: "orders",
+      label: "Orders",
+      icon: "fa-solid fa-receipt",
+      tone: "success",
+      route: "AllOrder",
+      permission: "order-view",
+    },
+    {
+      key: "products",
+      label: "Products",
+      icon: "fa-solid fa-box",
+      tone: "info",
+      route: "AllProduct",
+      permission: "product-view",
+    },
+    {
+      key: "customers",
+      label: "Customers",
+      icon: "fa-solid fa-address-book",
+      tone: "warning",
+      route: "AllCustomer",
+      permission: "customer-view",
+    },
+    {
       key: "users",
       label: "Total users",
       icon: "fa-solid fa-users",
@@ -62,6 +86,7 @@ export default {
 
   /** Lines on the "Growth" chart: monthly new records for these stats keys. */
   trend: [
+    { key: "orders", label: "New orders", tone: "info", fill: false },
     { key: "users", label: "New users", tone: "primary", fill: true },
     { key: "blogs", label: "New posts", tone: "success", fill: false },
   ],

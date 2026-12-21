@@ -65,9 +65,20 @@ class Model extends EloquentModel
         return in_array($this->status, self::ADMIN_READ_ONLY, true);
     }
 
+    /** Shops without a plan (adopted before plans existed) keep their domain. */
+    public function allowsCustomDomain(): bool
+    {
+        return !$this->plan || (bool) $this->plan->limit('custom_domain');
+    }
+
     public function primaryDomain(): string
     {
+        $own = $this->slug . '.' . config('tenancy.base_domain');
+        if (!$this->allowsCustomDomain()) {
+            return $own;
+        }
+
         return $this->domains()->where('is_primary', true)->whereNotNull('verified_at')->value('domain')
-            ?? $this->slug . '.' . config('tenancy.base_domain');
+            ?? $own;
     }
 }

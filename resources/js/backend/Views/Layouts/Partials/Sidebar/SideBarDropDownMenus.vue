@@ -30,7 +30,17 @@
           :class="{ 'is-active': isActiveRoute(menu), active: isActiveRoute(menu) }"
         >
           <router-link
-            v-if="routeExists(menu)"
+            v-if="upgrade_of(menu)"
+            :to="{ name: 'SaasUpgrade', query: { permission: menu.permission, feature: childLabel(menu) } }"
+            class="sb-sublink is-locked"
+            :tabindex="isOpen ? undefined : -1"
+            :title="`${upgrade_of(menu).label} প্যাকেজে আছে`"
+          >
+            <span class="sb-label">{{ childLabel(menu) }}</span>
+            <span class="sb-badge"><i class="fa-solid fa-lock" aria-hidden="true"></i> {{ upgrade_of(menu).label }}</span>
+          </router-link>
+          <router-link
+            v-else-if="routeExists(menu)"
             :to="menu.route ? menu.route : { name: menu.route_name }"
             class="sb-sublink"
             :tabindex="isOpen ? undefined : -1"
@@ -79,7 +89,7 @@ export default {
     localOpen: false,
   }),
   computed: {
-    ...mapState(auth_store, { has_permission: "has_permission" }),
+    ...mapState(auth_store, { has_permission: "has_permission", upgrade_for: "upgrade_for" }),
 
     label() {
       return humanize(this.menu_title);
@@ -88,7 +98,7 @@ export default {
       return this.sidebar ? this.sidebar.query.value : "";
     },
     permittedChildren() {
-      return this.menus.filter((menu) => !menu.permission || this.has_permission(menu.permission));
+      return this.menus.filter((menu) => !menu.permission || this.has_permission(menu.permission) || this.upgrade_of(menu));
     },
     groupMatches() {
       return matchesQuery(this.menu_title, this.query);
@@ -137,6 +147,10 @@ export default {
       }
       if (open) this.sidebar.state.openGroup = this.uid;
       else if (this.sidebar.state.openGroup === this.uid) this.sidebar.state.openGroup = null;
+    },
+    /** Package that opens this closed item, shown as a lock (null when the item is open) */
+    upgrade_of(menu) {
+      return menu.permission ? this.upgrade_for(menu.permission) : null;
     },
     childLabel(menu) {
       return humanize(menu.title);

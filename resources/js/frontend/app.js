@@ -11,12 +11,14 @@ import Layout from "./Shared/Layout.vue";
 const pinia = createPinia();
 
 createInertiaApp({
-    resolve: (name) => {
-        const pages = import.meta.glob("./Pages/**/*.vue", { eager: true });
-        const page = pages[`./Pages/${name}.vue`];
-        if (page && page.default) {
-            page.default.layout = page.default.layout || Layout;
-        }
+    // Lazy: a shop only downloads its own theme's JS and CSS (Pages/Themes/*)
+    resolve: async (name) => {
+        const pages = import.meta.glob(["./Pages/**/*.vue", "!./Pages/**/Components/**"]);
+        const load = pages[`./Pages/${name}.vue`];
+        if (!load) throw new Error(`Page not found: ${name}`);
+
+        const page = await load();
+        page.default.layout = page.default.layout || Layout;
 
         return page;
     },
@@ -29,5 +31,5 @@ createInertiaApp({
         app.mount(el);
     },
 
-    title: (title) => `My Portfolio : ${title}`,
+    title: (title) => title,
 });

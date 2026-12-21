@@ -17,8 +17,16 @@ class DomainVerifier
     /** @var callable(string): array<int, string>  host → TXT values */
     protected $lookup;
 
-    public function __construct(?callable $lookup = null)
+    /** @var callable(string): array<int, string>  host → A addresses and CNAME targets */
+    protected $pointers;
+
+    public function __construct(?callable $lookup = null, ?callable $pointers = null)
     {
+        $this->pointers = $pointers ?? static function (string $host): array {
+            $records = @dns_get_record($host, DNS_A | DNS_CNAME) ?: [];
+
+            return array_values(array_filter(array_map(fn ($r) => $r['ip'] ?? $r['target'] ?? null, $records)));
+        };
         $this->lookup = $lookup ?? static function (string $host): array {
             $records = @dns_get_record($host, DNS_TXT) ?: [];
 
@@ -46,6 +54,17 @@ class DomainVerifier
         }
 
         return $ok;
+    }
+
+    /**
+     * Do visitors of this host already reach our server? A domain behind a proxy
+     * (Cloudflare) shows the proxy's address, so "no" does not prove it is wrong.
+     */
+    public function pointsHere(string $host): bool
+    {
+        $targets = array_filter([config('tenancy.server_ip'), strtolower((string) config('tenancy.cname_target'))]);
+
+        return (bool) array_intersect($targets, array_map(fn ($t) => strtolower(rtrim($t, '.')), ($this->pointers)($host)));
     }
 
     /** Normalise user input: "https://WWW.Shop.com/path" → "www.shop.com". */

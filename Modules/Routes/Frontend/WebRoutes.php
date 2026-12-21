@@ -2,21 +2,12 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Controllers\Frontend\Auth\AuthController;
+use Modules\Controllers\Frontend\BusinessController;
 use Modules\Controllers\Frontend\FrontendController;
-use Modules\Management\SaaSManagement\PlatformAdmin\Controller\PlatformAppController;
 use Modules\Management\SaaSManagement\Signup\Controller\Controller as SignupController;
 use Modules\Management\SaaSManagement\Tenant\Controller\MagicLoginController;
 use Modules\Management\SaaSManagement\Tenant\Controller\TlsCheckController;
 use Modules\Management\SaaSManagement\Subscription\Controller\PaymentController;
-
-/*
-|--------------------------------------------------------------------------
-| SaaS: platform admin panel (platform.{base_domain}) — must come before "/"
-|--------------------------------------------------------------------------
-*/
-Route::domain(config('tenancy.platform_domain'))->group(function () {
-    Route::get('/', PlatformAppController::class)->name('platform.app');
-});
 
 /*
 |--------------------------------------------------------------------------
@@ -50,6 +41,21 @@ Route::get('/internal/tls-check', TlsCheckController::class)->name('saas.tls-che
 */
 
 Route::get('/',[FrontendController::class,"HomePage"])->name('home');
+
+/*
+|--------------------------------------------------------------------------
+| Business storefront (Professional): 404 on Basic and Medium shops
+|--------------------------------------------------------------------------
+*/
+Route::controller(BusinessController::class)->middleware('storefront:business')->group(function () {
+    Route::get('/shop', 'shop')->name('shop');
+    Route::get('/category/{slug}', 'category')->name('shop.category');
+    Route::get('/product/{slug}', 'product')->name('shop.product');
+    Route::get('/cart', 'cart')->name('shop.cart');
+    Route::get('/checkout', 'checkout')->name('shop.checkout');
+    Route::get('/blog', 'blog')->name('shop.blog');
+    Route::get('/blog/{slug}', 'post')->name('shop.post');
+});
 
 Route::get('/login', [AuthController::class, 'LoginPage'])->name('LoginPage');
 Route::get('/forgot-password', [AuthController::class, 'ForgotPassword'])->name('ForgotPassword');

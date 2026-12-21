@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Model extends EloquentModel
 {
+    use \App\Tenancy\Concerns\BelongsToTenant;   // SaaS: rows belong to one tenant
+
     use HasFactory, SoftDeletes;
 
     protected $table = "blog_tags";

@@ -21,12 +21,16 @@ class InvoiceAdminController extends BaseController
             ->when($request->input('search'), fn ($q, $s) => $q->where(fn ($q) => $q
                 ->where('invoice_number', 'like', "%{$s}%")
                 ->orWhere('transaction_id', 'like', "%{$s}%")
-                ->orWhere('payment_submission->transaction_id', 'like', "%{$s}%")))
+                ->orWhere('payment_submission->transaction_id', 'like', "%{$s}%")
+                ->orWhereHas('tenant', fn ($q) => $q->where('name', 'like', "%{$s}%"))))
             ->orderByRaw('CASE WHEN status = "unpaid" AND submitted_at IS NOT NULL THEN 0 ELSE 1 END')
             ->latest('id')
-            ->paginate((int) $request->input('limit', 20));
+            ->paginate(min(100, max(1, (int) $request->input('limit', 10))));
 
-        return entityResponse($invoices);
+        return entityResponse($invoices->toArray() + [
+            'counts' => Invoice::selectRaw('status, count(*) c')->groupBy('status')->pluck('c', 'status')
+                ->put('review', Invoice::where('status', 'unpaid')->whereNotNull('submitted_at')->count()),
+        ]);
     }
 
     public function markPaid(Request $request, int $id)

@@ -3,15 +3,13 @@
 namespace Tests\Feature;
 
 use App\Support\CurrentPackage;
-use Modules\Management\UserManagement\User\Database\Models\Model as User;
 use Tests\TestCase;
 
 /**
  * Packages (config/packages.php): which modules each package opens, how the
- * current package is chosen, and that the API refuses closed modules.
+ * current package is chosen. The API side is in Saas/PackageLockTest.
  *
- * No database: the locked-module check runs before any role query, and these
- * tests never use RefreshDatabase.
+ * No database.
  */
 class PackageSwitchTest extends TestCase
 {
@@ -61,6 +59,16 @@ class PackageSwitchTest extends TestCase
         $this->assertFalse(CurrentPackage::allows('combo-price-view', 'pro'));
     }
 
+    public function test_every_starter_seeder_declares_its_model(): void
+    {
+        // PackageContent::fillEmpty() reads it to see whether a table is still empty
+        foreach (array_keys(config('packages.packages')) as $package) {
+            foreach (config("tenancy.provision_seeders.$package") as $seeder) {
+                $this->assertTrue(property_exists($seeder, 'model') && class_exists($seeder::$model), $seeder);
+            }
+        }
+    }
+
     public function test_header_select_decides_the_package_in_local_development(): void
     {
         $this->previewAs('basic');
@@ -79,20 +87,5 @@ class PackageSwitchTest extends TestCase
 
         $this->previewAs('basic', 'local', false);
         $this->assertSame('pro', CurrentPackage::key());
-    }
-
-    public function test_api_refuses_a_module_closed_in_the_package(): void
-    {
-        $this->app['env'] = 'local';
-        config(['packages.switcher' => true]);
-
-        $user = new User();
-        $user->id = 1;
-
-        $this->actingAs($user, 'api')
-            ->withHeaders([CurrentPackage::PREVIEW_HEADER => 'basic'])
-            ->getJson('/api/v1/blogs')
-            ->assertStatus(403)
-            ->assertJson(['code' => 'package_locked', 'package' => 'basic']);
     }
 }

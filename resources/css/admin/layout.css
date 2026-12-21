@@ -712,42 +712,9 @@
   }
 }
 
-.tb-search {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  width: 260px;
-  height: 38px;
-  margin-right: 6px;
-  padding: 0 8px 0 12px;
-  font-family: inherit;
-  font-size: 13px;
-  color: var(--text-4);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition:
-    border-color var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease);
-}
 
-.tb-search:hover {
-  color: var(--text-3);
-  border-color: var(--border-strong);
-}
 
-.tb-search span {
-  flex: 1;
-  text-align: left;
-}
 
-.tb-search kbd {
-  padding: 2px 6px;
-  font-size: 10.5px;
-  color: var(--text-3);
-  border-bottom-width: 1px;
-}
 
 /* Package preview select (local development only, see config/packages.php) */
 .tb-package {
@@ -1189,9 +1156,6 @@
     visibility: visible;
   }
 
-  .tb-search {
-    display: none;
-  }
 }
 
 @media (max-width: 767.98px) {
@@ -1209,4 +1173,13 @@
   .page-title {
     font-size: 1.2rem;
   }
+}
+
+/* Menu item of a module that a bigger package opens (leads to the upgrade page) */
+.sb-link.is-locked .sb-icon,
+.is-locked > .sb-label {
+  opacity: 0.55;
+}
+.is-locked .sb-badge {
+  font-weight: 500;
 }

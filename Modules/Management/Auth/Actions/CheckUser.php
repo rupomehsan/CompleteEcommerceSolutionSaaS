@@ -44,6 +44,12 @@ class CheckUser
                 // Package for the admin panel: filters menus, routes and dashboard cards
                 $user->setAttribute('package', \App\Support\CurrentPackage::forFrontend());
 
+                // Logged in through the platform's "go into this shop" link
+                if (request()->user('api')?->token()?->name === 'impersonation') {
+                    $user->setAttribute('impersonated', true);
+                    $user->setAttribute('platform_url', platform_url('/admin'));
+                }
+
                 return entityResponse($user);
             }
             return response()->json(["User not found"], 404);

@@ -23,8 +23,16 @@ class BackendController extends Controller
      *
      * @return \Illuminate\Contracts\Support\Renderable
      */
-    public function AdminPanel()
+    public function AdminPanel(Request $request)
     {
-        return view('backend.app');
+        // On the main domain the same panel shows the platform owner's pages
+        $platform = $request->getHost() === config('tenancy.platform_domain');
+
+        // www. and other central hosts: send the owner to the one address that works
+        if (!$platform && !tenancy()->check()) {
+            return redirect()->away(platform_url('/admin'));
+        }
+
+        return view('backend.app', ['context' => $platform ? 'platform' : 'shop']);
     }
 }

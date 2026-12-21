@@ -31,6 +31,7 @@ class Kernel extends HttpKernel
      */
     protected $middlewareGroups = [
         'web' => [
+            \App\Http\Middleware\FrameGuard::class,
             \App\Http\Middleware\EncryptCookies::class,
             \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
             \Illuminate\Session\Middleware\StartSession::class,
@@ -74,6 +75,7 @@ class Kernel extends HttpKernel
         'log.activity' => \App\Http\Middleware\LogUserActivityMiddleware::class,
         'permission' => \App\Http\Middleware\CheckPermission::class,
         'platform' => \App\Http\Middleware\EnsurePlatformAdmin::class,   // SaaS: platform (central) admin API
+        'storefront' => \App\Http\Middleware\EnsureStorefront::class,   // pages of one package's storefront
         'central' => \App\Http\Middleware\EnsureCentralDomain::class,     // SaaS: signup / marketing, not on shop domains
         'plan.feature' => \App\Http\Middleware\EnsurePlanFeature::class,  // SaaS: e.g. plan.feature:custom_domain
     ];

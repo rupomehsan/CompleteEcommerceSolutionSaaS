@@ -416,7 +416,7 @@ PHP;
         if (strpos($fileContent, $routeImport) === false) {
             $importPosition = strpos($fileContent, "//routes");
             if ($importPosition !== false) {
-                $insertPosition = $importPosition + strlen("//routes") + 1;
+                $insertPosition = strpos($fileContent, "\n", $importPosition) + 1;   // next line, LF or CRLF
                 $fileContent = substr_replace($fileContent, $routeImport, $insertPosition, 0);
             }
         }
@@ -424,7 +424,7 @@ PHP;
         if (strpos($fileContent, $newRouteChild) === false) {
             $managementRoutesPosition = strpos($fileContent, "//management routes");
             if ($managementRoutesPosition !== false) {
-                $insertPosition = $managementRoutesPosition + strlen("//management routes") + 1;
+                $insertPosition = strpos($fileContent, "\n", $managementRoutesPosition) + 1;
                 $fileContent = substr_replace($fileContent, $newRouteChild, $insertPosition, 0);
             }
         }

@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PriyoCorner SaaS — ৩টি প্রোডাক্ট এক প্ল্যাটফর্মে মার্জের ধাপ</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #1b1f24; --muted: #5d6673; --line: #e3e6ea;
+    --accent: #2453d6; --accent-soft: #e8eefc;
+    --ok: #137a3f; --ok-bg: #e3f4ea; --part: #9a5b00; --part-bg: #fdf1dc;
+    --miss: #b42318; --miss-bg: #fde7e5; --vio: #6b3fb8; --vio-bg: #efe8fb;
+    --code-bg: #f1f3f6;
+    --p1: #0e7c86; --p1-bg: #e0f4f5; --p2: #2453d6; --p2-bg: #e8eefc; --p3: #6b3fb8; --p3-bg: #efe8fb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111418; --panel: #191d22; --ink: #e7eaee; --muted: #9aa3ae; --line: #2a3038;
+      --accent: #7aa2ff; --accent-soft: #1d2a47;
+      --ok: #5fd08f; --ok-bg: #173323; --part: #f0b45a; --part-bg: #3a2b12;
+      --miss: #ff8a7e; --miss-bg: #3d1a17; --vio: #b99af2; --vio-bg: #2a2140;
+      --code-bg: #222830;
+      --p1: #5cc9d2; --p1-bg: #12312f; --p2: #7aa2ff; --p2-bg: #1d2a47; --p3: #b99af2; --p3-bg: #2a2140;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15.5px/1.7 "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  header.top { background: var(--panel); border-bottom: 1px solid var(--line); padding: 28px 0 24px; }
+  h1 { margin: 0 0 4px; font-size: 27px; line-height: 1.35; }
+  h2 { font-size: 21px; margin: 0 0 4px; line-height: 1.4; }
+  h3 { font-size: 16.5px; margin: 0 0 6px; line-height: 1.45; }
+  .sub { color: var(--muted); margin: 0; }
+  code { font: 13px/1.45 ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; word-break: break-word; }
+  pre { margin: 10px 0 0; background: var(--code-bg); border-radius: 8px; padding: 12px 14px; overflow-x: auto; }
+  pre code { background: none; padding: 0; font-size: 12.5px; line-height: 1.55; white-space: pre; word-break: normal; }
+  a { color: var(--accent); }
+
+  .progress { margin-top: 18px; display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); }
+  .bar { flex: 1; max-width: 420px; height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .25s; }
+
+  .pkgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }
+  .pkg { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: var(--panel); border-top: 4px solid var(--c); }
+  .pkg .tag { font-size: 12px; font-weight: 700; color: var(--c); letter-spacing: .02em; }
+  .pkg h3 { margin: 2px 0 6px; }
+  .pkg p { margin: 0 0 6px; font-size: 14px; color: var(--muted); }
+  .pkg .src { font-size: 13px; }
+  .pkg.p1 { --c: var(--p1); } .pkg.p2 { --c: var(--p2); } .pkg.p3 { --c: var(--p3); }
+
+  nav.toc { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); }
+  nav.toc .wrap { display: flex; gap: 2px; overflow-x: auto; padding-top: 8px; padding-bottom: 8px; }
+  nav.toc a { white-space: nowrap; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 6px; font-size: 14px; }
+  nav.toc a:hover { background: var(--accent-soft); color: var(--accent); }
+
+  section { padding: 34px 0 4px; scroll-margin-top: 50px; }
+  .section-head { margin-bottom: 16px; }
+  .section-head p { color: var(--muted); margin: 0; max-width: 860px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  .pad { padding: 18px 20px; }
+
+  .chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 9px; border-radius: 999px; white-space: nowrap; line-height: 1.7; }
+  .chip.ok { color: var(--ok); background: var(--ok-bg); }
+  .chip.part { color: var(--part); background: var(--part-bg); }
+  .chip.miss { color: var(--miss); background: var(--miss-bg); }
+  .chip.vio { color: var(--vio); background: var(--vio-bg); }
+  .chip.p1 { color: var(--p1); background: var(--p1-bg); }
+  .chip.p2 { color: var(--p2); background: var(--p2-bg); }
+  .chip.p3 { color: var(--p3); background: var(--p3-bg); }
+
+  .decisions { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+  .dec { display: grid; grid-template-columns: 34px 1fr; gap: 10px; }
+  .dec .n { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; display: grid; place-items: center; }
+  .dec p { margin: 2px 0 0; color: var(--muted); font-size: 14.5px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 13px; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+  th { font-size: 12.5px; color: var(--muted); font-weight: 700; background: var(--panel); }
+  tr:last-child td { border-bottom: 0; }
+  td.k { font-weight: 600; white-space: nowrap; }
+  td.c { text-align: center; white-space: nowrap; }
+  th.c { text-align: center; }
+  .tablewrap { overflow-x: auto; }
+  .dash { color: var(--muted); }
+  tr.grp td { background: var(--bg); font-weight: 700; font-size: 13px; color: var(--muted); padding-top: 7px; padding-bottom: 7px; }
+
+  .note { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 14px 0 0; font-size: 14.5px; }
+  .note.warn { border-color: var(--part); background: var(--part-bg); }
+  .note.bad { border-color: var(--miss); background: var(--miss-bg); }
+
+  .flow { display: grid; gap: 10px; }
+  .lane { display: grid; grid-template-columns: 170px 1fr; gap: 12px; align-items: center; }
+  .lane .who { font-weight: 700; font-size: 14px; }
+  .steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .box { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 11px; font-size: 13.5px; }
+  .box.hl { border-color: var(--accent); background: var(--accent-soft); }
+  .arrow { color: var(--muted); font-size: 15px; }
+  .themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 4px 182px; }
+  .themes .box { text-align: center; }
+  .themes .box.p1 { border-color: var(--p1); background: var(--p1-bg); }
+  .themes .box.p2 { border-color: var(--p2); background: var(--p2-bg); }
+  .themes .box.p3 { border-color: var(--p3); background: var(--p3-bg); }
+
+  .tree { font: 13px/1.6 ui-monospace, "Cascadia Code", Consolas, monospace; white-space: pre; overflow-x: auto; margin: 0; }
+  .tree .cm { color: var(--muted); }
+
+  .phase { margin-bottom: 14px; overflow: hidden; }
+  .phase-head { display: flex; gap: 14px; align-items: flex-start; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .phase-head .num { flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 700; font-size: 19px; display: grid; place-items: center; }
+  .phase-head .t { flex: 1; }
+  .phase-head .t p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .phase-head .meta { text-align: right; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .phase-head .meta .cnt { display: block; font-weight: 700; color: var(--ink); font-size: 14px; }
+  .phase.done .phase-head .num { background: var(--ok); }
+  .phase-body { padding: 14px 20px 18px; display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; }
+  .tasks { list-style: none; margin: 0; padding: 0; }
+  .tasks li { margin: 0 0 8px; }
+  .tasks label { display: grid; grid-template-columns: 22px 1fr; gap: 8px; cursor: pointer; font-size: 14.5px; }
+  .tasks input { margin-top: 5px; width: 16px; height: 16px; accent-color: var(--ok); }
+  .tasks input:checked + span { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+  .side h4 { margin: 0 0 6px; font-size: 13px; color: var(--ok); }
+  .side h4.w { color: var(--part); margin-top: 14px; }
+  .side ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  .side li { margin: 3px 0; }
+
+  .risks { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+  .risk h3 { font-size: 15.5px; }
+  .risk p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  footer { color: var(--muted); font-size: 13px; padding: 34px 0 48px; }
+  .reset { font: inherit; font-size: 13px; background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+
+  @media (max-width: 900px) {
+    .pkgs, .themes { grid-template-columns: 1fr; }
+    .themes { margin-left: 0; }
+    .lane { grid-template-columns: 1fr; gap: 4px; }
+    .phase-body { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>তিনটি প্রোডাক্ট এক SaaS-এ: মার্জ করার ধাপ</h1>
+    <p class="sub">Single-Page-Single-Item, Single-Page-Multiple-Item আর EcommerceSolution: এক কোডবেস, এক ডাটাবেস, তিন প্যাকেজ। তিনটা প্রজেক্টের কোড পড়ে বানানো পরিকল্পনা · ২০ ডিসেম্বর ২০২৬</p>
+
+    <div class="pkgs">
+      <div class="pkg p1">
+        <div class="tag">প্যাকেজ ১</div>
+        <h3>সিঙ্গেল প্রোডাক্ট ল্যান্ডিং পেজ</h3>
+        <p>এক পেজে এক প্রোডাক্ট: hero, gallery, combo price, order form।</p>
+        <div class="src">সোর্স: <code>Single-Page-Single-Item-Ecommerce</code></div>
+        <div style="margin-top:8px"><span class="chip ok">SaaS কনভার্সন শেষ</span></div>
+      </div>
+      <div class="pkg p2">
+        <div class="tag">প্যাকেজ ২</div>
+        <h3>মাল্টি প্রোডাক্ট সিঙ্গেল পেজ</h3>
+        <p>এক পেজে অনেক প্রোডাক্ট: category filter, cart drawer, attribute।</p>
+        <div class="src">সোর্স: <code>Single-Page-Multiple-Item-Ecommerce</code></div>
+        <div style="margin-top:8px"><span class="chip ok">SaaS কনভার্সন শেষ</span> <span class="chip vio">kit-এর নতুন কপি</span></div>
+      </div>
+      <div class="pkg p3">
+        <div class="tag">প্যাকেজ ৩</div>
+        <h3>বিজনেস ওয়েবসাইট</h3>
+        <p>পূর্ণ ই-কমার্স: অনেক পেজ, ব্লগ, ইনভেন্টরি, অ্যাকাউন্টিং…</p>
+        <div class="src">সোর্স: <code>EcommerceSolution</code> (মার্জের ঠিকানা)</div>
+        <div style="margin-top:8px"><span class="chip part">ডেভেলপমেন্ট চলছে</span> <span class="chip miss">SaaS kit নেই</span></div>
+      </div>
+    </div>
+
+    <div class="progress"><span>কাজের অগ্রগতি</span><div class="bar"><i id="bar"></i></div><span id="prog">০/০</span><button class="reset" id="reset" title="সব টিক মুছে দিন">রিসেট</button></div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#decisions">মূল সিদ্ধান্ত</a>
+    <a href="#findings">কোডে যা পেলাম</a>
+    <a href="#target">মার্জের পর</a>
+    <a href="#matrix">কোন প্যাকেজে কী</a>
+    <a href="#collisions">Command.txt সংঘর্ষ</a>
+    <a href="#phases">ধাপে ধাপে কাজ</a>
+    <a href="#risks">ঝুঁকি</a>
+    <a href="#refs">রেফারেন্স</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ============================================================ -->
+<section id="decisions">
+  <div class="section-head">
+    <h2>৫টা মূল সিদ্ধান্ত</h2>
+    <p>পুরো পরিকল্পনা এই পাঁচটা সিদ্ধান্তের উপর দাঁড়িয়ে। কাজ শুরুর আগে এগুলোতে একমত হোন। পরে বদলানো কঠিন।</p>
+  </div>
+  <div class="decisions">
+    <div class="card pad dec"><div class="n">১</div><div><h3>EcommerceSolution-ই হবে একমাত্র অ্যাপ</h3><p>বাকি দুই অ্যাপ থেকে কোড এখানে আনবেন। মার্জের পর পুরনো দুই repo শুধু রেফারেন্স হিসেবে archive থাকবে, ওগুলোতে আর নতুন কাজ হবে না।</p></div></div>
+    <div class="card pad dec"><div class="n">২</div><div><h3>SaaS kit নতুন করে লিখবেন না</h3><p>দুই অ্যাপে kit প্রায় হুবহু এক। পার্থক্য শুধু প্ল্যানের লিমিট, provision seeder-এর তালিকা আর rate limiter-এর নামে। Multi-Item-এর কপিটা নতুন (named rate limiter, <code>EnforceDemoReadOnly</code>), তাই ওখান থেকেই কপি করুন।</p></div></div>
+    <div class="card pad dec"><div class="n">৩</div><div><h3>এক ডাটাবেস, এক schema, তিন প্যাকেজ</h3><p>সব শপের ডাটা একই টেবিলে থাকবে, <code>tenant_id</code> দিয়ে আলাদা। প্যাকেজ বদলালে শুধু plan বদলায়। ডাটা কপি বা মাইগ্রেশন লাগে না।</p></div></div>
+    <div class="card pad dec"><div class="n">৪</div><div><h3>প্যাকেজ = plan + storefront theme + feature তালিকা</h3><p>প্রতিটা plan জানে কোন হোম পেজ দেখাবে (<code>single_product</code> / <code>multi_product</code> / <code>business</code>), admin-এ কোন মডিউল খোলা থাকবে, আর লিমিট কত।</p></div></div>
+    <div class="card pad dec"><div class="n">৫</div><div><h3>আগে P1 + P2 দিয়ে লঞ্চ, P3 পরে</h3><p>মার্জড প্ল্যাটফর্ম প্রথমে দুইটা তৈরি প্যাকেজ নিয়ে চালু হবে। P3 শেষ হওয়ার জন্য অপেক্ষা করলে দুইটা লাইভ কোডবেস অনেকদিন আলাদা করে চালাতে হবে।</p></div></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="findings">
+  <div class="section-head">
+    <h2>তিনটা প্রজেক্টের কোডে যা পেলাম</h2>
+    <p>তিনটার stack আর কোড জেনারেটর একই, তাই মার্জ করা সম্ভব আর তুলনামূলক সহজ।</p>
+  </div>
+  <div class="card tablewrap">
+    <table>
+      <thead><tr><th>বিষয়</th><th>Single-Item (P1)</th><th>Multi-Item (P2)</th><th>EcommerceSolution (P3)</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Stack</td><td>Laravel 10 + Inertia + Vue 3 + Pinia</td><td>একই (+ Pusher)</td><td>একই</td></tr>
+        <tr><td class="k">কোড জেনারেটর</td><td><code>make:module</code> + tenancy stub (<code>--central</code>)</td><td>একই</td><td><code>make:module</code>, <strong>tenancy stub নেই</strong></td></tr>
+        <tr><td class="k">SaaS kit</td><td>আছে: Tenant, Plan, Subscription, Signup, PlatformAdmin</td><td>আছে, <strong>নতুন কপি</strong></td><td>নেই</td></tr>
+        <tr><td class="k">Tenancy যেভাবে চলে</td><td>এক DB, <code>tenant_id</code> + <code>BelongsToTenant</code> global scope; <code>{slug}.base_domain</code> + যাচাই করা custom domain</td><td>একই</td><td>নেই</td></tr>
+        <tr><td class="k">Business মডিউল</td><td>Product, Category, Attribute, Order, Customer, DeliveryArea, PromoCode, Review, FAQ + ১৮টা CMS section</td><td>একই মডিউল, CMS ৫টা (Hero, Banner, BenefitCard, HowItWorksStep, Testimonial)</td><td>Auth, User, Role, Settings, Blog; <code>Command.txt</code>-এ আরও ১১২টা কমান্ড পরিকল্পিত</td></tr>
+        <tr><td class="k">Storefront</td><td><code>Pages/HomePage/Index.vue</code>, এক প্রোডাক্টের ল্যান্ডিং</td><td><code>Pages/HomePage/Index.vue</code>, category filter + cart</td><td>এখনো নেই (<code>/</code> → login-এ যায়)</td></tr>
+        <tr><td class="k">Schema পার্থক্য</td><td><code>products.image</code> = string</td><td><code>products.image</code> = json; <code>order_items.selected_attributes</code> (json) বেশি</td><td>আলাদা, অনেক বড় schema</td></tr>
+        <tr><td class="k">প্ল্যান সিডার</td><td>Starter / Growth / Pro, প্রোডাক্ট লিমিট ১ / ৫ / সীমাহীন</td><td>প্রোডাক্ট লিমিট ৫০ / ৩০০ / সীমাহীন</td><td>নেই</td></tr>
+        <tr><td class="k">টেস্ট</td><td>২৩টা SaaS টেস্ট ফাইল</td><td>২৫টা SaaS টেস্ট ফাইল + GeneratorStubTest</td><td>নেই</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note"><strong>সুখবর:</strong> P1 আর P2-এর business টেবিল প্রায় একই। আলাদা মাত্র দুইটা কলাম, <code>products.image</code> আর <code>order_items.selected_attributes</code>। CMS-এর শেয়ার করা ৫টা টেবিলের মধ্যে শুধু <code>testimonials</code>-এ P1-এর দুইটা কলাম বেশি (<code>image_review</code>, <code>review_type</code>)। তাই P2-এর schema নিয়ে ওই কলামগুলো যোগ করলেই P1-ও চলবে।</div>
+  <div class="note bad"><strong>সমস্যা:</strong> EcommerceSolution-এর <code>Command.txt</code> এমন অনেক টেবিল নতুন করে বানাতে চায় যেগুলো shared core-এ আগে থেকেই থাকবে (<code>products</code>, <code>orders</code>, <code>customers</code>, <code>promo_codes</code>, <code>banners</code>, <code>testimonials</code>…)। এভাবে চালালে migration ফেল করবে, নয়তো একই জিনিস দুই টেবিলে থাকবে। নিচে <a href="#collisions">পুরো তালিকা</a> আছে।</div>
+  <div class="note warn"><strong>লুকানো সমস্যা:</strong> storefront-এর <code>app.js</code> সব পেজ <code>import.meta.glob("./Pages/**/*.vue", { eager: true })</code> দিয়ে একসাথে লোড করে, আর প্রতিটা <code>HomePage/Index.vue</code> নিজের <code>Style.css</code> import করে। দুই theme একসাথে থাকলে দুইটার CSS-ই প্রতিটা শপে লোড হবে, আর class-গুলো একটা আরেকটাকে নষ্ট করবে। সমাধান <a href="#ph4">ধাপ ৪</a>-এ।</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="target">
+  <div class="section-head">
+    <h2>মার্জের পর প্ল্যাটফর্ম কীভাবে চলবে</h2>
+    <p>প্রতিটা request আসার পর <code>IdentifyTenant</code> host দেখে শপ বের করে, যেমন আগে করত। নতুন অংশ একটাই: শপের plan দেখে ঠিক হয় কোন theme দেখাবে।</p>
+  </div>
+  <div class="card pad">
+    <div class="flow">
+      <div class="lane"><div class="who">ক্রেতা</div>
+        <div class="steps"><span class="box">shop.yourbrand.com / নিজের ডোমেইন</span><span class="arrow">→</span><span class="box">IdentifyTenant</span><span class="arrow">→</span><span class="box">Tenant</span><span class="arrow">→</span><span class="box hl">plan.storefront</span><span class="arrow">↓</span></div></div>
+      <div class="themes">
+        <div class="box p1"><strong>single_product</strong><br><code>Themes/SingleProduct</code></div>
+        <div class="box p2"><strong>multi_product</strong><br><code>Themes/MultiProduct</code></div>
+        <div class="box p3"><strong>business</strong><br><code>Themes/Business</code></div>
+      </div>
+      <div class="lane"><div class="who">শপ মালিক</div>
+        <div class="steps"><span class="box">shop.yourbrand.com/admin</span><span class="arrow">→</span><span class="box">একটাই admin প্যানেল</span><span class="arrow">→</span><span class="box hl">মেনু আর API খোলা/বন্ধ <code>plan.features</code> দিয়ে</span></div></div>
+      <div class="lane"><div class="who">আপনি (প্ল্যাটফর্ম)</div>
+        <div class="steps"><span class="box">platform.yourbrand.com</span><span class="arrow">→</span><span class="box">Platform Admin: শপ, প্ল্যান, ইনভয়েস, অডিট লগ</span></div></div>
+      <div class="lane"><div class="who">নতুন কাস্টমার</div>
+        <div class="steps"><span class="box">yourbrand.com</span><span class="arrow">→</span><span class="box">মার্কেটিং পেজ: ৩ প্যাকেজ + ৩ ডেমো</span><span class="arrow">→</span><span class="box"><code>/signup?plan=single|multi|business</code></span><span class="arrow">→</span><span class="box hl">নতুন শপ + সেই প্যাকেজের ডেমো কনটেন্ট</span></div></div>
+    </div>
+  </div>
+
+  <div class="card pad" style="margin-top:14px">
+    <h3>মার্জের পর EcommerceSolution-এর গঠন</h3>
+<pre class="tree">EcommerceSolution/
+├─ app/Tenancy/                    <span class="cm">← kit (TenantManager, PlanLimits, Billing…) + নতুন Storefront.php</span>
+├─ app/Http/Middleware/            <span class="cm">← IdentifyTenant, EnsurePlanFeature … + নতুন EnsureStorefront</span>
+├─ config/tenancy.php              <span class="cm">← provision_seeders প্যাকেজ অনুযায়ী ভাগ করা</span>
+├─ config/packages.php             <span class="cm">← নতুন: theme আর feature ↔ মডিউলের ম্যাপ</span>
+├─ Modules/Management/
+│  ├─ SaaSManagement/              <span class="cm">← kit (Tenant, Plan, Subscription, Signup, PlatformAdmin)</span>
+│  ├─ ProductManagement/ OrderManagement/ CustomerManagement/
+│  │  DeliveryManagement/ PromoCodeManagement/ ReviewManagement/ FAQManagement/
+│  │                               <span class="cm">← shared core: তিন প্যাকেজেই</span>
+│  ├─ CMSManagement/               <span class="cm">← ল্যান্ডিং section (P1: ১৮টা, P2: ৫টা)</span>
+│  └─ BlogManagement/ InventoryManagement/ AccountManagement/ CrmManagement/ …
+│                                  <span class="cm">← শুধু P3</span>
+└─ resources/js/
+   ├─ backend/                     <span class="cm">← একটাই admin প্যানেল</span>
+   ├─ platform/                    <span class="cm">← প্ল্যাটফর্ম অ্যাডমিন</span>
+   └─ frontend/Pages/Themes/
+      ├─ SingleProduct/            <span class="cm">← P1: Single-Item-এর HomePage</span>
+      ├─ MultiProduct/             <span class="cm">← P2: Multi-Item-এর HomePage</span>
+      └─ Business/                 <span class="cm">← P3: Home, Shop, Product, Cart, Checkout, Blog…</span></pre>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="matrix">
+  <div class="section-head">
+    <h2>কোন প্যাকেজে কী থাকবে</h2>
+    <p>লিমিট আর দাম আপনার এখনকার plan seeder থেকে নেওয়া উদাহরণ: P1 = Single-Item-এর Starter, P2 = Multi-Item-এর Growth, P3 = Pro। আসল সংখ্যা আপনি ঠিক করবেন।</p>
+  </div>
+  <div class="card tablewrap">
+    <table>
+      <thead><tr><th>ফিচার / মডিউল</th><th class="c"><span class="chip p1">P1 সিঙ্গেল</span></th><th class="c"><span class="chip p2">P2 মাল্টি</span></th><th class="c"><span class="chip p3">P3 বিজনেস</span></th></tr></thead>
+      <tbody>
+        <tr class="grp"><td colspan="4">দাম ও লিমিট (উদাহরণ)</td></tr>
+        <tr><td>মাসিক দাম</td><td class="c">৳৪৯৯</td><td class="c">৳৯৯৯</td><td class="c">৳১৯৯৯</td></tr>
+        <tr><td>Storefront</td><td class="c">এক পেজ, এক প্রোডাক্ট</td><td class="c">এক পেজ, অনেক প্রোডাক্ট</td><td class="c">অনেক পেজের ওয়েবসাইট</td></tr>
+        <tr><td>প্রোডাক্ট (<code>max_products</code>)</td><td class="c">১</td><td class="c">৩০০</td><td class="c">সীমাহীন</td></tr>
+        <tr><td>অর্ডার / মাস</td><td class="c">৩০০</td><td class="c">১৫০০</td><td class="c">সীমাহীন</td></tr>
+        <tr><td>স্টাফ</td><td class="c">১</td><td class="c">৩</td><td class="c">১০</td></tr>
+        <tr><td>স্টোরেজ</td><td class="c">২০০ MB</td><td class="c">১ GB</td><td class="c">৫ GB</td></tr>
+        <tr><td>Custom domain · Branding সরানো · SMS</td><td class="c dash">—</td><td class="c">✓</td><td class="c">✓</td></tr>
+        <tr class="grp"><td colspan="4">Shared core (একই টেবিল, একই admin পেজ)</td></tr>
+        <tr><td>Product, Category, Order, Customer, Delivery area, Promo code, Review, FAQ, Settings, স্টাফ ও রোল, বিলিং</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+        <tr><td>Attribute (size/color) কার্টে বেছে নেওয়া</td><td class="c dash">—</td><td class="c">✓</td><td class="c">✓</td></tr>
+        <tr class="grp"><td colspan="4">ল্যান্ডিং পেজ section (CMSManagement)</td></tr>
+        <tr><td>Hero, Banner, BenefitCard, HowItWorksStep, Testimonial</td><td class="c">✓</td><td class="c">✓</td><td class="c">হোম পেজে ✓</td></tr>
+        <tr><td>ComboPrice, OrderForm, ProductGallery, ProductDetail, PriceHighlight, TrustStrip, WhyFromUs, HowToGet, OrderGuide, AtAGlance, ProductUseBenefit, VideoBottomText, FaqHeader</td><td class="c">✓</td><td class="c dash">—</td><td class="c dash">—</td></tr>
+        <tr class="grp"><td colspan="4">শুধু বিজনেস ওয়েবসাইট</td></tr>
+        <tr><td>Blog, custom page, মেনু, outlet</td><td class="c dash">—</td><td class="c dash">—</td><td class="c">✓</td></tr>
+        <tr><td>Brand, variant, SKU</td><td class="c dash">—</td><td class="c dash">—</td><td class="c">✓</td></tr>
+        <tr><td>Inventory: warehouse, supplier, purchase</td><td class="c dash">—</td><td class="c dash">—</td><td class="c">✓</td></tr>
+        <tr><td>Accounting, CRM ও support ticket</td><td class="c dash">—</td><td class="c dash">—</td><td class="c">✓</td></tr>
+        <tr><td>Marketing: SMS/email template, campaign</td><td class="c dash">—</td><td class="c">ঐচ্ছিক</td><td class="c">✓</td></tr>
+        <tr><td>MLM / referral</td><td class="c dash">—</td><td class="c dash">—</td><td class="c">add-on</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note">পরে কোনো প্যাকেজের ভেতরে স্তর চাইলে (যেমন "মাল্টি স্টার্টার" আর "মাল্টি প্রো"), <code>plans</code> টেবিলে একই <code>storefront</code> দিয়ে আরেকটা row বানালেই হবে। কোড বদলাতে হবে না।</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="collisions">
+  <div class="section-head">
+    <h2>Command.txt-এ যা বদলাতে হবে</h2>
+    <p><code>EcommerceSolution/docs/Command.txt</code>-এর এই লাইনগুলো এমন টেবিল বানায় যা shared core আগে থেকেই দেয়। <a href="#ph8">ধাপ ৮</a>-এ <code>run:modules</code> চালানোর আগে এগুলো ঠিক করুন।</p>
+  </div>
+  <div class="card tablewrap">
+    <table>
+      <thead><tr><th>Command.txt-এর লাইন</th><th>যে টেবিল বানাবে</th><th>সমস্যা</th><th>কী করবেন</th></tr></thead>
+      <tbody>
+        <tr><td><code>ProductManagement/Category</code>, <code>Subcategory</code>, <code>ChildCategory</code></td><td><code>categories</code>, <code>subcategories</code>, <code>child_categories</code></td><td><code>product_categories</code> আছে, আর <code>parent_category_id</code> দিয়ে যত লেভেল দরকার বানানো যায়</td><td>৩টা লাইনই বাদ। <code>product_categories</code>-এ <code>icon</code>, <code>banner_image</code>, <code>featured</code>, <code>show_on_navbar</code> alter করে যোগ করুন</td></tr>
+        <tr><td><code>ProductManagement/Product</code></td><td><code>products</code></td><td>একই নামের টেবিল আছে, migration ফেল করবে</td><td>বাদ। alter migration দিয়ে <code>brand_id</code>, <code>model_id</code>, <code>unit_id</code>, <code>warranty_id</code>, <code>short_description</code>, <code>video_url</code>, <code>meta_*</code> … যোগ (সব nullable)</td></tr>
+        <tr><td><code>Color</code>, <code>ProductSize</code>, <code>ProductSizeValue</code></td><td><code>colors</code>, <code>product_sizes</code>, <code>product_size_values</code></td><td><code>attributes</code> + <code>attribute_options</code> (<code>color_code</code> সহ) একই কাজ করে</td><td>বাদ। "Color" আর "Size" নামে attribute বানান</td></tr>
+        <tr><td><code>ProductManagement/ProductReview</code></td><td><code>product_reviews</code></td><td><code>reviews</code> আছে (rating, verified_purchase, admin_response)</td><td>বাদ</td></tr>
+        <tr><td><code>OrderManagement/Order</code></td><td><code>orders</code></td><td>একই নাম</td><td>বাদ। alter দিয়ে P3-এর কলাম (<code>outlet_id</code>, <code>delivery_method</code>, <code>invoice_no</code> …)</td></tr>
+        <tr><td><code>OrderManagement/Order/OrderDetail</code></td><td><code>order_details</code></td><td><code>order_items</code> আছে</td><td>বাদ। <code>order_items</code>-এ variant/warehouse কলাম যোগ</td></tr>
+        <tr><td><code>CrmManagement/Customer</code></td><td><code>customers</code></td><td>একই নাম</td><td>বাদ। <code>customers</code>-এ <code>customer_category_id</code>, <code>customer_source_type_id</code> যোগ</td></tr>
+        <tr><td><code>MarketingManagement/PromoCode</code></td><td><code>promo_codes</code></td><td>একই নাম। এখনকারটা বেশি সমৃদ্ধ (max_usage, per customer, max discount)</td><td>বাদ</td></tr>
+        <tr><td><code>WebsiteManagement/Banner</code>, <code>Testimonial</code></td><td><code>banners</code>, <code>testimonials</code></td><td>CMSManagement-এ একই নামে আছে</td><td>বাদ। দরকারি কলাম থাকলে alter করে যোগ</td></tr>
+        <tr><td><code>WebsiteManagement/Faq</code></td><td><code>faqs</code></td><td><code>FAQManagement/FAQ</code> (<code>f_a_qs</code>) আছে</td><td>বাদ</td></tr>
+        <tr><td><code>ConfigurationManagement/Division</code> … <code>Union</code></td><td><code>divisions</code> … <code>unions</code></td><td>সংঘর্ষ নেই, তবে <code>delivery_areas</code>-এ division/district/thana আর delivery charge আগেই আছে</td><td>ঠিকানার জন্য রাখতে পারেন। ডেলিভারি চার্জ রাখুন এক জায়গায়, <code>delivery_areas</code>-এ</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note warn">EcommerceSolution-এর জেনারেটরে এখনো <code>TenancyStubs.php</code> নেই। ধাপ ১ শেষ না করে <code>run:modules</code> চালালে নতুন কোনো টেবিলে <code>tenant_id</code> থাকবে না, আর সব শপের ডাটা মিশে যাবে।</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="phases">
+  <div class="section-head">
+    <h2>ধাপে ধাপে কাজ</h2>
+    <p>প্রতিটা কাজ শেষ হলে টিক দিন। এই ব্রাউজারে অগ্রগতি মনে থাকবে। আগের ধাপের "শেষের শর্ত" পূরণ না হলে পরের ধাপে যাবেন না, ঠিক যেমন <code>saas-pipeline.html</code>-এ করেছিলেন। বিভ্রান্তি এড়াতে kit-এর নিজের ধাপগুলো "ফেজ ০–৯", আর এই পাতার ধাপগুলো "ধাপ ০–৮"।</p>
+  </div>
+
+  <!-- ধাপ ০ -->
+  <div class="card phase" data-phase="0" id="ph0">
+    <div class="phase-head"><div class="num">০</div><div class="t"><h3>প্রস্তুতি ও সিদ্ধান্ত</h3><p>যে সিদ্ধান্তগুলো পরে বদলানো কঠিন, সেগুলো এখনই নিন।</p></div><div class="meta"><span class="cnt"></span>আকার: ছোট</div></div>
+    <div class="phase-body">
+      <ul class="tasks">
+        <li><label><input type="checkbox"><span>EcommerceSolution-এ মার্জের জন্য আলাদা branch: <code>git checkout -b saas-merge</code></span></label></li>
+        <li><label><input type="checkbox"><span>প্যাকেজের নাম, দাম, লিমিট আর মডিউল ম্যাট্রিক্স চূড়ান্ত করুন (<a href="#matrix">উপরের টেবিল</a> দিয়ে শুরু করুন)</span></label></li>
+        <li><label><input type="checkbox"><span>প্ল্যাটফর্মের একটা base domain ঠিক করুন (যেমন <code>yourbrand.com</code>, শপ হবে <code>shop.yourbrand.com</code>)। পুরনো দুই অ্যাপ আলাদা ডোমেইনে লাইভ থাকলে সেগুলোর কী হবে, সেটাও ঠিক করুন (ধাপ ৭)</span></label></li>
+        <li><label><input type="checkbox"><span>পুরনো দুই অ্যাপে নতুন ফিচার বন্ধ, শুধু bug fix। প্রতিটা fix <code>saas-merge</code> branch-এও দিন</span></label></li>
+        <li><label><input type="checkbox"><span>Multi-Item অ্যাপে <code>php artisan test</code> চালিয়ে দেখুন সব পাস করছে কিনা। এটাই আপনার রেফারেন্স ফল</span></label></li>
+      </ul>
+      <div class="side">
+        <h4>শেষের শর্ত</h4>
+        <ul><li>ম্যাট্রিক্স, দাম ও ডোমেইন লেখা আছে</li><li>branch তৈরি</li><li>Multi-Item-এর টেস্টের ফল জানা</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ধাপ ১ -->
+  <div class="card phase" data-phase="1" id="ph1">
+    <div class="phase-head"><div class="num">১</div><div class="t"><h3>SaaS kit EcommerceSolution-এ আনা</h3><p>EcommerceSolution-কে multi-tenant বানানো। এই ধাপে কোনো ই-কমার্স মডিউল আসবে না।</p></div><div class="meta"><span class="cnt"></span>আকার: মাঝারি</div></div>
+    <div class="phase-body">
+      <ul class="tasks">
+        <li><label><input type="checkbox"><span><strong>Multi-Item থেকে কপি:</strong> <code>app/Tenancy/</code> (পুরো ফোল্ডার), <code>app/Jobs/ProvisionTenantContent.php</code>, <code>NotifyPlanLimitReached.php</code>, <code>app/Payments/</code>, <code>app/Console/Commands/Saas/</code>, <code>config/tenancy.php</code></span></label></li>
+        <li><label><input type="checkbox"><span>Middleware: <code>IdentifyTenant</code>, <code>EnsureCentralDomain</code>, <code>EnsurePlatformAdmin</code>, <code>EnsurePlanFeature</code>, <code>EnsureSubscriptionActive</code>, <code>EnsureStorageQuota</code>, <code>FlushTenantCache</code>, <code>EnforceDemoReadOnly</code>। <code>HandleInertiaRequests</code> আর <code>CheckPermission</code>-এর SaaS অংশ মিলিয়ে নিন</span></label></li>
+        <li><label><input type="checkbox"><span><code>app/Http/Kernel.php</code>: <code>IdentifyTenant</code> সবার আগে, আর <code>platform</code>, <code>central</code>, <code>plan.feature</code> alias। <code>RouteServiceProvider</code>-এর named rate limiter (<code>saas-signup</code>, <code>billing-pay</code>, <code>shop-domains</code> …), Console Kernel-এর schedule, <code>AppServiceProvider</code>-এর tenancy অংশ</span></label></li>
+        <li><label><input type="checkbox"><span><code>Modules/Management/SaaSManagement/</code> পুরোটা, আর জেনারেটর: <code>Modules/Helpers/CommandFiles/Tenancy/TenancyStubs.php</code>, <code>Modules/Helpers/HelperFiles/TenancyHelpers.php</code>, <code>Modules/Commands/ModelingDirectory.php</code> ও <code>TableModelingCommand.php</code>-এর <code>--central</code> অংশ</span></label></li>
+        <li><label><input type="checkbox"><span>Frontend: <code>resources/js/platform/</code>, <code>resources/views/platform/</code>, <code>resources/views/saas/</code>, <code>Pages/Saas/Signup.vue</code>, <code>Modules/Routes/Frontend/WebRoutes.php</code>-এর SaaS রাউট, আর <code>vite.config.js</code>-এ <code>resources/js/platform/app.js</code> entry</span></label></li>
+        <li><label><input type="checkbox"><span>UserManagement মিলিয়ে নিন: তিন অ্যাপেই <code>roles</code>, <code>permissions</code>, <code>role_permission</code> একই নামে আছে। kit-এর শপভিত্তিক রোল লজিক রাখুন, আর EcommerceSolution-এর <code>user_addresses</code>, <code>user_logs</code>, <code>user_social_links</code>-এ <code>tenant_id</code> দিন</span></label></li>
+        <li><label><input type="checkbox"><span><code>docs/saas-kit/</code> আর গাইড দুইটা EcommerceSolution-এর <code>docs/</code>-এ কপি করুন। তারপর আগের মডিউলে (Blog, Settings, User) <code>add_tenant_column.php</code> ও <code>add_tenant_trait.php</code> চালান, শেষে <code>bash docs/saas-kit/tools/find_tenant_risks.sh app Modules</code> আর <code>php docs/saas-kit/tools/find_open_write_routes.php</code></span></label></li>
+        <li><label><input type="checkbox"><span><code>tests/TenancyTestCase.php</code> আর <code>tests/Feature/Saas/</code> কপি করুন। এখন শুধু product/order-এর উপর নির্ভর করে না এমন টেস্ট চালান। বাকিগুলো ধাপ ২-এর পর</span></label></li>
+      </ul>
+      <div class="side">
+        <h4>শেষের শর্ত</h4>
+        <ul><li><code>demo.localhost:8000</code> আর <code>demo2.localhost:8000</code> দুইটা আলাদা শপ খোলে</li><li>এক শপের ব্লগ পোস্ট অন্য শপে দেখা যায় না</li><li><code>platform.localhost:8000</code>-এ লগইন হয়</li><li><code>IdentifyTenantTest</code>, <code>TenantManagerTest</code>, <code>AuthIsolationTest</code>, <code>GeneratorStubTest</code> পাস</li></ul>
+        <h4 class="w">সতর্কতা</h4>
+        <ul><li>এক অ্যাপ থেকেই কপি করুন। দুই অ্যাপ থেকে অর্ধেক অর্ধেক নিলে দুই ভার্সন মিশে যাবে</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ধাপ ২ -->
+  <div class="card phase" data-phase="2" id="ph2">
+    <div class="phase-head"><div class="num">২</div><div class="t"><h3>Shared commerce core: তিন প্যাকেজের common মডিউল</h3><p>যে মডিউল তিন প্যাকেজেই লাগে, সেগুলো এক schema-তে আনা।</p></div><div class="meta"><span class="cnt"></span>আকার: মাঝারি</div></div>
+    <div class="phase-body">
+      <ul class="tasks">
+        <li><label><input type="checkbox"><span><strong>Multi-Item থেকে আনুন</strong>, কারণ এর schema P1-কেও ধরে: ProductManagement (Product, ProductCategory, Attribute), OrderManagement/Order, CustomerManagement/Customer, DeliveryManagement/DeliveryArea, PromoCodeManagement/PromoCode, ReviewManagement/Review, FAQManagement/FAQ, আর CMSManagement-এর ৫টা section</span></label></li>
+        <li><label><input type="checkbox"><span>প্রতিটা মডিউলের সাথে চারটা জিনিস আনুন: backend <code>Modules/Management/…</code>, admin <code>resources/js/backend/Views/Management/…</code>, <code>ApiRoutes.php</code>-এর include, আর sidebar ও <code>PermissionSeeder</code>-এর entry</span></label></li>
+        <li><label><input type="checkbox"><span><strong>Single-Item থেকে শুধু যা Multi-তে নেই:</strong> CMSManagement-এর বাকি ১৩টা (AtAGlanceStat, ComboPrice, FaqHeader, HowToGet, OrderForm, OrderGuide, PriceHighlight, ProductDetail, ProductGallery, ProductUseBenefit, TrustStripItem, VideoBottomText, WhyFromUs), <code>SettingManagement/ContentManagementSetting</code>, <code>HomePageCmsController</code>, আর <code>testimonials</code>-এর <code>image_review</code> ও <code>review_type</code> কলাম</span></label></li>
+        <li><label><input type="checkbox"><span>টাকার কলাম এখনই ঠিক করুন, লাইভ ডাটা আসার আগে: <code>orders</code>/<code>order_items</code>-এর string টাকা আর <code>products</code>-এর <code>bigInteger</code> দাম → <code>decimal(12,2)</code> (গ্যাপ অ্যানালাইসিসের ১ নম্বর ফিক্স)</span></label></li>
+        <li><label><input type="checkbox"><span><code>PublicOrderController</code>: Multi-র ভার্সন রাখুন (অনেক আইটেম + <code>selected_attributes</code>), তারপর দেখুন P1-এর এক আইটেমের অর্ডারও এটা দিয়ে চলে কিনা। দুই ভার্সনে ৪৯ লাইনের পার্থক্য আছে, লাইন ধরে মিলিয়ে নিন</span></label></li>
+        <li><label><input type="checkbox"><span><code>SaaSManagement/Tenant/Database/Migrations/2026_12_21_000001_add_tenant_id_to_legacy_tables.php</code>-এর <code>$tables</code> তালিকায় দুই অ্যাপের CMS টেবিল একসাথে করুন। এই ফাইল শপভিত্তিক unique index-ও বানায় (যেমন <code>users</code>-এ <code>tenant_id + email</code>, <code>promo_codes</code>-এ <code>tenant_id + code</code>), তাই বাদ দেবেন না</span></label></li>
+      </ul>
+      <div class="side">
+        <h4>শেষের শর্ত</h4>
+        <ul><li><code>ProductCrudApiTest</code>, <code>ProductIsolationTest</code>, <code>ModuleIsolationTest</code>, <code>AllModelsIsolationTest</code>, <code>PlaceOrderPriceTest</code>, <code>PlanLimitsTest</code>, <code>RawQueryAndValidationTest</code> পাস</li><li>দুই শপে প্রোডাক্ট/অর্ডার মিশে না</li></ul>
+        <h4 class="w">সতর্কতা</h4>
+        <ul><li>এই ধাপে P3-এর কোনো মডিউল বানাবেন না। আগে core স্থির হোক</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ধাপ ৩ -->
+  <div class="card phase" data-phase="3" id="ph3">
+    <div class="phase-head"><div class="num">৩</div><div class="t"><h3>প্যাকেজ আর ফিচার গেটিং</h3><p>শপের plan দেখে ঠিক হবে কোন theme, কোন মেনু আর কোন API খোলা।</p></div><div class="meta"><span class="cnt"></span>আকার: মাঝারি</div></div>
+    <div class="phase-body">
+      <ul class="tasks">
+        <li><label><input type="checkbox"><span>Migration: <code>plans</code>-এ <code>storefront</code> (<code>single_product</code> / <code>multi_product</code> / <code>business</code>) আর <code>features</code> (json) কলাম। লিমিট যেমন আছে তেমনই <code>limits</code> json-এ থাকবে</span></label></li>
+        <li><label><input type="checkbox"><span>Plan seeder-এ ৩টা প্যাকেজ: <code>single</code>, <code>multi</code>, <code>business</code>। পুরনো শপগুলো যে starter/growth/pro প্ল্যানে আছে, সেগুলো কোন নতুন প্ল্যানে যাবে তার একটা ম্যাপ লিখে রাখুন (ধাপ ৭-এ লাগবে)</span></label></li>
+        <li><label><input type="checkbox"><span><code>config/packages.php</code> বানান। এটাই একমাত্র জায়গা যেখানে লেখা থাকবে কোন theme কোন পেজ, আর কোন feature কোন মেনু ও রাউট খোলে (নিচের কোড দেখুন)</span></label></li>
+        <li><label><input type="checkbox"><span>Backend: শুধু-P3 মডিউলের <code>Route.php</code>-কে <code>->middleware('plan.feature:blog')</code> দিয়ে মুড়ে দিন (<code>EnsurePlanFeature</code> আগে থেকেই আছে)। জেনারেটরে <code>--feature=blog</code> অপশন যোগ করুন, যাতে নতুন মডিউলে এটা নিজে থেকে বসে</span></label></li>
+        <li><label><input type="checkbox"><span><code>PlanLimits::feature()</code> এখন শুধু <code>limits</code>-এর boolean দেখে। এমনভাবে বাড়ান যাতে <code>features</code> তালিকাও দেখে</span></label></li>
+        <li><label><input type="checkbox"><span><code>HandleInertiaRequests</code>: <code>show_branding</code> যেভাবে পাঠানো হয়, সেভাবে <code>storefront</code>, <code>features</code> আর <code>limits</code> frontend-এ পাঠান</span></label></li>
+        <li><label><input type="checkbox"><span>Admin sidebar-এর প্রতিটা আইটেমে feature key দিন। বন্ধ ফিচার লুকাবেন না, তালা আইকন আর "আপগ্রেড করুন" দেখান, এতে বিক্রি বাড়ে। vue-router-এ <code>meta.feature</code> guard দিন, যাতে সরাসরি URL দিয়েও খোলা না যায়</span></label></li>
+      </ul>
+      <div class="side">
+        <h4>শেষের শর্ত</h4>
+        <ul><li>P1 শপ থেকে <code>GET /api/v1/blogs</code> → 403; P3 শপে 200</li><li>P1/P2-এর admin মেনুতে P3 মডিউলে তালা দেখায়</li><li><code>PlanLimitsTest</code>-এ প্যাকেজের নতুন কেস পাস</li></ul>
+      </div>
+    </div>
+    <div style="padding: 0 20px 18px">
+<pre><code>// config/packages.php (নতুন)
+return [
+    // plans.storefront → Inertia page
+    'storefronts' => [
+        'single_product' => 'Themes/SingleProduct/Index',
+        'multi_product'  => 'Themes/MultiProduct/Index',
+        'business'       => 'Themes/Business/Index',
+    ],
+    // feature key → admin মেনু গ্রুপ (plans.features-এ এই key থাকলে খোলা)
+    'features' => [
+        'landing_sections' => ['menu' => 'CMSManagement'],
+        'blog'             => ['menu' => 'BlogManagement'],
+        'inventory'        => ['menu' => 'InventoryManagement'],
+        'accounting'       => ['menu' => 'AccountManagement'],
+    ],
+];
+
+// Plan seeder: প্রতিটা প্যাকেজ একটা row
+['slug' => 'single', 'name' => 'সিঙ্গেল প্রোডাক্ট', 'storefront' => 'single_product',
+ 'price_monthly' => 499, 'price_yearly' => 4990, 'features' => ['landing_sections'],
+ 'limits' => ['max_products' => 1, 'max_orders_per_month' => 300, 'max_staff' => 1, 'storage_mb' => 200,
+              'custom_domain' => false, 'remove_branding' => false, 'sms_notifications' => false]],</code></pre>
+    </div>
+  </div>
+
+  <!-- ধাপ ৪ -->
+  <div class="card phase" data-phase="4" id="ph4">
+    <div class="phase-head"><div class="num">৪</div><div class="t"><h3>তিনটা storefront এক frontend-এ</h3><p>শপের প্যাকেজ অনুযায়ী আলাদা হোম পেজ, কিন্তু এক কোডবেসে।</p></div><div class="meta"><span class="cnt"></span>আকার: বড়</div></div>
+    <div class="phase-body">
+      <ul class="tasks">
+        <li><label><input type="checkbox"><span>Single-Item-এর <code>resources/js/frontend/Pages/HomePage/</code> → <code>Pages/Themes/SingleProduct/</code>; Multi-Item-এর <code>HomePage/</code> → <code>Pages/Themes/MultiProduct/</code>; নতুন ফাঁকা <code>Pages/Themes/Business/</code></span></label></li>
+        <li><label><input type="checkbox"><span><code>frontend/app.js</code>-এ <code>{ eager: true }</code> সরিয়ে lazy glob করুন। তাহলে প্রতিটা শপে শুধু তার নিজের theme-এর JS আর CSS লোড হবে (নিচের কোড)</span></label></li>
+        <li><label><input type="checkbox"><span>CSS আলাদা রাখুন: প্রতিটা theme-এর root element-এ <code>.theme-single</code>, <code>.theme-multi</code>, <code>.theme-business</code> দিন, আর <code>Style.css</code>-এর selector তার নিচে আনুন। HeroSection, CartDrawer, OrderModal-এর মতো একই নামের component theme ফোল্ডারের ভেতরে থাকবে, তাই নামে সংঘর্ষ হবে না</span></label></li>
+        <li><label><input type="checkbox"><span><code>FrontendController::HomePage()</code>: শপের <code>plan.storefront</code> দেখে <code>config('packages.storefronts')</code> থেকে পেজ বেছে নিন। central ডোমেইনে আগের মতো মার্কেটিং পেজ</span></label></li>
+        <li><label><input type="checkbox"><span>Public API এক করুন: <code>place-order</code>, <code>apply-promo</code>, <code>delivery-areas</code>, <code>faqs</code>, <code>website-settings</code> তিন theme-এর জন্য একটাই। <code>homepage-cms</code> শুধু ওই theme-এর দরকারি section ফেরত দেবে</span></label></li>
+        <li><label><input type="checkbox"><span>শুধু-P3 পেজ (<code>/shop</code>, <code>/product/{slug}</code>, <code>/category/{slug}</code>, <code>/cart</code>, <code>/checkout</code>, <code>/blog</code>, <code>/page/{slug}</code>, <code>/account</code>) এক route group-এ রাখুন, নতুন <code>storefront:business</code> middleware দিয়ে। P1/P2 শপে এগুলো 404 দেবে</span></label></li>
+        <li><label><input type="checkbox"><span>P3 theme প্রথমে ছোট রাখুন: Home, Shop, Product, Cart/Checkout। বাকি পেজ ধাপ ৮-এ</span></label></li>
+        <li><label><input type="checkbox"><span>৩টা ডেমো শপ বানান: <code>demo-single</code>, <code>demo-multi</code>, <code>demo-business</code></span></label></li>
+      </ul>
+      <div class="side">
+        <h4>শেষের শর্ত</h4>
+        <ul><li>তিন ডেমো শপে তিন রকম হোম পেজ</li><li>P1 আর P2 মোবাইলে ও ডেস্কটপে পুরনো অ্যাপের মতোই দেখায়</li><li>এক theme-এর CSS অন্য শপে লোড হয় না (DevTools → Network)</li><li>P1 শপে <code>/shop</code> → 404</li></ul>
+      </div>
+    </div>
+    <div style="padding: 0 20px 18px">
+<pre><code>// resources/js/frontend/app.js: প্রতিটা পেজ আলাদা chunk, দরকার হলে লোড
+resolve: (name) => {
+    const pages = import.meta.glob("./Pages/**/*.vue");   // eager: true সরানো হলো
+    return pages[`./Pages/${name}.vue`]();
+},
+
+// Modules/Controllers/Frontend/FrontendController.php
+public function HomePage()
+{
+    if (!tenancy()->check()) {
+        return $this->marketingHome();          // আগের মতোই
+    }
+
+    $storefront = tenant()->plan?->storefront ?? 'single_product';
+
+    return Inertia::render(config("packages.storefronts.$storefront"), [
+        'event' => ['title' => 'Home Page'],
+    ]);
+}</code></pre>
+    </div>
+  </div>
+
+  <!-- ধাপ ৫ -->
+  <div class="card phase" data-phase="5" id="ph5">
+    <div class="phase-head"><div class="num">৫</div><div class="t"><h3>সাইনআপ ও প্রভিশনিং, প্যাকেজ অনুযায়ী</h3><p>নতুন কাস্টমার প্যাকেজ বেছে নেবে, আর শপ সেই প্যাকেজের ডেমো কনটেন্ট নিয়ে তৈরি হবে।</p></div><div class="meta"><span class="cnt"></span>আকার: মাঝারি</div></div>
+    <div class="phase-body">
+      <ul class="tasks">
+        <li><label><input type="checkbox"><span>মার্কেটিং পেজ (<code>resources/views/saas/marketing/home</code>): ৩টা প্যাকেজ কার্ড, প্রতিটায় "ডেমো দেখুন" আর "শুরু করুন" → <code>/signup?plan=…</code> (প্ল্যান আগে থেকে বেছে রাখার ব্যবস্থা Signup.vue-তে আছে)। <code>marketingHome()</code> এখন শুধু <code>demo</code> slug খোঁজে, ওটা ৩টা ডেমোর জন্য বদলান</span></label></li>
+        <li><label><input type="checkbox"><span><code>Signup.vue</code>-র প্ল্যান কার্ডে storefront-এর ছোট preview ছবি আর প্রোডাক্ট লিমিট দেখান</span></label></li>
+        <li><label><input type="checkbox"><span><code>config/tenancy.php</code>-এর <code>provision_seeders</code> ভাগ করুন: <code>common</code> (WebsiteSettings, FAQ, DeliveryArea, ProductCategory) + <code>single_product</code> (Single-Item-এর CMS seeder + ১টা ডেমো প্রোডাক্ট) + <code>multi_product</code> (Multi-Item-এর seeder: নমুনা প্রোডাক্ট, Attribute, Banner, PromoCode…) + <code>business</code> (category tree, নমুনা প্রোডাক্ট, মেনু, পেজ, ব্লগ)</span></label></li>
+        <li><label><input type="checkbox"><span><code>ProvisionTenantContent</code> চালাবে <code>common</code> + শপের storefront-এর তালিকা</span></label></li>
+        <li><label><input type="checkbox"><span>অনবোর্ডিং চেকলিস্টও প্যাকেজ অনুযায়ী: P1-এ প্রোডাক্টের ছবি, দাম আর ডেলিভারি চার্জ; P2-এ ক্যাটাগরি আর প্রোডাক্ট; P3-এ লোগো, মেনু, পেমেন্ট আর শিপিং</span></label></li>
+      </ul>
+      <div class="side">
+        <h4>শেষের শর্ত</h4>
+        <ul><li>তিন প্যাকেজেই সাইনআপ করলে নতুন শপ সঠিক theme আর ডেমো কনটেন্ট নিয়ে খোলে</li><li><code>SignupTest</code> আর <code>MagicLoginAndOnboardingTest</code> তিন প্যাকেজেই পাস</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ধাপ ৬ -->
+  <div class="card phase" data-phase="6" id="ph6">
+    <div class="phase-head"><div class="num">৬</div><div class="t"><h3>প্যাকেজ আপগ্রেড ও ডাউনগ্রেড</h3><p>এক schema হওয়ার আসল লাভ এখানে: প্যাকেজ বদলালে ডাটা যেখানে ছিল সেখানেই থাকে।</p></div><div class="meta"><span class="cnt"></span>আকার: মাঝারি</div></div>
+    <div class="phase-body">
+      <ul class="tasks">
+        <li><label><input type="checkbox"><span>নতুন action <code>ChangePlan</code> (SaaSManagement/Subscription): নতুন প্ল্যানের লিমিট চেক → <code>plan_id</code> বদল → ইনভয়েস (<code>Billing</code>) → host cache মুছে ফেলা (<code>IdentifyTenant::forgetHost</code>) → অডিট লগ</span></label></li>
+        <li><label><input type="checkbox"><span>আপগ্রেড সাথে সাথে হবে, বাকি দিনের হিসাবে prorated ইনভয়েস দিয়ে। ডাউনগ্রেড হবে পরের বিলিং পিরিয়ড থেকে</span></label></li>
+        <li><label><input type="checkbox"><span>আপগ্রেডে নতুন theme-এর ডিফল্ট কনটেন্ট বসবে শুধু ফাঁকা টেবিলে। শপ মালিকের লেখা কখনো মুছবে না বা বদলাবে না</span></label></li>
+        <li><label><input type="checkbox"><span>ডাউনগ্রেডে কিছু মুছবেন না। লক হওয়া মডিউলের ডাটা লুকানো থাকবে, আবার আপগ্রেড করলে ফিরে আসবে। লিমিটের বেশি থাকলে (যেমন P2 থেকে P1-এ নামতে চায় কিন্তু ৪০টা প্রোডাক্ট আছে) ডাউনগ্রেড আটকান, অথবা মালিককে বেছে নিতে দিন কোন প্রোডাক্ট চালু থাকবে</span></label></li>
+        <li><label><input type="checkbox"><span>নতুন প্ল্যানে <code>custom_domain</code> না থাকলে কাস্টম ডোমেইন বন্ধ হবে, কিন্তু রেকর্ড থাকবে। subdomain চালু থাকবে</span></label></li>
+        <li><label><input type="checkbox"><span>শপের admin-এ বিলিং পেজের পাশে "প্ল্যান বদলান" পেজ। Platform Admin-এ শপের প্ল্যান হাতে বদলানোর অপশন (<code>TenantAdminController</code>)</span></label></li>
+      </ul>
+      <div class="side">
+        <h4>শেষের শর্ত</h4>
+        <ul><li>একটা শপকে P1 → P2 → P3 → P1 ঘুরিয়ে আনলেও সব প্রোডাক্ট, অর্ডার আর কনটেন্ট অক্ষত থাকে</li><li>ইনভয়েসের অঙ্ক ঠিক</li><li><code>SubscriptionLifecycleTest</code> আর <code>BillingTest</code>-এ নতুন কেস পাস</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ধাপ ৭ -->
+  <div class="card phase" data-phase="7" id="ph7">
+    <div class="phase-head"><div class="num">৭</div><div class="t"><h3>টেস্ট, পুরনো শপ সরানো ও লঞ্চ (P1 + P2)</h3><p>মার্জড প্ল্যাটফর্ম লাইভ হবে, আর পুরনো দুই অ্যাপ বন্ধ হবে।</p></div><div class="meta"><span class="cnt"></span>আকার: বড়</div></div>
+    <div class="phase-body">
+      <ul class="tasks">
+        <li><label><input type="checkbox"><span>পুরো টেস্ট স্যুট: পোর্ট করা ২৫টা SaaS টেস্ট আর নতুন টেস্ট (প্যাকেজ গেটিং, theme দেখানো, প্ল্যান বদল, import)। তারপর আবার <code>find_tenant_risks.sh</code> আর <code>find_open_write_routes.php</code> চালান</span></label></li>
+        <li><label><input type="checkbox"><span><strong>পুরনো অ্যাপে লাইভ শপ থাকলে:</strong> প্রতিটা শপ export করুন, <code>php artisan saas:export-tenant {slug}</code> দিয়ে। এতে সব টেবিল আর আপলোড করা ফাইলের তালিকা JSON-এ আসে</span></label></li>
+        <li><label><input type="checkbox"><span>মার্জড অ্যাপে নতুন কমান্ড <code>saas:import-tenant {file} --plan=…</code> লিখুন: নতুন id দিয়ে row বসানো, foreign key remap (category, product, order, customer, attribute option, user), P1 শপের <code>products.image</code> string থেকে json array, আপলোড ফাইল কপি, password hash যেমন আছে তেমন</span></label></li>
+        <li><label><input type="checkbox"><span>দুই অ্যাপে একই slug থাকলে (যেমন দুই জায়গাতেই <code>demo</code>) একটার slug বদলান, মালিককে জানান, আর পুরনো hostname <code>tenant_domains</code>-এ রাখুন</span></label></li>
+        <li><label><input type="checkbox"><span>Staging-এ পুরো dry run করুন: টেবিল ধরে row count মেলান, প্রতিটা শপ খুলে একটা টেস্ট অর্ডার দিন</span></label></li>
+        <li><label><input type="checkbox"><span>Cutover: পুরনো অ্যাপ maintenance mode → শেষবার export → import → wildcard DNS নতুন সার্ভারে → পুরনো hostname-এ 301 বা <code>tenant_domains</code> → SSLCommerz প্যানেলে IPN/return URL নতুন central URL-এ → পুরনো সার্ভার ৩০ দিন read-only</span></label></li>
+        <li><label><input type="checkbox"><span>লাইভ শপ না থাকলে export/import লাগবে না, শুধু ডেমো শপ নতুন করে বানান</span></label></li>
+        <li><label><input type="checkbox"><span>Deploy: kit-এর ফেজ ৭–৮ যেভাবে করেছিলেন (wildcard DNS, Caddy on-demand TLS, Redis, queue worker, cron, backup), এখন শুধু একটা সার্ভারে। লঞ্চের পর পুরনো দুই repo archive করুন</span></label></li>
+      </ul>
+      <div class="side">
+        <h4>শেষের শর্ত</h4>
+        <ul><li>সব পুরনো শপ নতুন প্ল্যাটফর্মে চলছে, পুরনো লিংকও কাজ করে</li><li>নতুন সাইনআপ P1 আর P2-তে চালু</li><li>নতুন কাজ শুধু EcommerceSolution-এ হচ্ছে</li></ul>
+        <h4 class="w">সতর্কতা</h4>
+        <ul><li>Import-এর আগে ধাপ ২-এর টাকার কলাম ঠিক করা চাই। পরে করলে লাইভ ডাটা কনভার্ট করতে হবে</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ধাপ ৮ -->
+  <div class="card phase" data-phase="8" id="ph8">
+    <div class="phase-head"><div class="num">৮</div><div class="t"><h3>প্যাকেজ ৩ (বিজনেস ওয়েবসাইট) সম্পূর্ণ করা</h3><p>প্ল্যাটফর্ম চালু থাকা অবস্থায় P3-এর বাকি কাজ। এটা চলতেই থাকবে।</p></div><div class="meta"><span class="cnt"></span>আকার: বড়, চলমান</div></div>
+    <div class="phase-body">
+      <ul class="tasks">
+        <li><label><input type="checkbox"><span><a href="#collisions">সংঘর্ষের তালিকা</a> অনুযায়ী <code>Command.txt</code> ঠিক করুন। তারপর <code>php artisan run:modules</code>। জেনারেটরে tenancy stub থাকায় সব নতুন টেবিলে <code>tenant_id</code> নিজে থেকে বসবে</span></label></li>
+        <li><label><input type="checkbox"><span>প্রতিটা P3 মডিউল <code>--feature=…</code> দিয়ে বানান, অথবা তার route group-এ <code>plan.feature</code> দিন</span></label></li>
+        <li><label><input type="checkbox"><span>Shared core টেবিলে P3-এর কলাম যোগ করুন alter migration দিয়ে, সব nullable, যাতে P1/P2 শপের কিছু না ভাঙে</span></label></li>
+        <li><label><input type="checkbox"><span>Business theme-এর বাকি পেজ: category tree, brand, blog, custom page, account, order tracking</span></label></li>
+        <li><label><input type="checkbox"><span>গ্যাপ অ্যানালাইসিসের "Launch" ফিচার (শিপিং ও কুরিয়ার, রিটার্ন, পেমেন্ট, নোটিফিকেশন) shared core-এ বানান, যাতে P2-ও এগুলো পায়</span></label></li>
+        <li><label><input type="checkbox"><span>প্রতিটা নতুন মডিউলের পর <code>find_tenant_risks.sh</code> চালান, আর <code>AllModelsIsolationTest</code> পাস করছে কিনা দেখুন</span></label></li>
+        <li><label><input type="checkbox"><span>P3 লঞ্চ: প্রথমে "beta" ট্যাগ দিয়ে কয়েকজন কাস্টমার, তারপর মার্কেটিং পেজে পুরোপুরি</span></label></li>
+      </ul>
+      <div class="side">
+        <h4>শেষের শর্ত</h4>
+        <ul><li><code>demo-business</code> শপে পুরো কেনাকাটা চলে: browse → cart → checkout → order</li><li>P1/P2 শপের সব টেস্ট এখনো পাস</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="risks">
+  <div class="section-head">
+    <h2>যেখানে ভুল হওয়ার সম্ভাবনা বেশি</h2>
+    <p>মার্জের সময় সাধারণত এই জায়গাগুলোতে সমস্যা হয়। প্রতিটার পাহারাদার টেস্ট বা টুল kit-এ আগে থেকেই আছে।</p>
+  </div>
+  <div class="risks">
+    <div class="card pad risk"><h3>শপের ডাটা মিশে যাওয়া</h3><p>নতুন P3 মডিউলে <code>DB::table()</code>/raw query, অথবা <code>unique</code>/<code>exists</code> validation-এ <code>tenant_id</code> না থাকলে এক শপের ডাটা অন্য শপে যায়। পাহারায়: <code>RawQueryAndValidationTest</code>, <code>find_tenant_risks.sh</code>।</p></div>
+    <div class="card pad risk"><h3>টেবিলের নামে সংঘর্ষ</h3><p><code>Command.txt</code> ঠিক না করে চালালে <code>products</code>, <code>orders</code>… দুইবার বানাতে গিয়ে migration ফেল করবে, নয়তো একই জিনিস দুই টেবিলে থাকবে।</p></div>
+    <div class="card pad risk"><h3>Theme-এর CSS/JS মিশে যাওয়া</h3><p><code>eager: true</code> glob থাকলে সব theme-এর CSS সব শপে লোড হয়। lazy glob আর theme prefix দুইটাই লাগবে।</p></div>
+    <div class="card pad risk"><h3>Queue job আর cache</h3><p>নতুন job-এ tenant context না দিলে ভুল শপে লেখে। cache key-তে tenant id না থাকলে এক শপের সেটিংস অন্য শপে দেখায়। পাহারায়: <code>QueueTenancyTest</code>, <code>UploadAndCacheTest</code>।</p></div>
+    <div class="card pad risk"><h3>ডাউনগ্রেডে ডাটা হারানো</h3><p>লক হওয়া ফিচারের ডাটা কখনো মুছবেন না। মালিক আবার আপগ্রেড করলে সব ফিরে আসা উচিত।</p></div>
+    <div class="card pad risk"><h3>পেমেন্ট আর পুরনো লিংক</h3><p>Cutover-এর পর SSLCommerz-এ IPN URL না বদলালে পেমেন্ট নিশ্চিত হবে না। পুরনো ডোমেইনে 301 না দিলে Google র‍্যাংকিং আর শেয়ার করা লিংক হারাবেন।</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="refs">
+  <div class="section-head">
+    <h2>রেফারেন্স</h2>
+    <p>এই পরিকল্পনা যে ফাইলগুলোর উপর দাঁড়িয়ে। লিংকগুলো এই ফোল্ডার (<code>PriyoCorner/</code>) থেকে খোলে।</p>
+  </div>
+  <div class="card pad">
+    <ul style="margin:0; padding-left:18px">
+      <li><a href="EcommerceSolution/docs/saas-conversion-guide.html">SaaS কনভার্সন গাইড</a>: kit-এর আর্কিটেকচার, আসল কোড, ডিপ্লয় রানবুক</li>
+      <li><a href="EcommerceSolution/docs/saas-pipeline.html">SaaS পাইপলাইন চেকলিস্ট</a>: kit-এর ফেজ ০–৯, ৩১টা ফিচার</li>
+      <li><a href="database-gap-analysis.html">ডাটাবেস গ্যাপ অ্যানালাইসিস</a>: P3-এর জন্য কী কী লাগবে</li>
+      <li><code>EcommerceSolution/docs/Command.txt</code>: P3 মডিউলের কমান্ড (ধাপ ৮-এর আগে ঠিক করতে হবে)</li>
+      <li><code>Single-Page-Multiple-Item-Ecommerce/config/tenancy.php</code>: domain, trial, provision seeder</li>
+      <li><code>Single-Page-Multiple-Item-Ecommerce/app/Tenancy/</code>: TenantManager, PlanLimits, BelongsToTenant</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap">
+  তিনটা প্রজেক্টের কোড (SaaS kit, migration, plan seeder, storefront, Command.txt) পড়ে বানানো। এখানে কোনো কোড চালানো হয়নি; টেস্টের নাম kit-এর <code>tests/Feature/Saas/</code> থেকে নেওয়া।
+</footer>
+
+<script>
+  (function () {
+    var KEY = 'priyocorner-saas-merge-v1';
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('.tasks input[type=checkbox]'));
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { saved = {}; }
+
+    var bnDigits = '০১২৩৪৫৬৭৮৯';
+    function bn(n) { return String(n).replace(/[0-9]/g, function (d) { return bnDigits[d]; }); }
+
+    boxes.forEach(function (b, i) {
+      var phase = b.closest('.phase').getAttribute('data-phase');
+      var idx = Array.prototype.indexOf.call(b.closest('.tasks').querySelectorAll('input'), b);
+      b.dataset.k = phase + '-' + idx;
+      b.checked = !!saved[b.dataset.k];
+      b.addEventListener('change', function () {
+        saved[b.dataset.k] = b.checked;
+        try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+        update();
+      });
+    });
+
+    function update() {
+      var total = boxes.length, done = 0;
+      document.querySelectorAll('.phase').forEach(function (ph) {
+        var list = ph.querySelectorAll('.tasks input');
+        var d = 0;
+        list.forEach(function (x) { if (x.checked) d++; });
+        done += d;
+        ph.querySelector('.cnt').textContent = bn(d) + '/' + bn(list.length) + ' কাজ';
+        ph.classList.toggle('done', d === list.length && list.length > 0);
+      });
+      document.getElementById('prog').textContent = bn(done) + '/' + bn(total);
+      document.getElementById('bar').style.width = (total ? Math.round(done * 100 / total) : 0) + '%';
+    }
+
+    document.getElementById('reset').addEventListener('click', function () {
+      if (!confirm('সব টিক মুছে ফেলবেন?')) return;
+      saved = {};
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      boxes.forEach(function (b) { b.checked = false; });
+      update();
+    });
+
+    update();
+  })();
+</script>
+</body>
+</html>

@@ -27,6 +27,7 @@ class Kernel extends ConsoleKernel
     {
         // SaaS billing lifecycle (needs: * * * * * php artisan schedule:run)
         $schedule->command('saas:send-trial-reminders')->dailyAt('09:00')->withoutOverlapping();
+        $schedule->command('saas:apply-plan-changes')->hourly()->withoutOverlapping();
         $schedule->command('saas:generate-renewal-invoices')->dailyAt('00:10')->withoutOverlapping();
         $schedule->command('saas:mark-past-due')->dailyAt('00:20')->withoutOverlapping();
         $schedule->command('saas:suspend-overdue')->dailyAt('00:30')->withoutOverlapping();

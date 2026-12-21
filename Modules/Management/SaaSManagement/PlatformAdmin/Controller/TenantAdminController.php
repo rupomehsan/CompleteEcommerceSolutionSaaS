@@ -4,6 +4,7 @@ namespace Modules\Management\SaaSManagement\PlatformAdmin\Controller;
 
 use App\Http\Controllers\Controller as BaseController;
 use App\Http\Middleware\IdentifyTenant;
+use App\Tenancy\ChangePlan;
 use App\Tenancy\MagicLink;
 use Illuminate\Http\Request;
 use Modules\Management\OrderManagement\Order\Database\Models\Model as Order;
@@ -20,7 +21,7 @@ class TenantAdminController extends BaseController
 {
     public function show(int $id)
     {
-        $tenant = Tenant::with(['plan', 'domains', 'subscription.plan'])->findOrFail($id);
+        $tenant = Tenant::with(['plan', 'domains', 'subscription.plan', 'subscription.nextPlan'])->findOrFail($id);
 
         $usage = tenancy()->runAs($tenant, fn () => [
             'products'          => Product::count(),
@@ -94,14 +95,27 @@ class TenantAdminController extends BaseController
         $data = $request->validate(['plan_id' => 'required|exists:plans,id', 'billing_cycle' => 'nullable|in:monthly,yearly']);
         [$tenant, $sub] = $this->load($id);
 
-        $sub?->update(['plan_id' => $data['plan_id']] + (isset($data['billing_cycle']) ? ['billing_cycle' => $data['billing_cycle']] : []));
-        $tenant->update(['plan_id' => $data['plan_id']]);
-        $this->audit($request, 'tenant.change_plan', $tenant, $data + ['plan' => Plan::find($data['plan_id'])->slug]);
+        $plan = Plan::findOrFail($data['plan_id']);
+
+        if (!$sub) {
+            $tenant->update(['plan_id' => $plan->id]);
+            $this->audit($request, 'tenant.change_plan', $tenant, ['to' => $plan->slug]);
+        } else {
+            if (isset($data['billing_cycle'])) {
+                $sub->update(['billing_cycle' => $data['billing_cycle']]);
+            }
+            ChangePlan::apply($sub, $plan, 'platform', $request->user('sanctum')->id);
+        }
 
         return messageResponse('প্ল্যান বদলানো হয়েছে', $tenant->fresh('plan'));
     }
 
-    /** One-time link into the shop owner's admin panel (for support). */
+    /**
+     * One-time link into the shop owner's admin panel (for support).
+     * Always on the system address: it works before the customer's own domain does,
+     * and it is the same site as the platform, so the browser lets it keep its login
+     * inside the platform's frame.
+     */
     public function impersonate(Request $request, int $id)
     {
         $tenant = Tenant::findOrFail($id);
@@ -111,6 +125,8 @@ class TenantAdminController extends BaseController
 
         $adminId = $request->user('sanctum')->id;
         $url     = MagicLink::url($tenant, $tenant->owner_user_id, '/admin#/dashboard', $adminId);
+        $system  = $tenant->slug . '.' . config('tenancy.base_domain');
+        $url     = preg_replace('#^(https?://)[^/:]+#', '$1' . $system, $url);
         $this->audit($request, 'impersonate.link', $tenant);
 
         return messageResponse('লিংক ' . MagicLink::MINUTES . ' মিনিট ও একবারের জন্য কাজ করবে', ['url' => $url]);

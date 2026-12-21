@@ -26,7 +26,7 @@ class PaymentGatewayTest extends TenancyTestCase
     /** A suspended shop with an open ৳999 invoice. */
     private function shopWithInvoice(string $slug): array
     {
-        $shop = $this->makeTenant($slug, 'suspended', 'growth');
+        $shop = $this->makeTenant($slug, 'suspended', 'medium');
         $sub  = $this->makeSubscription($shop, 'suspended', now()->subDays(10));
         $this->makeOwner($shop);
 

@@ -24,6 +24,7 @@ import { mapActions, mapState } from "pinia";
 import { auth_store } from "../../GlobalStore/auth_store";
 import { site_settings_store } from "../../GlobalStore/site_settings_store";
 import { layout_store } from "../../GlobalStore/layout_store";
+import { is_platform } from "../../utils/context.js";
 
 export default {
   data: () => ({
@@ -49,17 +50,13 @@ export default {
 
     try {
       await this.check_is_auth();
-      await this.get_all_website_settings();
+      if (!is_platform) await this.get_all_website_settings();
 
       if (this.is_auth) {
         let prev_url = window.sessionStorage.getItem("prevurl");
-        window.location.href = "/admin#/dashboard";
-        if (this.$route.path === "/admin#") {
-          this.$router.push("/dashboard");
-        }
-        window.location.hash = prev_url || "/admin#/dashboard";
+        window.location.hash = prev_url || "#/dashboard";
       } else {
-        window.location.href = "login";
+        window.location.href = "/login";
       }
     } catch (error) {
       console.error("Initialization error:", error);

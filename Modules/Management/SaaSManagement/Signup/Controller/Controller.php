@@ -91,7 +91,7 @@ class Controller extends BaseController
                 }
             }],
             'owner_name'    => 'required|string|max:30',
-            'email'         => 'required|email|max:150',
+            'email'         => 'required|email|max:50',        // users.email is varchar(50)
             'phone'         => 'required|string|max:20',
             'password'      => 'required|string|min:8|confirmed',
             'plan'          => ['required', Rule::exists('plans', 'slug')->where('is_active', true)],
@@ -125,6 +125,6 @@ class Controller extends BaseController
     private static function publicPlans()
     {
         return Plan::active()->orderBy('sort_order')
-            ->get(['id', 'name', 'slug', 'price_monthly', 'price_yearly', 'trial_days', 'limits']);
+            ->get(['id', 'name', 'slug', 'package', 'price_monthly', 'price_yearly', 'trial_days', 'limits']);
     }
 }

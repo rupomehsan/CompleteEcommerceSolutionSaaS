@@ -1,5 +1,6 @@
 import moment from "moment";
 import axios from "axios";
+import { is_framed } from "../utils/context.js";
 window.axios = axios;
 window.axios.defaults.headers.common["X-Requested-With"] = "XMLHttpRequest";
 
@@ -10,7 +11,7 @@ async function setToken(config = {}) {
     config.headers.set('Authorization', `Bearer ${localStorage.getItem('auth_token')}`);
 
     // Header package select (local development only; the server ignores it elsewhere)
-    const packagePreview = localStorage.getItem('package_preview');
+    const packagePreview = is_framed ? null : localStorage.getItem('package_preview');
     if (packagePreview) config.headers.set('X-Package-Preview', packagePreview);
 }
 

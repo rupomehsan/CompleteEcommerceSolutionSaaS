@@ -10,6 +10,9 @@ use Modules\Management\SaaSManagement\Tenant\Database\Models\Model as Tenant;
  */
 class InvoiceModel extends EloquentModel
 {
+    public const RENEWAL = 'renewal';
+    public const UPGRADE = 'upgrade';      // price difference of the running period
+
     protected $table = 'invoices';
     protected $guarded = [];
 

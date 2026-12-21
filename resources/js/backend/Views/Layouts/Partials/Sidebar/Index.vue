@@ -39,13 +39,177 @@
     <!-- Navigation -->
     <nav class="sb-nav">
       <ul id="menu" class="sb-menu metismenu">
+        <!-- Platform owner (main domain): never mixed with a shop's menu -->
+        <template v-if="is_platform">
+          <li v-show="!sidebar.searching.value" class="sb-section">Platform</li>
+          <side-bar-single-menu
+            :icon="`fa-solid fa-gauge-high`"
+            :menu_title="`Dashboard`"
+            :route_name="`adminDashboard`"
+          />
+          <side-bar-single-menu
+            :icon="`fa-solid fa-store`"
+            :menu_title="`Shops`"
+            :route_name="`AllPlatformShop`"
+          />
+          <side-bar-single-menu
+            :icon="`fa-solid fa-file-invoice`"
+            :menu_title="`Invoices & payments`"
+            :route_name="`AllPlatformInvoice`"
+          />
+          <side-bar-single-menu
+            :icon="`fa-solid fa-box-open`"
+            :menu_title="`Plans`"
+            :route_name="`AllPlatformPlan`"
+          />
+          <side-bar-single-menu
+            :icon="`fa-solid fa-clipboard-list`"
+            :menu_title="`Audit log`"
+            :route_name="`AllPlatformAuditLog`"
+          />
+        </template>
+
+        <template v-else>
         <li v-show="!sidebar.searching.value" class="sb-section">Overview</li>
 
         <side-bar-single-menu
-          v-if="has_permission('dashboard-view')"
+          permission="dashboard-view"
           :icon="`fa-solid fa-gauge-high`"
           :menu_title="`Dashboard`"
           :route_name="`adminDashboard`"
+        />
+
+        <!-- Shop modules. A module closed in the current package is hidden by has_permission(). -->
+        <li v-show="!sidebar.searching.value" class="sb-section">Shop</li>
+
+        <side-bar-single-menu
+          permission="order-view"
+          :icon="`fa-solid fa-receipt`"
+          :menu_title="`Orders`"
+          :route_name="`AllOrder`"
+        />
+        <side-bar-single-menu
+          v-if="isBasic"
+          permission="product-edit"
+          :icon="`fa-solid fa-box`"
+          :menu_title="`Product`"
+          :route_name="`SingleProduct`"
+        />
+        <side-bar-single-menu
+          v-if="isBasic"
+          permission="product-category-view"
+          :icon="`fa-regular fa-folder`"
+          :menu_title="`Categories`"
+          :route_name="`AllProductCategory`"
+        />
+        <side-bar-single-menu
+          v-if="isBasic"
+          permission="attribute-view"
+          :icon="`fa-solid fa-tags`"
+          :menu_title="`Attributes`"
+          :route_name="`AllAttribute`"
+        />
+        <side-bar-drop-down-menus
+          v-if="!isBasic"
+          :icon="`fa-solid fa-boxes-stacked`"
+          :menu_title="`Products`"
+          :menus="[
+            {
+              route_name: `AllProduct`,
+              title: `Products`,
+              icon: `fa-solid fa-box`,
+              permission: 'product-view',
+            },
+            {
+              route_name: `AllProductCategory`,
+              title: `Categories`,
+              icon: `fa-regular fa-folder`,
+              permission: 'product-category-view',
+            },
+            {
+              route_name: `AllAttribute`,
+              title: `Attributes`,
+              icon: `fa-solid fa-tags`,
+              permission: 'attribute-view',
+            },
+          ]"
+        />
+        <side-bar-single-menu
+          permission="customer-view"
+          :icon="`fa-solid fa-address-book`"
+          :menu_title="`Customers`"
+          :route_name="`AllCustomer`"
+        />
+        <side-bar-single-menu
+          permission="review-view"
+          :icon="`fa-regular fa-star`"
+          :menu_title="`Reviews`"
+          :route_name="`AllReview`"
+        />
+        <side-bar-single-menu
+          permission="promo-code-view"
+          :icon="`fa-solid fa-ticket`"
+          :menu_title="`Promo codes`"
+          :route_name="`AllPromoCode`"
+        />
+        <side-bar-single-menu
+          permission="delivery-area-view"
+          :icon="`fa-solid fa-truck`"
+          :menu_title="`Delivery areas`"
+          :route_name="`AllDeliveryArea`"
+        />
+
+        <li v-show="!sidebar.searching.value" class="sb-section">Website</li>
+
+        <side-bar-single-menu
+          permission="content-management-setting-view"
+          :icon="`fa-solid fa-layer-group`"
+          :menu_title="`Website content`"
+          :route_name="`WebsiteContentManagement`"
+        />
+        <side-bar-drop-down-menus
+          v-if="!isBasic"
+          :icon="`fa-solid fa-layer-group`"
+          :menu_title="`Home page`"
+          :menus="[
+            {
+              route_name: `AllHeroSection`,
+              title: `Hero section`,
+              icon: `fa-regular fa-image`,
+              permission: 'hero-section-view',
+            },
+            {
+              route_name: `AllBanner`,
+              title: `Banners`,
+              icon: `fa-solid fa-panorama`,
+              permission: 'banner-view',
+            },
+            {
+              route_name: `AllBenefitCard`,
+              title: `Benefit cards`,
+              icon: `fa-solid fa-award`,
+              permission: 'benefit-card-view',
+            },
+            {
+              route_name: `AllHowItWorksStep`,
+              title: `How it works`,
+              icon: `fa-solid fa-list-ol`,
+              permission: 'how-it-works-step-view',
+            },
+            {
+              route_name: `AllTestimonial`,
+              title: `Testimonials`,
+              icon: `fa-regular fa-comment`,
+              permission: 'testimonial-view',
+            },
+          ]"
+        />
+        <side-bar-single-menu
+          v-if="!isBasic"
+          permission="f-a-q-view"
+          :icon="`fa-regular fa-circle-question`"
+          :menu_title="`FAQ`"
+          :route_name="`AllFAQ`"
         />
 
         <li v-show="!sidebar.searching.value" class="sb-section">Management</li>
@@ -109,6 +273,34 @@
         />
         <!-- Management end -->
 
+        <!-- SaaS: billing, shop setup, custom domain -->
+        <li
+          v-if="has_permission('billing-manage') || has_permission('settings-edit')"
+          v-show="!sidebar.searching.value"
+          class="sb-section"
+        >
+          My shop
+        </li>
+
+        <side-bar-single-menu
+          permission="billing-manage"
+          :icon="`fa-regular fa-credit-card`"
+          :menu_title="`বিলিং ও প্ল্যান`"
+          :route_name="`SaasBilling`"
+        />
+        <side-bar-single-menu
+          permission="settings-edit"
+          :icon="`fa-regular fa-flag`"
+          :menu_title="`শপ সেটআপ`"
+          :route_name="`SaasOnboarding`"
+        />
+        <side-bar-single-menu
+          permission="settings-edit"
+          :icon="`fa-solid fa-globe`"
+          :menu_title="`কাস্টম ডোমেইন`"
+          :route_name="`SaasDomains`"
+        />
+
         <li v-show="!sidebar.searching.value" class="sb-section">System</li>
 
         <side-bar-single-menu
@@ -123,6 +315,8 @@
           :route_name="`AdminProfileSettings`"
         />
 
+        </template>
+
         <li v-if="sidebar.searching.value && !sidebar.hasResults.value" class="sb-empty">
           <i class="fa-regular fa-face-meh" aria-hidden="true"></i>
           No menu items match “{{ sidebar.state.query.trim() }}”.
@@ -132,7 +326,7 @@
 
     <!-- Signed-in user -->
     <div class="sb-footer">
-      <router-link :to="{ name: 'AdminProfileSettings' }" class="sb-user" :title="auth_info.name">
+      <router-link :to="{ name: is_platform ? 'adminDashboard' : 'AdminProfileSettings' }" class="sb-user" :title="auth_info.name">
         <span class="sb-avatar">
           <user-avatar :src="auth_info.image" :name="auth_info.name" :size="34" />
         </span>
@@ -152,6 +346,7 @@
 import { auth_store } from "../../../../GlobalStore/auth_store";
 import { site_settings_store } from "../../../../GlobalStore/site_settings_store";
 import { layout_store } from "../../../../GlobalStore/layout_store";
+import { is_platform } from "../../../../utils/context.js";
 import { mapActions, mapState } from "pinia";
 import { provide } from "vue";
 import SideBarDropDownMenus from "./SideBarDropDownMenus.vue";
@@ -172,6 +367,7 @@ export default {
 
   data() {
     return {
+      is_platform,
       logoFailed: false,
       shortcutLabel: isMac ? "⌘K" : "Ctrl K",
     };
@@ -187,7 +383,12 @@ export default {
     layout() {
       return layout_store();
     },
+    /** Basic sells one product and edits its landing page as a whole. */
+    isBasic() {
+      return this.auth_info?.package?.key === "basic";
+    },
     brandName() {
+      if (is_platform) return "Platform";
       return this.get_setting_value("site_name") || "Admin Panel";
     },
     brandInitial() {

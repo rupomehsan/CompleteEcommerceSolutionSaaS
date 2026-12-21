@@ -71,8 +71,11 @@ class MetricsController extends BaseController
         return entityResponse(
             Audit::with(['admin:id,name', 'tenant:id,name,slug'])
                 ->when($request->input('tenant_id'), fn ($q, $t) => $q->where('tenant_id', $t))
+                ->when($request->input('search'), fn ($q, $s) => $q->where(fn ($q) => $q
+                    ->where('action', 'like', "%{$s}%")
+                    ->orWhereHas('tenant', fn ($q) => $q->where('name', 'like', "%{$s}%")->orWhere('slug', 'like', "%{$s}%"))))
                 ->latest('id')
-                ->paginate((int) $request->input('limit', 30))
+                ->paginate(min(100, max(1, (int) $request->input('limit', 10))))
         );
     }
 }

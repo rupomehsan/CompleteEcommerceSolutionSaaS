@@ -21,7 +21,8 @@ export default {
 /* Global styles */
 html,
 body {
-  height: 100%;
+  height: auto;
+  overflow: auto !important;
   font-family: "Nunito", sans-serif;
 }
 

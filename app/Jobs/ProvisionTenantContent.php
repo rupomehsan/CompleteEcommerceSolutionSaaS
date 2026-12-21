@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Tenancy\PackageContent;
 use App\Tenancy\TenantManager;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -35,11 +36,9 @@ class ProvisionTenantContent implements ShouldQueue
             return;                                   // already provisioned (retry safety)
         }
 
-        $tenancy->runAs($tenant, function () use ($tenant) {
-            foreach (config('tenancy.provision_seeders') as $seeder) {
-                app($seeder)->run();
-            }
+        PackageContent::provision($tenant);
 
+        $tenancy->runAs($tenant, function () use ($tenant) {
             // Personalise the defaults
             self::setSetting('site_name', $tenant->name);
             self::setSetting('meta_title', $tenant->name);
@@ -51,7 +50,8 @@ class ProvisionTenantContent implements ShouldQueue
             }
         });
 
-        $tenant->update(['status' => 'trialing']);
+        // A shop the platform owner opened as already paid skips the trial
+        $tenant->update(['status' => $tenant->subscription?->status === 'active' ? 'active' : 'trialing']);
 
         try {
             Mail::to($tenant->owner_email)->send(new WelcomeMerchantMail($tenant));

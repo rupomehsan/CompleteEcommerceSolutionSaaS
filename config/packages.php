@@ -31,6 +31,22 @@ return [
     // Package used when no shop plan and no preview decides it
     'default' => env('APP_PACKAGE', 'pro'),
 
+    // Storefront => Inertia page (resources/js/frontend/Pages/Themes)
+    'storefronts' => [
+        'single_product' => 'Themes/SingleProduct/Index',
+        'multi_product'  => 'Themes/MultiProduct/Index',
+        'business'       => 'Themes/Business/Home',
+    ],
+
+    // Upgrade order: a closed module is offered with the first later package that opens it
+    'order' => ['basic', 'medium', 'pro'],
+
+    // Plans of the two old apps => the package their shops move to (saas:import-tenant)
+    'legacy_plans' => [
+        'single' => ['starter' => 'basic', 'growth' => 'basic', 'pro' => 'basic'],
+        'multi'  => ['starter' => 'medium', 'growth' => 'medium', 'pro' => 'medium'],
+    ],
+
     // Action suffixes stripped from a permission slug to get its module key
     'actions' => ['view', 'details', 'create', 'edit', 'delete', 'import'],
 

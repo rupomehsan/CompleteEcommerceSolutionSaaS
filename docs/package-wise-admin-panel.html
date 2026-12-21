@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>এক অ্যাডমিন প্যানেল, তিন প্যাকেজ — পরামর্শ</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #1b1f24; --muted: #5d6673; --line: #e3e6ea;
+    --accent: #2453d6; --accent-soft: #e8eefc;
+    --ok: #137a3f; --ok-bg: #e3f4ea; --part: #9a5b00; --part-bg: #fdf1dc;
+    --miss: #b42318; --miss-bg: #fde7e5; --code-bg: #f1f3f6;
+    --p1: #0e7c86; --p1-bg: #e0f4f5; --p2: #2453d6; --p2-bg: #e8eefc; --p3: #6b3fb8; --p3-bg: #efe8fb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111418; --panel: #191d22; --ink: #e7eaee; --muted: #9aa3ae; --line: #2a3038;
+      --accent: #7aa2ff; --accent-soft: #1d2a47;
+      --ok: #5fd08f; --ok-bg: #173323; --part: #f0b45a; --part-bg: #3a2b12;
+      --miss: #ff8a7e; --miss-bg: #3d1a17; --code-bg: #222830;
+      --p1: #5cc9d2; --p1-bg: #12312f; --p2: #7aa2ff; --p2-bg: #1d2a47; --p3: #b99af2; --p3-bg: #2a2140;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15.5px/1.7 "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  header.top { background: var(--panel); border-bottom: 1px solid var(--line); padding: 28px 0 24px; }
+  h1 { margin: 0 0 4px; font-size: 27px; line-height: 1.35; }
+  h2 { font-size: 21px; margin: 0 0 4px; line-height: 1.4; }
+  h3 { font-size: 16.5px; margin: 0 0 6px; line-height: 1.45; }
+  .sub { color: var(--muted); margin: 0; }
+  a { color: var(--accent); }
+  code { font: 13px/1.45 ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; word-break: break-word; }
+  pre { margin: 10px 0 0; background: var(--code-bg); border-radius: 8px; padding: 12px 14px; overflow-x: auto; }
+  pre code { background: none; padding: 0; font-size: 12.5px; line-height: 1.55; white-space: pre; word-break: normal; }
+
+  .answers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }
+  .ans { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: var(--panel); border-top: 4px solid var(--c); }
+  .ans .q { font-size: 13.5px; color: var(--muted); }
+  .ans .a { font-size: 22px; font-weight: 700; color: var(--c); margin: 2px 0 4px; }
+  .ans p { margin: 0; font-size: 14px; }
+  .ans.yes { --c: var(--ok); } .ans.no { --c: var(--miss); }
+
+  .names { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; font-size: 14px; color: var(--muted); align-items: center; }
+  .chip { display: inline-block; font-size: 12.5px; font-weight: 600; padding: 1px 10px; border-radius: 999px; white-space: nowrap; line-height: 1.8; }
+  .chip.p1 { color: var(--p1); background: var(--p1-bg); } .chip.p2 { color: var(--p2); background: var(--p2-bg); } .chip.p3 { color: var(--p3); background: var(--p3-bg); }
+  .chip.ok { color: var(--ok); background: var(--ok-bg); } .chip.miss { color: var(--miss); background: var(--miss-bg); } .chip.part { color: var(--part); background: var(--part-bg); }
+
+  nav.toc { position: sticky; top: 0; z-index: 20; background: var(--panel); border-bottom: 1px solid var(--line); }
+  nav.toc .wrap { display: flex; gap: 2px; overflow-x: auto; padding-top: 8px; padding-bottom: 8px; }
+  nav.toc a { white-space: nowrap; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 6px; font-size: 14px; }
+  nav.toc a:hover { background: var(--accent-soft); color: var(--accent); }
+
+  section { padding: 34px 0 4px; scroll-margin-top: 50px; }
+  .section-head { margin-bottom: 16px; }
+  .section-head p { color: var(--muted); margin: 0; max-width: 880px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  .pad { padding: 18px 20px; }
+  .note { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 14px 0 0; font-size: 14.5px; }
+  .note.warn { border-color: var(--part); background: var(--part-bg); }
+  .note.bad { border-color: var(--miss); background: var(--miss-bg); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 13px; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+  th { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+  .tablewrap { overflow-x: auto; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .steps { margin: 0; padding-left: 20px; }
+  .steps li { margin: 0 0 10px; }
+  .steps .sz { font-size: 12px; color: var(--muted); margin-left: 4px; }
+  .done-when { margin: 0; padding-left: 18px; font-size: 14.5px; }
+  .done-when li { margin: 3px 0; }
+
+  /* ---------- controls above the mockup ---------- */
+  .ctl { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 12px; }
+  .tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); }
+  .tabs button { font: inherit; font-size: 14px; border: 0; background: none; color: var(--muted); padding: 7px 14px; cursor: pointer; border-right: 1px solid var(--line); }
+  .tabs button:last-child { border-right: 0; }
+  .tabs button.on { background: var(--accent); color: #fff; }
+  .seg { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; color: var(--muted); }
+  .seg button { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 3px 12px; border-radius: 999px; cursor: pointer; }
+  .seg button.on { border-color: var(--ink); font-weight: 700; }
+  .chk { font-size: 14px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .status { margin-top: 10px; font-size: 13.5px; color: var(--muted); }
+  .status code { font-size: 12.5px; }
+
+  /* ---------- admin mockup (always light, like the real panel) ---------- */
+  .mock { position: relative; border: 1px solid #dfe3e8; border-radius: 12px; overflow: hidden; background: #f6f7f9; color: #1f2937;
+          font-family: "Segoe UI", Inter, Roboto, "Nirmala UI", "Hind Siliguri", Arial, sans-serif; font-size: 14px; line-height: 1.5; }
+  .mk-strip { height: 4px; background: transparent; }
+  .mk-top { display: flex; align-items: center; gap: 10px; height: 62px; padding: 0 16px; background: #fff; border-bottom: 1px solid #eceef1; }
+  .mk-left { flex: 1; display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .mk-title { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mk-ic { width: 36px; height: 36px; display: grid; place-items: center; color: #374151; border-radius: 8px; flex: none; }
+  .mk-ic svg, .mk-search svg, .mk-user svg, .mk-lock svg, .mk-g svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .mk-search { display: flex; align-items: center; gap: 8px; width: 270px; height: 40px; padding: 0 8px 0 12px; border: 1px solid #e3e6ea; border-radius: 10px; color: #6b7280; }
+  .mk-search span { flex: 1; }
+  .mk-search kbd { font: 11px ui-monospace, Consolas, monospace; border: 1px solid #e3e6ea; border-radius: 6px; padding: 2px 6px; color: #4b5563; background: #f9fafb; }
+  .mk-div { width: 1px; height: 30px; background: #e5e7eb; margin: 0 4px; }
+  .mk-user { display: flex; align-items: center; gap: 10px; }
+  .mk-av { width: 38px; height: 38px; border-radius: 50%; background: #eef0f3; border: 1px solid #e3e6ea; display: grid; place-items: center; color: #9ca3af; }
+  .mk-av svg { width: 22px; height: 22px; }
+  .mk-name { font-weight: 700; font-size: 14.5px; line-height: 1.2; }
+  .mk-role { font-size: 12.5px; color: #6b7280; }
+  .mk-pkg { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 6px 0 8px; border: 1.5px solid var(--pc); border-radius: 10px; background: #fff; }
+  .mk-pkg select { font: inherit; font-size: 14px; font-weight: 600; border: 0; background: none; color: #111827; padding: 4px 2px; cursor: pointer; outline: none; }
+  .mk-dev { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; color: #fff; background: var(--pc); border-radius: 5px; padding: 1px 6px; }
+  .mk-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--pc); }
+  .mk-badge { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; border-radius: 999px; font-weight: 600; font-size: 13.5px; color: var(--pc); background: #fff; border: 1.5px solid var(--pc); white-space: nowrap; }
+  .mk-up { font: inherit; font-size: 13px; font-weight: 700; color: #fff; background: #111827; border: 0; border-radius: 8px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
+  .mk-body { display: grid; grid-template-columns: 250px 1fr; min-height: 540px; }
+  .mk-side { background: #fff; border-right: 1px solid #eceef1; padding: 10px 10px 16px; max-height: 640px; overflow-y: auto; }
+  .mk-sec { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #9ca3af; padding: 12px 10px 4px; }
+  .mk-item, .mk-g { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 8px; color: #1f2937; cursor: pointer; user-select: none; }
+  .mk-item:hover, .mk-g:hover { background: #f3f4f6; }
+  .mk-item.on { background: #eef2ff; color: #2453d6; font-weight: 600; }
+  .mk-bul { width: 7px; height: 7px; border-radius: 2px; background: #c7cdd6; flex: none; }
+  .mk-item.on .mk-bul { background: #2453d6; }
+  .mk-g .cnt { margin-left: auto; font-size: 11.5px; color: #6b7280; background: #f3f4f6; border-radius: 999px; padding: 0 7px; }
+  .mk-g .chev { transition: transform .15s; }
+  .mk-g.open .chev { transform: rotate(180deg); }
+  .mk-sub { padding-left: 14px; }
+  .mk-item.locked { color: #9aa3ae; }
+  .mk-lock { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: var(--pc); }
+  .mk-lock svg { width: 12px; height: 12px; }
+  .mk-main { padding: 18px 22px 22px; min-width: 0; }
+  .mk-h { font-size: 20px; font-weight: 700; }
+  .mk-subt { color: #6b7280; margin-bottom: 14px; }
+  .mk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+  .mk-card { background: #fff; border: 1px solid #eceef1; border-radius: 12px; padding: 12px 14px; border-top: 3px solid var(--tc, #d1d5db); }
+  .mk-card .l { color: #6b7280; font-size: 13px; }
+  .mk-card .v { font-size: 22px; font-weight: 700; margin-top: 2px; }
+  .mk-card .m { font-size: 11px; color: #9ca3af; font-family: ui-monospace, Consolas, monospace; }
+  .mk-h2 { font-weight: 700; margin: 18px 0 8px; }
+  .mk-shorts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mk-short { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 8px 12px; font-size: 13.5px; }
+  .mk-demo { margin-top: 16px; font-size: 12px; color: #9ca3af; }
+  .mk-imp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: #fff7e0; border: 1px solid #f3d27a; color: #6b4e00; border-radius: 10px; padding: 9px 12px; margin-bottom: 14px; font-size: 13.5px; }
+  .mk-imp button, .mk-enter { font: inherit; font-size: 12.5px; font-weight: 700; border: 1px solid #d9b452; background: #fff; color: #6b4e00; border-radius: 7px; padding: 3px 10px; cursor: pointer; }
+  .mk-enter { border-color: #c7d2fe; color: #2453d6; }
+  .mk-list { background: #fff; border: 1px solid #eceef1; border-radius: 12px; overflow: hidden; }
+  .mk-row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #f1f2f4; }
+  .mk-row:last-child { border-bottom: 0; }
+  .mk-row .n { flex: 1; font-weight: 600; }
+  .mk-toast { position: absolute; right: 16px; bottom: 16px; max-width: 360px; background: #111827; color: #fff; border-radius: 10px; padding: 10px 14px; font-size: 13.5px; box-shadow: 0 8px 24px rgba(0,0,0,.2); opacity: 0; transform: translateY(8px); transition: .2s; pointer-events: none; }
+  .mk-toast.show { opacity: 1; transform: none; }
+  .mk-toast code { background: rgba(255,255,255,.12); color: #fff; }
+  .mock .p1 { --pc: #0e7c86; } .mock .p2 { --pc: #2453d6; } .mock .p3 { --pc: #6b3fb8; } .mock .own { --pc: #111827; }
+
+  footer { color: var(--muted); font-size: 13px; padding: 34px 0 48px; }
+
+  @media (max-width: 980px) {
+    .answers, .grid2 { grid-template-columns: 1fr; }
+    .mk-body { grid-template-columns: 1fr; }
+    .mk-side { max-height: 300px; border-right: 0; border-bottom: 1px solid #eceef1; }
+    .mk-search { width: auto; } .mk-search span, .mk-search kbd, .mk-hide { display: none; }
+    .mk-role { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>এক অ্যাডমিন প্যানেল, তিন প্যাকেজ: সম্ভব কিনা আর কীভাবে</h1>
+    <p class="sub">হেডারের সিলেক্টে Basic, Medium বা Professional বাছলে মেনু, পেজ, API আর ড্যাশবোর্ড সেই প্যাকেজ অনুযায়ী বদলাবে। EcommerceSolution-এর আসল কোড দেখে লেখা পরামর্শ · ২০ ডিসেম্বর ২০২৬</p>
+
+    <div class="answers">
+      <div class="ans yes">
+        <div class="q">এক প্যানেলে প্যাকেজ অনুযায়ী মেনু ও ডাটা লুকানো/দেখানো সম্ভব?</div>
+        <div class="a">হ্যাঁ</div>
+        <p>আপনার কোড এর জন্য প্রায় তৈরি। মেনু, পেজের URL, ড্যাশবোর্ড আর API, চারটাই আগে থেকে permission দিয়ে চলে। প্যাকেজকে permission-এর উপর আরেকটা ফিল্টার বানালেই হবে, প্রতিটা মডিউলে আলাদা কাজ লাগবে না।</p>
+      </div>
+      <div class="ans yes">
+        <div class="q">আপনি (প্ল্যাটফর্ম মালিক) কি একই প্যানেল ব্যবহার করতে পারবেন?</div>
+        <div class="a">হ্যাঁ</div>
+        <p>একই অ্যাপ, একই ডিজাইন। প্ল্যাটফর্ম ডোমেইনে লগইন করলে প্ল্যাটফর্মের মেনু (শপ, প্যাকেজ, ইনভয়েস) দেখবেন। কোনো শপের কাজ করতে হলে সেই শপে "ঢুকবেন"। <a href="#owner">বিস্তারিত</a></p>
+      </div>
+      <div class="ans no">
+        <div class="q">পুরনো দুই প্রজেক্ট কি এখনই মুছে ফেলা যায়?</div>
+        <div class="a">এখন না</div>
+        <p>দুইটার SaaS কাজ GitHub-এ push হয়নি, একটায় ২২৫টা না-কমিট করা ফাইল। এখন মুছলে SaaS kit চিরতরে হারিয়ে যাবে, অথচ সেটা এখনো EcommerceSolution-এ আনা বাকি। <a href="#delete">কখন মোছা নিরাপদ</a></p>
+      </div>
+    </div>
+
+    <div class="names">প্যাকেজের নাম:
+      <span class="chip p1">Basic = সিঙ্গেল প্রোডাক্ট</span>
+      <span class="chip p2">Medium = মাল্টি প্রোডাক্ট</span>
+      <span class="chip p3">Professional = বিজনেস ওয়েবসাইট</span>
+      <span>(<code>finla.html</code>-এর single / multi / business-ই এখানে basic / medium / pro)</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#demo">চালিয়ে দেখুন</a>
+    <a href="#why">কেন সহজ</a>
+    <a href="#design">নকশা ও কোড</a>
+    <a href="#first">প্রথম কাজের ধাপ</a>
+    <a href="#owner">প্ল্যাটফর্ম মালিক</a>
+    <a href="#command">Command.txt</a>
+    <a href="#delete">পুরনো দুই প্রজেক্ট</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ============================================================ -->
+<section id="demo">
+  <div class="section-head">
+    <h2>চালিয়ে দেখুন</h2>
+    <p>মকআপটা আপনার অ্যাডমিন হেডারের মতো করে বানানো। হেডারের সিলেক্ট বদলে দেখুন কোন মেনু আর কার্ড থাকে। উপরের ট্যাব দিয়ে দেখুন শপ মালিক আর প্ল্যাটফর্ম মালিক কী দেখবে। তালা দেওয়া মেনুতে ক্লিক করলে API কী উত্তর দেবে তা দেখায়। কার্ডের সংখ্যাগুলো ডেমো।</p>
+  </div>
+
+  <div class="ctl">
+    <div class="tabs" id="mode-tabs">
+      <button data-mode="dev" class="on">আপনি · ডেভেলপমেন্ট</button>
+      <button data-mode="owner">শপ মালিক · প্রোডাকশন</button>
+      <button data-mode="platform">আপনি · প্ল্যাটফর্ম</button>
+    </div>
+    <div class="seg" id="owner-plan" hidden>এই শপের প্যাকেজ (প্ল্যান থেকে আসে):
+      <button data-plan="basic">Basic</button><button data-plan="medium" class="on">Medium</button><button data-plan="pro">Professional</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="show-locked"> তালা দেওয়া মেনুও দেখান (আপগ্রেডের জন্য)</label>
+  </div>
+
+  <div class="mock" id="mock">
+    <div class="mk-strip" id="mk-strip"></div>
+    <div class="mk-top" id="mk-top"></div>
+    <div class="mk-body">
+      <aside class="mk-side" id="mk-side"></aside>
+      <div class="mk-main" id="mk-main"></div>
+    </div>
+    <div class="mk-toast" id="mk-toast"></div>
+  </div>
+  <div class="status" id="status"></div>
+</section>
+
+<!-- ============================================================ -->
+<section id="why">
+  <div class="section-head">
+    <h2>কেন সহজ: আপনার কোডে সব জায়গা আগে থেকেই permission দিয়ে চলে</h2>
+    <p>প্রতিটা মেনু আইটেম, পেজের রাউট, ড্যাশবোর্ড কার্ড আর API রাউটে একটা permission slug লেখা আছে (যেমন <code>blog-view</code>)। ফ্রন্টএন্ডে সব জায়গা একটা ফাংশন ডাকে, <code>has_permission()</code>। ব্যাকএন্ডে সব রাউট একটা middleware দিয়ে যায়, <code>CheckPermission</code>। এই দুই জায়গায় প্যাকেজ চেক বসালে বাকি সব নিজে থেকেই প্যাকেজ মানবে।</p>
+  </div>
+  <div class="card tablewrap">
+    <table>
+      <thead><tr><th>জায়গা</th><th>ফাইল</th><th>এখন যেভাবে চলে</th><th>প্যাকেজের জন্য কী লাগবে</th></tr></thead>
+      <tbody>
+        <tr><td>সাইডবার মেনু</td><td><code>Layouts/Partials/Sidebar/SideBarDropDownMenus.vue</code>, <code>SideBarSingleMenu.vue</code></td><td><code>menus.filter(m =&gt; !m.permission || has_permission(m.permission))</code></td><td>কিছু না</td></tr>
+        <tr><td>মেনু সার্চ (Ctrl K)</td><td><code>Sidebar/sidebar_context.js</code></td><td>মেনু আইটেম নিজেরাই নিজেদের ফিল্টার করে</td><td>কিছু না</td></tr>
+        <tr><td>পেজের URL</td><td><code>resources/js/backend/Views/app.js</code></td><td><code>router.beforeEach</code> → <code>to.meta.permission</code> → <code>has_permission</code></td><td>কিছু না</td></tr>
+        <tr><td>ড্যাশবোর্ড কার্ড ও শর্টকাট</td><td><code>Management/Dashboard/dashboard_config.js</code>, <code>Dashboard.vue</code></td><td>প্রতিটা কার্ডে <code>permission</code></td><td>প্যাকেজভিত্তিক কার্ড চাইলে <code>packages</code> ফিল্ড</td></tr>
+        <tr><td>সব মডিউলের API</td><td><code>app/Http/Middleware/CheckPermission.php</code></td><td>প্রতিটা রাউটে <code>-&gt;middleware('permission:blog-view')</code></td><td><strong>প্যাকেজ চেক যোগ</strong> (এক জায়গায়)</td></tr>
+        <tr><td>ড্যাশবোর্ডের ডাটা</td><td><code>Modules/Management/Dashboard/Actions/GetAllDashboardData.php</code></td><td><code>$models</code>-এর সব মডিউল গোনে</td><td>বন্ধ মডিউল বাদ</td></tr>
+        <tr><td>অনুমতি যাচাই (ফ্রন্টএন্ড)</td><td><code>GlobalStore/auth_store.js</code></td><td><code>has_permission()</code>: super admin হলে সব</td><td><strong>প্যাকেজ চেক যোগ</strong>, super admin-এর আগে</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note"><strong>নতুন মডিউল নিজে থেকেই শুধু Professional-এ:</strong> জেনারেটর প্রতিটা মডিউলের permission বানায় <code>{module}-view</code>, <code>-create</code>, <code>-edit</code> … নামে। Basic আর Medium-এ শুধু তালিকায় থাকা মডিউল খোলে। তাই <code>Command.txt</code> থেকে যত নতুন মডিউল আসবে, সব ডিফল্টে শুধু Professional-এ থাকবে। নিচের প্যাকেজে দিতে চাইলে config-এ নাম লিখলেই হবে।</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="design">
+  <div class="section-head">
+    <h2>নকশা: প্যাকেজ = permission-এর উপর দ্বিতীয় ফিল্টার</h2>
+    <p>কোনো কিছু দেখানোর আগে দুইটা প্রশ্ন: (১) এই মডিউল কি শপের প্যাকেজে আছে? (২) এই ইউজারের রোলে কি অনুমতি আছে? দুইটাই "হ্যাঁ" হলে দেখাবে। super admin দ্বিতীয় প্রশ্ন এড়াতে পারে, প্রথমটা পারে না।</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card pad">
+      <h3>বর্তমান প্যাকেজ কোথা থেকে আসবে</h3>
+      <ol class="steps">
+        <li><strong>ডেভেলপমেন্টে:</strong> হেডারের সিলেক্ট। বাছাইটা <code>localStorage</code>-এ থাকে, আর প্রতিটা API request-এ <code>X-Package-Preview</code> হেডার হয়ে যায়। সার্ভার এটা মানবে শুধু <code>APP_ENV=local</code> আর <code>PACKAGE_SWITCHER=true</code> হলে।</li>
+        <li><strong>SaaS আনার পর:</strong> শপের প্ল্যান থেকে (<code>tenant()-&gt;plan</code>)। প্রোডাকশনে সিলেক্ট থাকবেই না।</li>
+        <li><strong>বাকি সব ক্ষেত্রে:</strong> <code>.env</code>-এর <code>APP_PACKAGE</code>, ডিফল্ট <code>pro</code>।</li>
+      </ol>
+      <p style="margin:8px 0 0; font-size:14px; color:var(--muted)">সার্ভারে session না রেখে হেডার কেন? আপনার অ্যাডমিনের API চলে টোকেন দিয়ে (<code>auth:api</code>, <code>Authorization: Bearer</code>), session ছাড়া। তাই প্রতিটা request-এ হেডার পাঠানোই সবচেয়ে সহজ। সিলেক্ট বদলালে পেজ রিলোড হয়, ফলে মেনু, ড্যাশবোর্ড আর API একসাথে নতুন প্যাকেজে চলে।</p>
+    </div>
+    <div class="card pad">
+      <h3>লুকাবেন, নাকি তালা দেখাবেন</h3>
+      <ul class="done-when">
+        <li><strong>ডেভেলপমেন্টে লুকান:</strong> ঠিক ওই প্যাকেজের কাস্টমার যা দেখবে, আপনিও তাই দেখবেন।</li>
+        <li><strong>শপ মালিকের জন্য তালা + "আপগ্রেড":</strong> উপরের প্যাকেজের মেনু ধূসর আর তালা দেওয়া। ক্লিক করলে আপগ্রেড পেজ খুলবে। এতে বিক্রি বাড়ে। এটা পরের ধাপ।</li>
+        <li><strong>ফর্মের ভেতরের ফিল্ড:</strong> একই Product ফর্মে Basic দেখবে নাম, দাম, ছবি, স্টক; Medium পাবে ক্যাটাগরি আর attribute; Professional পাবে brand, SKU, variant, warehouse, SEO। <code>form_fields.js</code>-এ ফিল্ডের পাশে <code>packages: ['pro']</code> লিখে <code>Form.vue</code>-তে ফিল্টার করবেন। মডিউলগুলো আনার সময় এটা করবেন।</li>
+        <li><strong>Basic-এ একটাই প্রোডাক্ট</strong>, তাই "প্রোডাক্ট" মেনু তালিকা না দেখিয়ে সরাসরি ওই প্রোডাক্টের এডিট পেজ খুলতে পারে।</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card pad" style="margin-top:14px">
+    <h3>কোড: যে কয়টা জায়গা বদলাবে</h3>
+<pre><code>// ১) config/packages.php (নতুন): তিন প্যাকেজ এক জায়গায়
+//    মডিউলের নাম = permission slug থেকে -view/-create/… বাদ দিলে যা থাকে (blog-category-view → blog-category)
+$landing = ['combo-price', 'order-form', 'product-gallery', 'product-detail', 'price-highlight',
+            'trust-strip-item', 'why-from-us', 'how-to-get', 'order-guide', 'at-a-glance-stat',
+            'product-use-benefit', 'video-bottom-text', 'faq-header'];   // আসল slug PermissionSeeder থেকে মিলিয়ে নিন
+
+return [
+    'switcher' =&gt; (bool) env('PACKAGE_SWITCHER', false),   // হেডারের সিলেক্ট: শুধু লোকালে true
+    'default'  =&gt; env('APP_PACKAGE', 'pro'),
+
+    // তিন প্যাকেজেই খোলা
+    'common' =&gt; ['dashboard', 'user', 'role', 'website-settings',
+                 'product', 'order', 'customer', 'delivery-area', 'promo-code', 'review', 'faq',
+                 'hero-section', 'banner', 'benefit-card', 'how-it-works-step', 'testimonial'],
+
+    'packages' =&gt; [
+        'basic'  =&gt; ['label' =&gt; 'Basic',        'storefront' =&gt; 'single_product', 'modules' =&gt; $landing],
+        'medium' =&gt; ['label' =&gt; 'Medium',       'storefront' =&gt; 'multi_product',  'modules' =&gt; ['product-category', 'attribute']],
+        'pro'    =&gt; ['label' =&gt; 'Professional', 'storefront' =&gt; 'business',       'modules' =&gt; ['*'], 'except' =&gt; $landing],
+    ],
+];
+
+// ২) app/Support/CurrentPackage.php (নতুন)
+class CurrentPackage
+{
+    public static function key(): string
+    {
+        $packages = config('packages.packages');
+
+        if (self::switcherEnabled()) {                                // ডেভেলপমেন্ট: হেডারের সিলেক্ট
+            $preview = request()-&gt;header('X-Package-Preview');
+            if (is_string($preview) &amp;&amp; isset($packages[$preview])) {
+                return $preview;
+            }
+        }
+
+        // SaaS আনার পর এখানে: return tenant()?-&gt;plan?-&gt;package ?? config('packages.default');
+        return config('packages.default');
+    }
+
+    public static function switcherEnabled(): bool
+    {
+        return app()-&gt;isLocal() &amp;&amp; config('packages.switcher');     // প্রোডাকশনে কখনো না
+    }
+
+    /** blog-category-view-এর মডিউল কি বর্তমান প্যাকেজে খোলা? */
+    public static function allows(string $permissionSlug): bool
+    {
+        $module  = preg_replace('/-(view|details|create|edit|delete|import)$/', '', $permissionSlug);
+        $package = config('packages.packages.' . self::key());
+
+        if (in_array($module, $package['except'] ?? [], true)) {
+            return false;
+        }
+
+        $open = array_merge(config('packages.common', []), $package['modules'] ?? []);
+
+        return in_array('*', $open, true) || in_array($module, $open, true);
+    }
+}
+
+// ৩) app/Http/Middleware/CheckPermission.php: super admin-এর চেকের <strong>আগে</strong>
+$slugs = explode('|', $permission);
+
+if (!collect($slugs)-&gt;contains(fn ($slug) =&gt; CurrentPackage::allows($slug))) {
+    return response()-&gt;json([
+        'status'  =&gt; 'error',
+        'message' =&gt; 'এই ফিচারটি আপনার প্যাকেজে নেই।',
+        'code'    =&gt; 'package_locked',
+    ], 403);
+}
+
+// ৪) Auth মডিউলের checkUser রেসপন্সে: 'package' =&gt; [key, label, common, modules, except, switcher, all (সিলেক্টের তালিকা)]</code></pre>
+
+<pre><code>// ৫) resources/js/backend/GlobalStore/auth_store.js
+const ACTIONS = /-(view|details|create|edit|delete|import)$/;
+
+export function package_allows(pkg, permission_slug) {
+  if (!pkg) return true;                                  // checkUser আসার আগে
+  const module = permission_slug.replace(ACTIONS, "");
+  if ((pkg.except || []).includes(module)) return false;
+  const open = [...(pkg.common || []), ...(pkg.modules || [])];
+  return open.includes("*") || open.includes(module);
+}
+
+// getter-এ শুধু প্রথম লাইনটা নতুন:
+has_permission: (state) =&gt; (permission_slug) =&gt; {
+  if (!package_allows(state.auth_info?.package, permission_slug)) return false;   // প্যাকেজে নেই → কেউই না
+  if (state.role &amp;&amp; state.role.serial_no == 1) return true;
+  if (!state.role || !state.role.permissions) return false;
+  return state.role.permissions.some((p) =&gt; p.slug === permission_slug);
+},
+
+// ৬) plugins/axios_setup.js: Authorization যেখানে বসে, তার পাশে
+const preview = localStorage.getItem("package_preview");
+if (preview) config.headers.set("X-Package-Preview", preview);
+
+// ৭) Layouts/Partials/Header/Index.vue: tb-right-এ সার্চ বাটনের আগে
+&lt;label v-if="auth_info.package?.switcher" class="tb-package" :data-package="auth_info.package.key"&gt;
+  &lt;span class="tb-package-dev"&gt;DEV&lt;/span&gt;
+  &lt;select :value="auth_info.package.key" @change="switch_package($event.target.value)"&gt;
+    &lt;option v-for="p in auth_info.package.all" :key="p.key" :value="p.key"&gt;{{ p.label }}&lt;/option&gt;
+  &lt;/select&gt;
+&lt;/label&gt;
+
+switch_package(key) {
+  localStorage.setItem("package_preview", key);
+  location.reload();            // মেনু, ড্যাশবোর্ড, API সব নতুন প্যাকেজে আবার লোড
+},</code></pre>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="first">
+  <div class="section-head">
+    <h2>প্রথম কাজের ধাপ: হেডারের সিলেক্ট</h2>
+    <p>আপনি যেটা প্রথম কাজ বলেছেন, সেটা আলাদা করে করা যায়। SaaS kit বা পুরনো অ্যাপের মডিউল আনার আগেই। সব কয়টা ধাপ ছোট।</p>
+  </div>
+  <div class="grid2">
+    <div class="card pad">
+      <ol class="steps">
+        <li><code>config/packages.php</code> আর <code>app/Support/CurrentPackage.php</code>; লোকাল <code>.env</code>-এ <code>PACKAGE_SWITCHER=true</code><span class="sz">· ছোট</span></li>
+        <li>Auth মডিউলের <code>checkUser</code> রেসপন্সে <code>package</code><span class="sz">· ছোট</span></li>
+        <li><code>CheckPermission</code>-এ প্যাকেজ চেক, super admin-এর চেকের আগে<span class="sz">· ছোট</span></li>
+        <li><code>auth_store.has_permission</code>-এ <code>package_allows</code>; <code>axios_setup.js</code>-এ <code>X-Package-Preview</code><span class="sz">· ছোট</span></li>
+        <li><code>Header/Index.vue</code>-তে সিলেক্ট (DEV লেখা সহ), আর পাতার একদম উপরে প্যাকেজের রঙের পাতলা দাগ, যাতে ভুলে না যান কোন প্যাকেজ দেখছেন<span class="sz">· ছোট</span></li>
+        <li>ড্যাশবোর্ড: <code>GetAllDashboardData</code> বন্ধ মডিউল গুনবে না; <code>dashboard_config.js</code>-এ প্যাকেজভিত্তিক কার্ডের জন্য <code>packages</code> ফিল্ড<span class="sz">· ছোট</span></li>
+        <li>Feature টেস্ট: <code>X-Package-Preview: basic</code> দিয়ে <code>GET /api/v1/blogs</code> → 403, <code>pro</code> দিয়ে → 200, আর <code>APP_ENV=production</code>-এ হেডারটা উপেক্ষা হয়<span class="sz">· ছোট</span></li>
+      </ol>
+    </div>
+    <div class="card pad">
+      <h3>শেষের শর্ত</h3>
+      <ul class="done-when">
+        <li>সিলেক্টে Basic বাছলে Blog মেনু, Ctrl K সার্চ, <code>/admin#/blog/all</code> URL, <code>/api/v1/blogs</code> আর ড্যাশবোর্ডের Blog কার্ড, সব জায়গা থেকে Blog চলে যায়</li>
+        <li>Professional বাছলে সব ফিরে আসে</li>
+        <li><code>.env</code>-এ <code>PACKAGE_SWITCHER=false</code> দিলে সিলেক্ট দেখা যায় না, প্যাকেজ হয় <code>APP_PACKAGE</code></li>
+      </ul>
+      <div class="note warn">এখন EcommerceSolution-এ মডিউল বলতে User, Role, Settings আর Blog। তাই প্রথমে শুধু Blog লুকাতে-দেখাতে দেখবেন। P1/P2-এর মডিউল (Product, Order, CMS…) আনলে config-এ নাম থাকায় ওরা নিজে থেকেই সঠিক প্যাকেজে বসবে। আর Command.txt-এর মডিউল বসবে শুধু Professional-এ।</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="owner">
+  <div class="section-head">
+    <h2>প্ল্যাটফর্ম মালিক হিসেবে আপনি কি একই প্যানেল ব্যবহার করতে পারবেন?</h2>
+    <p>হ্যাঁ। একটাই Vue অ্যাপ, একই হেডার, সাইডবার আর ডিজাইন। কোন মেনু দেখাবে সেটা ঠিক হবে কোন ডোমেইনে, কোন অ্যাকাউন্টে লগইন করেছেন তা দিয়ে। উপরের মকআপে "আপনি · প্ল্যাটফর্ম" ট্যাবে দেখুন।</p>
+  </div>
+  <div class="card tablewrap">
+    <table>
+      <thead><tr><th>কে</th><th>কোথায় লগইন</th><th>সাইডবারে কী থাকবে</th><th>হেডারের সিলেক্ট</th></tr></thead>
+      <tbody>
+        <tr><td>আপনি, ডেভেলপমেন্টে</td><td><code>localhost:8000/admin</code></td><td>সিলেক্ট করা প্যাকেজের মেনু</td><td>Basic / Medium / Professional (DEV)</td></tr>
+        <tr><td>শপ মালিক ও স্টাফ</td><td><code>shop.yourbrand.com/admin</code></td><td>শুধু নিজের প্যাকেজের মেনু, শুধু নিজের শপের ডাটা</td><td>নেই। প্যাকেজের নাম আর "আপগ্রেড" বাটন</td></tr>
+        <tr><td>আপনি, প্ল্যাটফর্ম হিসেবে</td><td><code>platform.yourbrand.com/admin</code></td><td>সব শপ, প্যাকেজ ও দাম, সাবস্ক্রিপশন, ইনভয়েস ও পেমেন্ট, অডিট লগ, হেলথ</td><td>"শপে ঢুকুন": শপ বাছাই</td></tr>
+        <tr><td>আপনি, কোনো শপের ভেতরে (সাপোর্ট)</td><td>magic link দিয়ে সেই শপের <code>/admin</code></td><td>শপ মালিক যা দেখে ঠিক তাই, সাথে হলুদ ব্যানার</td><td>নেই। ব্যানারে "প্ল্যাটফর্মে ফিরুন"</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card pad">
+      <h3>সব শপের প্রোডাক্ট এক তালিকায় কেন নয়</h3>
+      <p style="margin:0; font-size:14.5px">প্ল্যাটফর্ম মোডে kit শপের সীমা তুলে দেয় (<code>TenantManager::enterCentral()</code>)। তখন Products পেজ খুললে সব শপের প্রোডাক্ট মিশে এক তালিকায় আসবে, আর ভুল শপের ডাটা এডিট হয়ে যেতে পারে। তাই প্ল্যাটফর্ম মোডে শপের ডাটার কোনো পেজ থাকবে না। কোনো শপের কাজ করতে হলে সেই শপে ঢুকবেন। তখন kit-এর tenant scope আবার পাহারা দেবে।</p>
+    </div>
+    <div class="card pad">
+      <h3>কীভাবে বানাবেন (SaaS kit আনার পর)</h3>
+      <ul class="done-when">
+        <li>kit-এর আলাদা প্ল্যাটফর্ম অ্যাপের পেজগুলো (<code>resources/js/platform/pages</code>: Dashboard, Tenants, TenantDetail, Plans, Invoices, AuditLogs) এই অ্যাডমিনের <code>Views/Management/Platform/</code>-এ আনুন। সাইডবারে "Platform" গ্রুপ দেখাবে শুধু <code>auth_info.context === 'platform'</code> হলে।</li>
+        <li>লগইন পেজ একটাই। প্ল্যাটফর্ম ডোমেইনে লগইন হবে <code>platform_admins</code> টেবিল দিয়ে, API থাকবে <code>/api/platform/*</code>-এ (<code>EnsurePlatformAdmin</code>)। নিরাপত্তার এই দেয়াল যেমন আছে তেমনই থাকবে।</li>
+        <li>"শপে ঢুকুন" = kit-এর MagicLink / impersonate। ঢুকলে হলুদ ব্যানার দেখাবে, আর অডিট লগে লেখা থাকবে।</li>
+        <li>প্রোডাকশনে প্যাকেজ প্রিভিউ করতে আসল শপের প্যাকেজ বদলাবেন না। <code>demo-basic</code>, <code>demo-medium</code>, <code>demo-pro</code> শপে ঢুকে দেখুন; kit-এর <code>EnforceDemoReadOnly</code> এগুলো read-only রাখে।</li>
+        <li><strong>এখন, SaaS আনার আগে:</strong> আপনার <code>super_admin</code>-ই প্ল্যাটফর্ম মালিক, আর হেডারের DEV সিলেক্টই আপনার প্রিভিউ।</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="command">
+  <div class="section-head">
+    <h2>Command.txt চালানোর আগে একটা সিদ্ধান্ত</h2>
+    <p>Command.txt চালালে Professional প্যাকেজের ব্যাকএন্ড তৈরি হবে, এটা ঠিক। কিন্তু "এক প্যানেল" মানে প্রতিটা জিনিসের একটাই মডিউল।</p>
+  </div>
+  <div class="note bad">Command.txt হুবহু চালালে Product, Order, Customer, Promo code, Banner, Testimonial, FAQ-এর Professional ভার্সন তৈরি হবে। পরে Basic/Medium-এর জন্য পুরনো অ্যাপ থেকে একই মডিউল আনলে সাইডবারে দুইটা "Product", দুইটা "Order" দেখাবে, আর একই নামের টেবিলে migration ফেল করবে। সমাধান: চালানোর আগে <a href="finla.html#collisions">finla.html-এর সংঘর্ষ তালিকা</a> অনুযায়ী ১৫টা কমান্ড বাদ দিন, আর কয়েকটা FK hint-এর পথ বদলান (যেমন <code>{CrmManagement/Customer}</code> → <code>{CustomerManagement/Customer}</code>)। বাকি Professional মডিউল (Brand, Inventory, Accounting, CRM, Marketing, Website…) Command.txt থেকেই আসবে, আর config-এ নাম না থাকায় নিজে থেকে শুধু Professional-এ খোলা থাকবে।</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="delete">
+  <div class="section-head">
+    <h2>পুরনো দুই প্রজেক্ট কখন মোছা নিরাপদ</h2>
+    <p>আপনি বলেছেন কাজ শেষে দুইটা মুছে দিতে। এখন মোছা যাবে না, কারণ ওদের SaaS কাজ শুধু এই কম্পিউটারে আছে।</p>
+  </div>
+  <div class="card tablewrap">
+    <table>
+      <thead><tr><th>প্রজেক্ট</th><th>Branch</th><th>GitHub-এ আছে?</th><th>না-কমিট করা পরিবর্তন</th></tr></thead>
+      <tbody>
+        <tr><td><code>Single-Page-Single-Item-Ecommerce</code></td><td><code>feature/saas</code></td><td><span class="chip miss">না, branch push হয়নি</span></td><td>২২৫টা ফাইল</td></tr>
+        <tr><td><code>Single-Page-Multiple-Item-Ecommerce</code></td><td><code>saas</code></td><td><span class="chip miss">না, branch push হয়নি</span></td><td>১টা ফাইল</td></tr>
+        <tr><td><code>EcommerceSolution</code></td><td><code>version-2</code></td><td><span class="chip ok">হ্যাঁ</span></td><td>২টা ফাইল</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card pad" style="margin-top:14px">
+    <h3>মোছার আগে যা করতে হবে</h3>
+    <ol class="steps">
+      <li>দুই প্রজেক্টে <code>git status</code> দেখে পরিবর্তনগুলো কমিট করুন, তারপর push: <code>git push -u origin feature/saas</code> আর <code>git push -u origin saas</code>। এরপর কোড GitHub-এ থাকবে, দরকার হলে আবার clone করা যাবে।</li>
+      <li><a href="finla.html#phases">finla.html</a>-এর ধাপ ১, ২ আর ৪ শেষ করুন: SaaS kit, core মডিউল আর দুই storefront EcommerceSolution-এ।</li>
+      <li>EcommerceSolution-এ সব টেস্ট পাস করুক, আর দুই ডেমো শপ পুরনো অ্যাপের মতোই চলুক।</li>
+      <li>রুটের <code>finla.html</code> ওই দুই ফোল্ডারের ফাইলের লিংক দেয়। মোছার আগে ওটা <code>EcommerceSolution/docs/</code>-এ সরিয়ে নিন।</li>
+      <li>তারপর মুছব, তবে আপনার কাছে শেষবার নিশ্চিত হয়ে।</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap">
+  EcommerceSolution-এর কোড (<code>auth_store.js</code>, <code>Sidebar/</code>, <code>Header/Index.vue</code>, <code>app.js</code>, <code>dashboard_config.js</code>, <code>CheckPermission.php</code>, <code>GetAllDashboardData.php</code>) আর তিন প্রজেক্টের <code>git status</code> দেখে লেখা। এখনো কোনো কোড বদলানো হয়নি; উপরের কোড পরামর্শ।
+</footer>
+
+<script>
+(function () {
+  var ORDER = ['basic', 'medium', 'pro'];
+  var PK = {
+    basic:  { label: 'Basic',        sub: 'সিঙ্গেল প্রোডাক্ট ল্যান্ডিং পেজ', cls: 'p1' },
+    medium: { label: 'Medium',       sub: 'মাল্টি প্রোডাক্ট সিঙ্গেল পেজ',    cls: 'p2' },
+    pro:    { label: 'Professional', sub: 'বিজনেস ওয়েবসাইট',              cls: 'p3' }
+  };
+  var COMMON = ['dashboard', 'user', 'role', 'website-settings', 'product', 'order', 'customer', 'delivery-area',
+                'promo-code', 'review', 'faq', 'hero-section', 'banner', 'benefit-card', 'how-it-works-step', 'testimonial'];
+  var LANDING = ['combo-price', 'order-form', 'product-gallery', 'product-detail', 'price-highlight', 'trust-strip-item',
+                 'why-from-us', 'how-to-get', 'order-guide', 'at-a-glance-stat', 'product-use-benefit', 'video-bottom-text', 'faq-header'];
+  var MODULES = { basic: LANDING, medium: ['product-category', 'attribute'], pro: ['*'] };
+  var EXCEPT = { pro: LANDING };
+
+  function allows(pkg, m) {
+    if (!m) return true;
+    if ((EXCEPT[pkg] || []).indexOf(m) !== -1) return false;
+    var open = COMMON.concat(MODULES[pkg]);
+    return open.indexOf('*') !== -1 || open.indexOf(m) !== -1;
+  }
+  function unlockAt(pkg, m) {
+    for (var i = ORDER.indexOf(pkg) + 1; i < ORDER.length; i++) { if (allows(ORDER[i], m)) return ORDER[i]; }
+    return null;
+  }
+
+  function L(t, m) { return { t: t, m: m }; }
+  var SHOP_MENU = [
+    { sec: 'Overview', groups: [{ items: [L('Dashboard', 'dashboard')] }] },
+    { sec: 'শপ', groups: [
+      { items: [L('অর্ডার', 'order')] },
+      { items: [L('কাস্টমার', 'customer')] },
+      { title: 'প্রোডাক্ট', items: [L('প্রোডাক্ট', 'product'), L('ক্যাটাগরি', 'product-category'), L('অ্যাট্রিবিউট', 'attribute')] },
+      { title: 'বিক্রয় সেটআপ', items: [L('ডেলিভারি এরিয়া', 'delivery-area'), L('প্রোমো কোড', 'promo-code'), L('রিভিউ', 'review'), L('FAQ', 'faq')] },
+      { title: 'পেজের সেকশন', items: [L('Hero', 'hero-section'), L('Banner', 'banner'), L('Benefit card', 'benefit-card'),
+          L('How it works', 'how-it-works-step'), L('Testimonial', 'testimonial'), L('Combo price', 'combo-price'), L('Order form', 'order-form'),
+          L('Product gallery', 'product-gallery'), L('Product detail', 'product-detail'), L('Price highlight', 'price-highlight'),
+          L('Trust strip', 'trust-strip-item'), L('Why from us', 'why-from-us'), L('How to get', 'how-to-get'), L('Order guide', 'order-guide'),
+          L('At a glance', 'at-a-glance-stat'), L('Use benefits', 'product-use-benefit'), L('Video text', 'video-bottom-text'), L('FAQ header', 'faq-header')] }
+    ] },
+    { sec: 'ব্যবসা পরিচালনা', groups: [
+      { title: 'ক্যাটালগ', items: [L('ব্র্যান্ড', 'brand'), L('মডেল', 'product-model'), L('ইউনিট', 'unit'), L('ওয়ারেন্টি', 'product-warranty'), L('ফ্ল্যাগ', 'flag')] },
+      { title: 'ইনভেন্টরি', items: [L('ওয়্যারহাউস', 'product-warehouse'), L('সাপ্লায়ার', 'product-supplier'), L('পারচেজ অর্ডার', 'product-purchase-order'), L('স্টক', 'product-stock')] },
+      { title: 'অ্যাকাউন্টিং', items: [L('অ্যাকাউন্ট টাইপ', 'account-type'), L('লেজার', 'account-subsidiary-ledger'), L('লেনদেন', 'account-transaction'), L('খরচ', 'expense'), L('পেমেন্ট ভাউচার', 'payment-voucher')] },
+      { title: 'CRM ও সাপোর্ট', items: [L('কন্টাক্ট হিস্ট্রি', 'customer-contact-history'), L('সাপোর্ট টিকিট', 'support-ticket')] },
+      { title: 'মার্কেটিং', items: [L('SMS টেমপ্লেট', 'sms-template'), L('ইমেইল টেমপ্লেট', 'email-template'), L('পুশ নোটিফিকেশন', 'push-notification')] },
+      { title: 'ব্লগ', items: [L('পোস্ট', 'blog'), L('ক্যাটাগরি', 'blog-category'), L('ট্যাগ', 'blog-tag'), L('লেখক', 'blog-writer')] },
+      { title: 'ওয়েবসাইট', items: [L('পেজ', 'custom-page'), L('আউটলেট', 'outlet'), L('ভিডিও গ্যালারি', 'video-gallery')] }
+    ] },
+    { sec: 'System', groups: [
+      { title: 'ইউজার ও রোল', items: [L('ইউজার', 'user'), L('রোল ও পারমিশন', 'role')] },
+      { items: [L('সাইট সেটিংস', 'website-settings')] },
+      { items: [L('আমার প্রোফাইল', null)] }
+    ] }
+  ];
+  var PLATFORM_MENU = [
+    { sec: 'Overview', groups: [{ items: [L('প্ল্যাটফর্ম ড্যাশবোর্ড', null)] }] },
+    { sec: 'শপ', groups: [{ items: [L('সব শপ', null)] }, { items: [L('নতুন সাইনআপ', null)] }] },
+    { sec: 'বিলিং', groups: [{ items: [L('প্যাকেজ ও দাম', null)] }, { items: [L('সাবস্ক্রিপশন', null)] }, { items: [L('ইনভয়েস ও পেমেন্ট', null)] }] },
+    { sec: 'System', groups: [{ items: [L('অডিট লগ', null)] }, { items: [L('হেলথ ও মেট্রিক্স', null)] }, { items: [L('প্ল্যাটফর্ম অ্যাডমিন', null)] }, { items: [L('আমার প্রোফাইল', null)] }] }
+  ];
+
+  var CARDS = [
+    { m: 'order', l: 'আজকের অর্ডার', v: '১২', c: '#2453d6' },
+    { m: 'order', l: 'পেন্ডিং ডেলিভারি', v: '৫', c: '#d97706' },
+    { m: 'order', l: 'এই মাসের বিক্রি', v: '৳৪৮,৫০০', c: '#137a3f' },
+    { m: 'customer', l: 'নতুন কাস্টমার', v: '৯', c: '#0e7c86' },
+    { m: 'product', pk: ['basic'], l: 'প্রোডাক্টের স্টক', v: '৮৬ পিস', c: '#6b7280' },
+    { m: 'combo-price', l: 'চালু কম্বো অফার', v: '৩', c: '#0e7c86' },
+    { m: 'product', pk: ['medium', 'pro'], l: 'কম স্টকের প্রোডাক্ট', v: '৪', c: '#b42318' },
+    { m: 'product-category', l: 'ক্যাটাগরি', v: '৮', c: '#6b7280' },
+    { m: 'review', l: 'অপেক্ষমাণ রিভিউ', v: '৩', c: '#d97706' },
+    { m: 'product-stock', l: 'ইনভেন্টরির মূল্য', v: '৳৩.২ লাখ', c: '#6b3fb8' },
+    { m: 'expense', l: 'এই মাসের খরচ', v: '৳৪১,০০০', c: '#6b3fb8' },
+    { m: 'support-ticket', l: 'খোলা সাপোর্ট টিকিট', v: '৬', c: '#6b3fb8' },
+    { m: 'blog', l: 'ব্লগ পোস্ট', v: '২৪', c: '#6b3fb8' }
+  ];
+  var SHORTCUTS = [
+    { m: 'product', pk: ['basic'], l: 'প্রোডাক্ট এডিট করুন' },
+    { m: 'combo-price', l: 'ল্যান্ডিং পেজ সাজান' },
+    { m: 'product', pk: ['medium', 'pro'], l: 'প্রোডাক্ট যোগ করুন' },
+    { m: 'banner', pk: ['medium', 'pro'], l: 'ব্যানার বদলান' },
+    { m: 'order', l: 'নতুন অর্ডার দেখুন' },
+    { m: 'product-purchase-order', l: 'পারচেজ অর্ডার' },
+    { m: 'expense', l: 'খরচ যোগ করুন' },
+    { m: 'blog', l: 'পোস্ট লিখুন' }
+  ];
+  var SHOPS = [
+    { name: 'অর্গানিক মধু শপ', pkg: 'basic' },
+    { name: 'ঢাকা গ্যাজেট হাব', pkg: 'medium' },
+    { name: 'সিটি ইলেকট্রনিক্স', pkg: 'pro' }
+  ];
+
+  var I = {
+    bars: '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+    search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+    ext: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+    moon: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+    palette: '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r=".8"/><circle cx="10" cy="7" r=".8"/><circle cx="14.5" cy="7" r=".8"/></svg>',
+    bell: '<svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+    chev: '<svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+    lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.5"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/></svg>'
+  };
+
+  var bnDigits = '০১২৩৪৫৬৭৮৯';
+  function bn(n) { return String(n).replace(/[0-9]/g, function (d) { return bnDigits[d]; }); }
+
+  var state = { mode: 'dev', devPkg: 'basic', ownerPkg: 'medium', shop: null, showLocked: false, open: { 'প্রোডাক্ট': true, 'পেজের সেকশন': false } };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var mock = $('mock'), top = $('mk-top'), side = $('mk-side'), main = $('mk-main'), strip = $('mk-strip'), toast = $('mk-toast');
+
+  function currentPkg() {
+    if (state.mode === 'dev') return state.devPkg;
+    if (state.mode === 'owner') return state.ownerPkg;
+    return state.shop ? state.shop.pkg : null;                   // platform: শপে ঢুকলে সেই শপের প্যাকেজ
+  }
+  function inPlatformHome() { return state.mode === 'platform' && !state.shop; }
+
+  function renderTop(pkg) {
+    var title = inPlatformHome() ? 'প্ল্যাটফর্ম ড্যাশবোর্ড' : 'Dashboard';
+    var middle = '';
+    if (state.mode === 'dev') {
+      middle = '<label class="mk-pkg ' + PK[pkg].cls + '" title="শুধু ডেভেলপমেন্টে দেখা যায়"><span class="mk-dev">DEV</span><span class="mk-dot"></span>' +
+        '<select id="mk-pkg-select">' + ORDER.map(function (k) { return '<option value="' + k + '"' + (k === pkg ? ' selected' : '') + '>' + PK[k].label + '</option>'; }).join('') + '</select></label>';
+    } else if (state.mode === 'owner' || state.shop) {
+      middle = '<span class="mk-badge ' + PK[pkg].cls + '"><span class="mk-dot"></span>' + PK[pkg].label + ' প্যাকেজ</span>' +
+        (state.mode === 'owner' && pkg !== 'pro' ? '<button class="mk-up mk-hide" data-act="upgrade">আপগ্রেড</button>' : '');
+    } else {
+      middle = '<label class="mk-pkg own"><span class="mk-dev">OWNER</span><select id="mk-shop-select"><option value="">শপে ঢুকুন…</option>' +
+        SHOPS.map(function (s, i) { return '<option value="' + i + '">' + s.name + ' · ' + PK[s.pkg].label + '</option>'; }).join('') + '</select></label>';
+    }
+    var who = state.mode === 'owner' ? ['শপ মালিক', 'owner'] : (state.mode === 'platform' ? ['super', 'platform_owner'] : ['super', 'super_admin']);
+    top.innerHTML =
+      '<div class="mk-left"><span class="mk-ic">' + I.bars + '</span><span class="mk-title">' + title + '</span></div>' +
+      middle +
+      '<div class="mk-search">' + I.search + '<span>Search menu…</span><kbd>Ctrl K</kbd></div>' +
+      '<span class="mk-ic mk-hide">' + I.ext + '</span><span class="mk-ic">' + I.moon + '</span><span class="mk-ic mk-hide">' + I.palette + '</span><span class="mk-ic">' + I.bell + '</span>' +
+      '<span class="mk-div mk-hide"></span>' +
+      '<div class="mk-user"><span class="mk-av">' + I.user + '</span><span><div class="mk-name">' + who[0] + '</div><div class="mk-role">' + who[1] + '</div></span>' + I.chev.replace('class="chev"', '') + '</div>';
+  }
+
+  function itemHtml(it, pkg, active) {
+    if (pkg === null || allows(pkg, it.m)) {
+      return '<div class="mk-item' + (active ? ' on' : '') + '"><span class="mk-bul"></span>' + it.t + '</div>';
+    }
+    var at = unlockAt(pkg, it.m);
+    return '<div class="mk-item locked ' + PK[at].cls + '" data-locked="' + it.t + '|' + at + '|' + it.m + '"><span class="mk-bul"></span>' + it.t +
+      '<span class="mk-lock">' + I.lock + PK[at].label + '</span></div>';
+  }
+
+  function renderSide(pkg, counts) {
+    var menu = inPlatformHome() ? PLATFORM_MENU : SHOP_MENU;
+    var html = '', first = true;
+    menu.forEach(function (sec) {
+      var body = '';
+      sec.groups.forEach(function (g) {
+        var vis = g.items.filter(function (it) {
+          if (pkg === null || allows(pkg, it.m)) return true;
+          return state.showLocked && unlockAt(pkg, it.m) !== null;
+        });
+        if (!vis.length) return;
+        var openN = vis.filter(function (it) { return pkg === null || allows(pkg, it.m); }).length;
+        if (!g.title || vis.length === 1) {
+          vis.forEach(function (it) { body += itemHtml(it, pkg, first); first = false; });
+        } else {
+          var isOpen = !!state.open[g.title];
+          body += '<div class="mk-g' + (isOpen ? ' open' : '') + '" data-group="' + g.title + '"><span class="mk-bul"></span>' + g.title +
+            '<span class="cnt">' + bn(openN) + '</span>' + I.chev + '</div>';
+          if (isOpen) body += '<div class="mk-sub">' + vis.map(function (it) { return itemHtml(it, pkg, false); }).join('') + '</div>';
+        }
+      });
+      if (body) html += '<div class="mk-sec">' + sec.sec + '</div>' + body;
+    });
+    side.innerHTML = html;
+
+    if (counts && pkg !== null) {
+      SHOP_MENU.forEach(function (sec) { sec.groups.forEach(function (g) { g.items.forEach(function (it) {
+        if (!it.m) return;
+        if (allows(pkg, it.m)) counts.open++; else if (unlockAt(pkg, it.m)) counts.locked++;
+      }); }); });
+    }
+  }
+
+  function seen(item, pkg) { return allows(pkg, item.m) && (!item.pk || item.pk.indexOf(pkg) !== -1); }
+
+  function renderMain(pkg) {
+    if (inPlatformHome()) {
+      main.innerHTML =
+        '<div class="mk-h">প্ল্যাটফর্ম ড্যাশবোর্ড</div><div class="mk-subt">সব শপের হিসাব। শপের ভেতরের ডাটা এখানে নেই।</div>' +
+        '<div class="mk-cards">' +
+          card('মোট শপ', '১২৮', '#111827') + card('ট্রায়ালে আছে', '১৭', '#d97706') + card('এই মাসের আয়', '৳৯৮,৪০০', '#137a3f') + card('বকেয়া ইনভয়েস', '৯', '#b42318') +
+          card('Basic শপ', '৬১', '#0e7c86') + card('Medium শপ', '৪৮', '#2453d6') + card('Professional শপ', '১৯', '#6b3fb8') +
+        '</div>' +
+        '<div class="mk-h2">সাম্প্রতিক শপ</div><div class="mk-list">' +
+          SHOPS.map(function (s, i) { return '<div class="mk-row"><span class="n">' + s.name + '</span><span class="mk-badge ' + PK[s.pkg].cls + '" style="height:26px">' + PK[s.pkg].label + '</span><button class="mk-enter" data-enter="' + i + '">শপে ঢুকুন</button></div>'; }).join('') +
+        '</div><div class="mk-demo">ডেমো ডাটা, শুধু দেখানোর জন্য</div>';
+      return;
+    }
+    var banner = state.shop ? '<div class="mk-imp">আপনি <b>' + state.shop.name + '</b> শপে আছেন (' + PK[pkg].label + ')। শপ মালিক যা দেখে, আপনিও তাই দেখছেন। <button data-act="exit">প্ল্যাটফর্মে ফিরুন</button></div>' : '';
+    var cards = CARDS.filter(function (c) { return seen(c, pkg); }).map(function (c) { return card(c.l, c.v, c.c, c.m); }).join('');
+    var shorts = SHORTCUTS.filter(function (s) { return seen(s, pkg); }).map(function (s) { return '<span class="mk-short">' + s.l + '</span>'; }).join('');
+    main.innerHTML = banner +
+      '<div class="mk-h">ড্যাশবোর্ড</div><div class="mk-subt">' + PK[pkg].label + ' প্যাকেজ · ' + PK[pkg].sub + '</div>' +
+      '<div class="mk-cards">' + cards + '</div>' +
+      '<div class="mk-h2">দ্রুত কাজ</div><div class="mk-shorts">' + shorts + '</div>' +
+      '<div class="mk-demo">কার্ডের সংখ্যা ডেমো। প্রতিটা কার্ডের নিচে লেখা মডিউল দিয়েই ঠিক হয় কার্ডটা দেখাবে কিনা।</div>';
+  }
+
+  function card(l, v, c, m) {
+    return '<div class="mk-card" style="--tc:' + c + '"><div class="l">' + l + '</div><div class="v">' + v + '</div>' + (m ? '<div class="m">' + m + '</div>' : '') + '</div>';
+  }
+
+  function render() {
+    var pkg = currentPkg();
+    var counts = { open: 0, locked: 0 };
+    var STRIP = { basic: '#0e7c86', medium: '#2453d6', pro: '#6b3fb8' };
+    strip.style.background = state.mode === 'dev' ? STRIP[pkg] : (state.shop ? '#f3d27a' : 'transparent');
+    renderTop(pkg);
+    renderSide(pkg, counts);
+    renderMain(pkg);
+
+    var st = $('status');
+    if (pkg === null) {
+      st.innerHTML = 'প্ল্যাটফর্ম মোড: শপের ডাটার কোনো পেজ নেই · <code>GET /api/platform/tenants</code> → 200 · কোনো শপের কাজ করতে "শপে ঢুকুন"';
+    } else {
+      var blog = allows(pkg, 'blog') ? '<span class="chip ok">200 OK</span>' : '<span class="chip miss">403 package_locked</span>';
+      st.innerHTML = PK[pkg].label + ': খোলা মডিউল ' + bn(counts.open) + 'টা · তালা ' + bn(counts.locked) + 'টা · উদাহরণ <code>GET /api/v1/blogs</code> → ' + blog;
+    }
+  }
+
+  function showToast(html) {
+    toast.innerHTML = html;
+    toast.classList.add('show');
+    clearTimeout(showToast.t);
+    showToast.t = setTimeout(function () { toast.classList.remove('show'); }, 2600);
+  }
+
+  // ---- events ----
+  document.getElementById('mode-tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    state.mode = b.dataset.mode;
+    state.shop = null;
+    state.showLocked = state.mode === 'owner';
+    $('show-locked').checked = state.showLocked;
+    this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    $('owner-plan').hidden = state.mode !== 'owner';
+    render();
+  });
+  $('owner-plan').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    state.ownerPkg = b.dataset.plan;
+    this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    render();
+  });
+  $('show-locked').addEventListener('change', function () { state.showLocked = this.checked; render(); });
+
+  mock.addEventListener('change', function (e) {
+    if (e.target.id === 'mk-pkg-select') { state.devPkg = e.target.value; render(); }
+    if (e.target.id === 'mk-shop-select' && e.target.value !== '') { state.shop = SHOPS[+e.target.value]; render(); }
+  });
+  mock.addEventListener('click', function (e) {
+    var g = e.target.closest('.mk-g');
+    if (g) { state.open[g.dataset.group] = !state.open[g.dataset.group]; render(); return; }
+    var lk = e.target.closest('[data-locked]');
+    if (lk) {
+      var p = lk.dataset.locked.split('|');
+      showToast('তালা: "' + p[0] + '" আছে ' + PK[p[1]].label + ' প্যাকেজে। এই পেজের API ডাকলে <code>403 package_locked</code>, আর শপ মালিক দেখবে আপগ্রেড পেজ।');
+      return;
+    }
+    var en = e.target.closest('[data-enter]');
+    if (en) { state.shop = SHOPS[+en.dataset.enter]; render(); return; }
+    var act = e.target.closest('[data-act]');
+    if (act && act.dataset.act === 'exit') { state.shop = null; render(); return; }
+    if (act && act.dataset.act === 'upgrade') { showToast('আপগ্রেড পেজ: প্যাকেজ বদলালে ডাটা যেখানে আছে সেখানেই থাকে, শুধু নতুন মেনু খুলে যায়।'); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -10,6 +10,8 @@
             <div class="text-muted small">বর্তমান প্ল্যান</div>
             <h5 class="mb-1">{{ b.subscription?.plan?.name || "—" }} <span class="badge" :class="badge(b.status)">{{ label(b.status) }}</span></h5>
             <div class="small text-muted">মেয়াদ শেষ: {{ date(b.subscription?.current_period_end) }} · {{ b.subscription?.billing_cycle === "yearly" ? "বাৎসরিক" : "মাসিক" }}</div>
+            <div v-if="b.subscription?.next_plan" class="small mt-1">{{ date(b.subscription.plan_changes_at) }} তারিখে <b>{{ b.subscription.next_plan.name }}</b> প্ল্যান চালু হবে।
+              <button class="btn btn-link btn-sm p-0" @click="keepPlan">এখনকার প্ল্যানই রাখুন</button></div>
             <div v-if="b.subscription?.cancel_at" class="small text-danger mt-1">{{ date(b.subscription.cancel_at) }} তারিখে বাতিল হবে
               <button class="btn btn-link btn-sm p-0" @click="resume">বাতিল তুলে নিন</button></div>
             <button v-else-if="b.subscription && b.status !== 'cancelled'" class="btn btn-link btn-sm p-0 text-danger mt-1" @click="cancel">সাবস্ক্রিপশন বাতিল</button>
@@ -57,7 +59,7 @@
         </div>
         <div class="row g-3">
           <div v-for="p in b.plans" :key="p.id" class="col-md-4">
-            <div class="border rounded p-3 h-100" :class="{ 'border-primary': p.id === b.subscription?.plan_id }">
+            <div class="border rounded p-3 h-100" :class="{ 'border-primary': p.slug === ($route.query.plan || b.subscription?.plan?.slug) }">
               <h6>{{ p.name }}</h6>
               <div class="fs-4 fw-bold">৳{{ cycle === "yearly" ? p.price_yearly : p.price_monthly }}<small class="text-muted fs-6">/{{ cycle === "yearly" ? "বছর" : "মাস" }}</small></div>
               <ul class="small text-muted ps-3 my-2">
@@ -67,7 +69,8 @@
                 <li v-if="p.limits?.custom_domain">কাস্টম ডোমেইন</li>
                 <li v-if="p.limits?.remove_branding">"Powered by" ব্যাজ ছাড়া</li>
               </ul>
-              <button class="btn btn-sm btn-outline-primary w-100" @click="checkout(p)">এই প্ল্যানে পেমেন্ট করুন</button>
+              <button v-if="isCurrent(p) || !canChange" class="btn btn-sm btn-outline-primary w-100" @click="checkout(p)">{{ isCurrent(p) ? "এই প্ল্যানে পেমেন্ট করুন" : "এই প্ল্যানে চালু করুন" }}</button>
+              <button v-else class="btn btn-sm btn-primary w-100" :disabled="b.subscription?.next_plan?.id === p.id" @click="changePlan(p)">{{ changeLabel(p) }}</button>
             </div>
           </div>
         </div>
@@ -79,7 +82,7 @@
           <thead><tr><th>নম্বর</th><th>প্ল্যান</th><th>টাকা</th><th>অবস্থা</th><th>সময়কাল</th><th>পরিশোধ</th></tr></thead>
           <tbody>
             <tr v-for="i in b.invoices" :key="i.id">
-              <td>{{ i.invoice_number }}</td><td>{{ i.plan?.name }}</td><td>৳{{ i.amount }}</td>
+              <td>{{ i.invoice_number }}</td><td>{{ i.plan?.name }}<small v-if="i.kind === 'upgrade'" class="text-muted"> (আপগ্রেড)</small></td><td>৳{{ i.amount }}</td>
               <td><span class="badge" :class="badge(i.status)">{{ label(i.status) }}</span></td>
               <td class="small">{{ date(i.period_start) }} – {{ date(i.period_end) }}</td>
               <td class="small">{{ i.paid_at ? date(i.paid_at) + " · " + (i.transaction_id || "") : (i.submitted_at ? "যাচাই চলছে" : "—") }}</td>
@@ -113,6 +116,10 @@ export default {
     open() {
       return this.b?.invoices.find((i) => i.status === "unpaid") || null;
     },
+    /** Suspended or cancelled shops first pay to open again. */
+    canChange() {
+      return ["trialing", "active", "past_due"].includes(this.b.subscription?.status);
+    },
     usageRows() {
       const u = this.b.usage, l = this.b.limits || {};
       return [
@@ -141,6 +148,34 @@ export default {
       await axios.post("saas/billing/checkout", { plan: p.slug, billing_cycle: this.cycle });
       await this.load();
       window.s_alert?.("ইনভয়েস তৈরি হয়েছে, এখন পেমেন্টের তথ্য দিন");
+    },
+    isCurrent(p) {
+      return p.id === this.b.subscription?.plan_id;
+    },
+    isUpgrade(p) {
+      return Number(p.price_monthly) > Number(this.b.subscription?.plan?.price_monthly || 0);
+    },
+    changeLabel(p) {
+      if (this.b.subscription?.next_plan?.id === p.id) return "ঠিক করা আছে";
+      return this.isUpgrade(p) ? "আপগ্রেড করুন" : "এই প্ল্যানে নামুন";
+    },
+    async changePlan(p) {
+      const trial = this.b.subscription.status === "trialing";
+      const what = trial
+        ? `ট্রায়াল চলবে, এখনই ${p.name} প্ল্যান চালু হবে।`
+        : this.isUpgrade(p)
+          ? "বাকি দিনগুলোর জন্য শুধু দামের পার্থক্যের ইনভয়েস হবে। পেমেন্ট হলেই নতুন প্ল্যান চালু।"
+          : "মেয়াদ শেষ হলে ছোট প্ল্যান চালু হবে। কোনো ডাটা মুছবে না।";
+      if (!(await window.s_confirm(what))) return;
+      const { data } = await axios.post("saas/billing/change-plan", { plan: p.slug });
+      window.s_alert?.(data.message);
+      if (data.data.result === "now") return window.location.reload(); // menus follow the new package
+      await this.load();
+    },
+    async keepPlan() {
+      const { data } = await axios.post("saas/billing/keep-plan");
+      window.s_alert?.(data.message);
+      await this.load();
     },
     async payOnline() {
       this.redirecting = true;

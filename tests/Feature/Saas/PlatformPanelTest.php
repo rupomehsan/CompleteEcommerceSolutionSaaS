@@ -26,7 +26,7 @@ class PlatformPanelTest extends TenancyTestCase
 
     public function test_metrics(): void
     {
-        $a = $this->makeTenant('pm-a', 'active', 'growth');
+        $a = $this->makeTenant('pm-a', 'active', 'medium');
         $this->makeSubscription($a, 'active');
         $b = $this->makeTenant('pm-b', 'trialing');
         $this->makeSubscription($b, 'trialing');
@@ -72,7 +72,7 @@ class PlatformPanelTest extends TenancyTestCase
 
     public function test_change_plan_and_shop_detail(): void
     {
-        $shop = $this->makeTenant('pm-f', 'active', 'starter');
+        $shop = $this->makeTenant('pm-f', 'active', 'basic');
         $this->makeSubscription($shop);
         $this->makeOwner($shop);
         $pro = Plan::where('slug', 'pro')->value('id');
@@ -101,7 +101,7 @@ class PlatformPanelTest extends TenancyTestCase
     public function test_plans_crud_normalises_limits(): void
     {
         $id = $this->api('POST', 'plans', [
-            'name' => 'Mega', 'slug' => 'mega', 'price_monthly' => 2999, 'price_yearly' => 29990, 'trial_days' => 7,
+            'name' => 'Mega', 'slug' => 'mega', 'package' => 'pro', 'price_monthly' => 2999, 'price_yearly' => 29990, 'trial_days' => 7,
             'limits' => ['max_products' => '10', 'max_orders_per_month' => '', 'custom_domain' => true, 'junk' => 1],
         ])->assertCreated()->json('data.id');
 
@@ -111,10 +111,10 @@ class PlatformPanelTest extends TenancyTestCase
         $this->assertTrue($limits['custom_domain']);
         $this->assertArrayNotHasKey('junk', $limits);
 
-        $this->api('PUT', "plans/{$id}", ['name' => 'Mega 2', 'slug' => 'mega', 'price_monthly' => 1, 'price_yearly' => 1, 'trial_days' => 0, 'is_active' => false])
+        $this->api('PUT', "plans/{$id}", ['name' => 'Mega 2', 'slug' => 'mega', 'package' => 'pro', 'price_monthly' => 1, 'price_yearly' => 1, 'trial_days' => 0, 'is_active' => false])
             ->assertOk();
         $this->assertFalse(Plan::find($id)->is_active);
-        $this->api('POST', 'plans', ['name' => 'Dup', 'slug' => 'mega', 'price_monthly' => 1, 'price_yearly' => 1, 'trial_days' => 0])
+        $this->api('POST', 'plans', ['name' => 'Dup', 'slug' => 'mega', 'package' => 'pro', 'price_monthly' => 1, 'price_yearly' => 1, 'trial_days' => 0])
             ->assertStatus(422);
     }
 
@@ -141,7 +141,51 @@ class PlatformPanelTest extends TenancyTestCase
     public function test_platform_spa_page_is_served_on_the_platform_host_only(): void
     {
         $this->withoutVite();
-        $this->get($this->centralUrl('/', 'platform'))->assertOk()->assertSee('platform-app', false);
-        $this->get($this->centralUrl('/'))->assertOk()->assertDontSee('platform-app', false);
+        $shop = $this->makeTenant('pm-ctx');
+
+        // The main domain: landing page, owner's login and owner's admin
+        $this->get($this->centralUrl('/'))->assertOk()->assertSee('/signup', false)->assertDontSee('app-context', false);
+        $this->get($this->centralUrl('admin'))->assertOk()->assertSee('name="app-context" content="platform"', false);
+        $this->get($this->shopUrl($shop, 'admin'))->assertOk()->assertSee('name="app-context" content="shop"', false);
+
+        // Other central hosts lead to the main one
+        $this->get($this->centralUrl('admin', 'www'))->assertRedirect($this->centralUrl('admin'));
+        $this->get($this->centralUrl('login'))->assertOk()->assertInertia(fn ($p) => $p->where('platform', true));
+        $this->get($this->shopUrl($shop, 'login'))->assertOk()->assertInertia(fn ($p) => $p->where('platform', false));
+    }
+
+    public function test_only_the_platform_may_frame_a_shops_admin(): void
+    {
+        $this->withoutVite();
+        $shop = $this->makeTenant('pm-frame', 'active', 'medium');
+        $this->makeOwner($shop);
+        $shop->domains()->update(['is_primary' => false]);
+        $shop->domains()->create(['domain' => 'own-domain.test', 'is_primary' => true, 'verified_at' => now()]);
+
+        $url = $this->api('POST', "tenants/{$shop->id}/impersonate")->json('data.url');
+        $this->assertStringStartsWith('http://pm-frame.localhost/', $url, 'system address, not the customer\'s domain');
+        $this->freshAuth()->get($url)->assertOk()->assertHeader('Content-Security-Policy', "frame-ancestors 'self' http://localhost");
+        $this->get($this->centralUrl('admin'))->assertHeader('Content-Security-Policy', "frame-ancestors 'self'");
+    }
+
+    public function test_demo_list_has_only_the_package_demos_in_order(): void
+    {
+        $this->makeTenant('demo-pro', 'active', 'pro');
+        $this->makeTenant('real-shop', 'active', 'medium');
+        $this->makeTenant('demo-basic', 'active', 'basic');
+
+        $this->assertSame(['basic', 'pro'], array_column($this->api('GET', 'demo-shops')->assertOk()->json('data'), 'package'));
+    }
+
+    public function test_a_visit_from_the_platform_is_marked_inside_the_shop(): void
+    {
+        $shop  = $this->makeTenant('pm-visit');
+        $owner = $this->makeOwner($shop);
+        $check = fn (string $token) => $this->freshAuth()->withToken($token)->getJson($this->shopUrl($shop, 'api/v1/check_user'))->assertOk();
+
+        $visit = tenancy()->runAs($shop, fn () => $owner->createToken('impersonation')->accessToken);
+        $check($visit)->assertJsonPath('data.impersonated', true)->assertJsonPath('data.platform_url', $this->centralUrl('admin'));
+
+        $check($this->loginToken($shop))->assertJsonMissingPath('data.impersonated');
     }
 }

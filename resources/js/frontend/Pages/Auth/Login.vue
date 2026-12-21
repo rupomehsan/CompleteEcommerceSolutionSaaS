@@ -112,7 +112,7 @@
         </div>
 
         <!-- Options -->
-        <div class="form-options">
+        <div v-if="!platform" class="form-options">
           <label class="remember-label">
             <input type="checkbox" v-model="rememberMe" class="cb-input" />
             <span class="cb-custom"></span>
@@ -137,7 +137,7 @@
       </form>
 
       <!-- Footer -->
-      <div class="terminal-footer">
+      <div v-if="!platform" class="terminal-footer">
         <span class="footer-text">No account?</span>
         <Link href="register" class="register-link">./register --new</Link>
       </div>
@@ -155,20 +155,33 @@
 import { mapActions, mapState } from "pinia";
 import { auth_store } from "../../GlobalStore/auth_store";
 
+/** Local demo account (DatabaseSeeder). Never shipped: `vite build` drops this branch. */
+const DEMO = import.meta.env.DEV ? { email: "superadmin@gmail.com", password: "@12345678" } : { email: "", password: "" };
+
 export default {
+  props: {
+    // {main domain}/login: platform_admins log in here, with their own API and token
+    platform: { type: Boolean, default: false },
+  },
+
   data() {
     return {
       loading: false,
       checkingAuth: true,
       showPassword: false,
-      email: "superadmin@gmail.com",
-      password: "12345678",
+      email: this.platform ? "" : DEMO.email,
+      password: this.platform ? "" : DEMO.password,
       rememberMe: false,
       _rainId: null,
     };
   },
 
   async created() {
+    if (this.platform) {
+      if (localStorage.getItem("platform_token")) window.location.href = "/admin";
+      this.checkingAuth = false;
+      return;
+    }
     this.checkingAuth = true;
     const token = localStorage.getItem("auth_token");
     const role = localStorage.getItem("auth_role");
@@ -285,7 +298,20 @@ export default {
       draw();
     },
 
+    async platformLogin() {
+      this.loading = true;
+      try {
+        const { data } = await axios.post(window.location.origin + "/api/platform/login", { email: this.email, password: this.password });
+        localStorage.setItem("platform_token", data.data.access_token);
+        window.location.href = "/admin";
+      } catch (error) {
+        window.s_alert(error.response?.data?.message || "Login failed. Please try again.", "error");
+        this.loading = false;
+      }
+    },
+
     async LoginSubmitHandler() {
+      if (this.platform) return this.platformLogin();
       try {
         this.loading = true;
         if (this.rememberMe) {
@@ -354,7 +380,6 @@ export default {
         "rememberedCredentials",
         JSON.stringify({
           email: this.email,
-          password: this.password,
           rememberMe: this.rememberMe,
         }),
       );
@@ -376,7 +401,7 @@ export default {
         try {
           const c = JSON.parse(saved);
           this.email = c.email || "";
-          this.password = c.password || "";
+          this.password = "";
           this.rememberMe = c.rememberMe || false;
         } catch {
           this.clearSavedCredentials();

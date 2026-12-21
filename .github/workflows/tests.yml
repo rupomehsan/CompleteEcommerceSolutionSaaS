@@ -14,7 +14,7 @@ jobs:
         image: mysql:8.0
         env:
           MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
-          MYSQL_DATABASE: single_page_ecommerce_test   # phpunit.xml forces this name
+          MYSQL_DATABASE: ces_saas_test   # phpunit.xml forces this name
         ports: [ "3306:3306" ]
         options: >-
           --health-cmd="mysqladmin ping -h 127.0.0.1"

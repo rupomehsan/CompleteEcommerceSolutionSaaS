@@ -135,3 +135,17 @@ function facker()
 {
     return   Faker::create();
 }
+
+/*
+|--------------------------------------------------------------------------
+| get_website_setting
+|--------------------------------------------------------------------------
+*/
+if (!function_exists('get_website_setting')) {
+    function get_website_setting($title, $default = null)
+    {
+        $model = \Modules\Management\SettingManagement\WebsiteSettings\Database\Models\Model::where('title', $title)->first();
+        $value = $model?->setting_values()->value('value');
+        return $value !== null && $value !== '' ? $value : $default;
+    }
+}

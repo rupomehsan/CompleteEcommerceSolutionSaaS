@@ -60,7 +60,7 @@ class IdentifyTenant
         }
 
         // 3) Closed shops: storefront shows "unavailable"; admin stays reachable for billing
-        $isStorefront = $request->is('/') || $request->is('api/v1/public/*');
+        $isStorefront = $request->is('/', 'api/v1/public/*', 'shop', 'category/*', 'product/*', 'cart', 'checkout', 'blog', 'blog/*');
         if ($isStorefront && !$tenant->isStorefrontOpen()) {
             return $request->expectsJson()
                 ? response()->json(['status' => 'error', 'message' => 'এই শপটি সাময়িকভাবে বন্ধ আছে।'], 402)
@@ -99,9 +99,12 @@ class IdentifyTenant
             return null;
         }
 
-        return Tenant::whereHas('domains', fn ($q) => $q
+        $tenant = Tenant::with('plan')->whereHas('domains', fn ($q) => $q
                 ->where('domain', $host)
                 ->whereNotNull('verified_at'))
-            ->value('id');
+            ->first();
+
+        // The record stays after a downgrade, but only answers while the plan includes it
+        return $tenant?->allowsCustomDomain() ? $tenant->id : null;
     }
 }

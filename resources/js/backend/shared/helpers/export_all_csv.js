@@ -16,7 +16,7 @@ async function export_all_csv() {
     try {
         let last_page = 1;
         let url = new URL(`${setup.api_host}/${setup.api_version}/${setup.api_end_point}`);
-        url.searchParams.set('paginate', 10);
+        url.searchParams.set('limit', 100);
         const excludedColumns = ['deleted_at', 'created_at', 'updated_at'];
         let export_csv;
         let allValues = []; // Array to accumulate data from all pages
@@ -25,7 +25,6 @@ async function export_all_csv() {
         for (let page = 1; page <= last_page; page++) {
             url.searchParams.set('page', page); // Set the current page number
 
-            console.log(`Fetching page ${page}`);  // Log current page number for debugging
             const response = await axios.get(url.href);
 
             if (page === 1) {
@@ -39,8 +38,6 @@ async function export_all_csv() {
             const pageValues = response.data.data.data.map(item => filterData(item, excludedColumns));
             allValues = allValues.concat(pageValues); // Accumulate data from each page
 
-            console.log(`Accumulated ${allValues.length} rows so far`);  // Log accumulated rows for debugging
-
             // Update the progress bar as pages are processed
             const progress = Math.round((100 * page) / last_page);
             window.update_loader(progress);
@@ -52,7 +49,7 @@ async function export_all_csv() {
 
     } catch (error) {
         console.error("Error exporting CSV:", error);
-        window.show_error("Failed to export data.");
+        window.s_alert("Failed to export data.", "error");
     } finally {
         window.remove_loader();
     }

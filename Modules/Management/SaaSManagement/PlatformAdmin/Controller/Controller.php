@@ -43,19 +43,40 @@ class Controller extends BaseController
         return entityResponse($request->user('sanctum'));
     }
 
+    /** The public demo shop of each package, in package order (config tenancy.demo_shops). */
+    public function demoShops()
+    {
+        $shops = Tenant::with('plan:id,name,package,price_monthly')->whereIn('slug', config('tenancy.demo_shops'))->get()->keyBy('slug');
+
+        return entityResponse(collect(config('tenancy.demo_shops'))
+            ->filter(fn ($slug) => $shops->has($slug))
+            ->map(fn ($slug, $package) => [
+                'id'       => $shops[$slug]->id,
+                'name'     => $shops[$slug]->name,
+                'package'  => $package,
+                'label'    => config("packages.packages.$package.label"),
+                'price'    => $shops[$slug]->plan?->price_monthly,
+                'shop_url' => tenant_url($shops[$slug], '/'),
+            ])->values());
+    }
+
     /** All shops (central mode: no tenant filter). */
     public function tenants(Request $request)
     {
         $tenants = Tenant::query()
-            ->with(['plan:id,name,slug', 'domains:id,tenant_id,domain,is_primary,verified_at'])
+            ->with(['plan:id,name,slug,package', 'domains:id,tenant_id,domain,is_primary,verified_at'])
             ->when($request->input('status'), fn ($q, $s) => $q->where('status', $s))
             ->when($request->input('search'), fn ($q, $s) => $q->where(fn ($q) => $q
                 ->where('name', 'like', "%{$s}%")
                 ->orWhere('slug', 'like', "%{$s}%")
-                ->orWhere('owner_email', 'like', "%{$s}%")))
+                ->orWhere('owner_email', 'like', "%{$s}%")
+                ->orWhere('owner_phone', 'like', "%{$s}%")
+                ->orWhereHas('domains', fn ($q) => $q->where('domain', 'like', "%{$s}%"))))
             ->orderByDesc('id')
-            ->paginate((int) $request->input('limit', 20));
+            ->paginate(min(100, max(1, (int) $request->input('limit', 10))));
 
-        return entityResponse($tenants);
+        return entityResponse($tenants->toArray() + [
+            'counts' => Tenant::selectRaw('status, count(*) c')->groupBy('status')->pluck('c', 'status'),
+        ]);
     }
 }

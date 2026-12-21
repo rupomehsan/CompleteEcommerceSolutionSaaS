@@ -3,6 +3,7 @@
 namespace Modules\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Support\CurrentPackage;
 use Inertia\Inertia;
 use Modules\Management\SaaSManagement\Plan\Database\Models\Model as Plan;
 use Modules\Management\SaaSManagement\Tenant\Database\Models\Model as Tenant;
@@ -16,20 +17,24 @@ class FrontendController extends Controller
             return $this->marketingHome();
         }
 
-        return Inertia::render('HomePage/Index', [
-            'event' => [
-                'title' => 'Home Page',
-            ]
-        ]);
+        // The shop's package decides which home page it has
+        $storefront = CurrentPackage::storefront();
+
+        return $storefront === 'business'
+            ? app(BusinessController::class)->home()
+            : Inertia::render(config("packages.storefronts.$storefront"));
     }
 
     private function marketingHome()
     {
-        $demo = Tenant::where('slug', 'demo')->whereIn('status', ['trialing', 'active', 'past_due'])->first();
+        // package => demo shop link, only for demo shops that are open
+        $open  = Tenant::with('plan')->whereIn('slug', config('tenancy.demo_shops'))->whereIn('status', ['trialing', 'active', 'past_due'])->get()->keyBy('slug');
+        $demos = collect(config('tenancy.demo_shops'))->filter(fn ($slug) => $open->has($slug))->map(fn ($slug) => tenant_url($open[$slug], '/'));
 
         return response()->view('saas.marketing.home', [
             'plans'      => Plan::active()->orderBy('sort_order')->get(),
-            'demoUrl'    => $demo ? tenant_url($demo, '/') : null,
+            'demos'      => $demos,
+            'demoUrl'    => $demos['medium'] ?? $demos->first(),
             'signupUrl'  => central_url('/signup'),
             'baseDomain' => config('tenancy.base_domain'),
             'trialDays'  => (int) (Plan::active()->max('trial_days') ?: config('tenancy.trial_days')),

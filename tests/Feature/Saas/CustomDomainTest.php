@@ -19,7 +19,7 @@ class CustomDomainTest extends TenancyTestCase
         $this->app->instance(DomainVerifier::class, new DomainVerifier(fn (string $host) => $this->dns[$host] ?? []));
     }
 
-    private function shopWithOwner(string $slug, string $plan = 'growth'): array
+    private function shopWithOwner(string $slug, string $plan = 'medium'): array
     {
         $shop = $this->makeTenant($slug, 'active', $plan);
         $this->makeOwner($shop);
@@ -78,7 +78,7 @@ class CustomDomainTest extends TenancyTestCase
 
     public function test_starter_plan_has_no_custom_domains(): void
     {
-        [$shop, $token] = $this->shopWithOwner('dom-d', 'starter');
+        [$shop, $token] = $this->shopWithOwner('dom-d', 'basic');
 
         $this->freshAuth()->withToken($token)->postJson($this->shopUrl($shop, 'api/v1/saas/domains'), ['domain' => 'shop.test'])
             ->assertForbidden()->assertJsonPath('code', 'plan_feature');

@@ -136,6 +136,6 @@ php artisan up
 - [ ] একটি টেস্ট শপ সাইনআপ → ইমেইলে OTP → অটো-লগইন → সেটআপ উইজার্ড
 - [ ] `https://<slug>.yourapp.com` সবুজ তালা (SSL) সহ খোলে
 - [ ] একটি টেস্ট অর্ডার → অ্যাডমিনে দেখা যায়
-- [ ] `https://platform.yourapp.com` → লগইন → শপ লিস্টে নতুন শপ আছে
+- [ ] `https://yourapp.com/login` → লগইন → শপ লিস্টে নতুন শপ আছে
 - [ ] `/health` → 200, `supervisorctl status` → RUNNING
 - [ ] প্ল্যাটফর্ম অ্যাডমিনের ডিফল্ট পাসওয়ার্ড (`platform@admin.com` / `@12345678`) বদলানো হয়েছে

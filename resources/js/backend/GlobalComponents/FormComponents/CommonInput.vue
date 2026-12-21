@@ -39,6 +39,9 @@
           :name="name"
           :id="name"
           :value="value"
+          :min="min"
+          :max="max"
+          :step="step || (type === 'number' ? 'any' : null)"
           :placeholder="placeholder || label"
           @change="errorReset"
         />

@@ -9,7 +9,7 @@ namespace App\Support;
  * Resolution order:
  *   1. Local development with PACKAGE_SWITCHER=true: the header select,
  *      sent by the admin panel as the X-Package-Preview request header.
- *   2. (After the SaaS kit is ported) the current shop's plan.
+ *   2. The current shop's plan (plans.package).
  *   3. config('packages.default') / APP_PACKAGE.
  */
 class CurrentPackage
@@ -20,18 +20,36 @@ class CurrentPackage
     {
         $packages = config('packages.packages', []);
 
-        if (self::switcherEnabled()) {
-            $preview = request()?->header(self::PREVIEW_HEADER);
-            if (is_string($preview) && isset($packages[$preview])) {
-                return $preview;
-            }
+        if ($preview = self::preview()) {
+            return $preview;
         }
 
-        // SaaS kit (task 4.3): return tenant()?->plan?->package ?? default
+        $package = tenant()?->plan?->package;
+        if ($package && isset($packages[$package])) {
+            return $package;
+        }
 
         $default = (string) config('packages.default', 'pro');
 
         return isset($packages[$default]) ? $default : 'pro';
+    }
+
+    /** Package chosen in the header select, or null when the shop's plan decides. */
+    public static function preview(): ?string
+    {
+        if (!self::switcherEnabled()) {
+            return null;
+        }
+
+        $preview = request()?->header(self::PREVIEW_HEADER);
+
+        return is_string($preview) && config("packages.packages.$preview") ? $preview : null;
+    }
+
+    /** Home page of the current package: single_product, multi_product or business. */
+    public static function storefront(): string
+    {
+        return config('packages.packages.' . self::key() . '.storefront', 'single_product');
     }
 
     /** The header select is a local development tool only. */
@@ -100,9 +118,15 @@ class CurrentPackage
             'actions'  => config('packages.actions', []),
             'aliases'  => config('packages.aliases', []),
             'switcher' => self::switcherEnabled(),
-            'all'      => collect(config('packages.packages', []))
-                ->map(fn ($package, $packageKey) => ['key' => $packageKey, 'label' => $package['label'] ?? $packageKey])
-                ->values()
+            'preview'  => self::preview(),
+            // In upgrade order; modules let the panel say which package opens a locked menu
+            'all'      => collect(config('packages.order', []))
+                ->map(fn ($packageKey) => [
+                    'key'     => $packageKey,
+                    'label'   => config("packages.packages.$packageKey.label", $packageKey),
+                    'modules' => config("packages.packages.$packageKey.modules", []),
+                    'except'  => config("packages.packages.$packageKey.except", []),
+                ])
                 ->all(),
         ];
     }

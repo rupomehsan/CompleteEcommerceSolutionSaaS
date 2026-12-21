@@ -29,8 +29,15 @@ return [
     // domain itself runs something else, e.g. https://app.softvanta.info
     'central_url' => env('TENANCY_CENTRAL_URL'),
 
-    // Host that serves the platform admin API (/api/platform/*)
-    'platform_domain' => env('TENANCY_PLATFORM_DOMAIN', 'platform.' . $base),
+    // Host of the platform owner's login, admin panel and API. By default the main site
+    // itself: {base}/ is the landing page, {base}/login and {base}/admin are the owner's.
+    'platform_domain' => env('TENANCY_PLATFORM_DOMAIN', parse_url((string) env('TENANCY_CENTRAL_URL'), PHP_URL_HOST) ?: $base),
+
+    // First platform owner, created by the seeder (required outside local development)
+    'platform_admin' => [
+        'email'    => env('PLATFORM_ADMIN_EMAIL'),
+        'password' => env('PLATFORM_ADMIN_PASSWORD'),
+    ],
 
     // Used later for custom-domain verification (phase 7)
     'server_ip'    => env('TENANCY_SERVER_IP'),
@@ -85,7 +92,6 @@ return [
         \Modules\Management\ReviewManagement\Review\Database\Seeders\Seeder::class,
         \Modules\Management\CMSManagement\Testimonial\Database\Seeders\Seeder::class,
         \Modules\Management\CMSManagement\HowItWorksStep\Database\Seeders\Seeder::class,
-        \Modules\Management\CMSManagement\BenefitCard\Database\Seeders\Seeder::class,
         \Modules\Management\CMSManagement\Banner\Database\Seeders\Seeder::class,
         \Modules\Management\PromoCodeManagement\PromoCode\Database\Seeders\Seeder::class,
     ],
@@ -94,17 +100,62 @@ return [
     |--------------------------------------------------------------------------
     | Provision seeders
     |--------------------------------------------------------------------------
-    | Default content every new shop starts with (settings, CMS sections, FAQ,
-    | demo product). They run inside tenancy()->runAs($tenant, ...), so
+    | Default content every new shop starts with: "common" plus the list of its
+    | package (App\Tenancy\PackageContent). They run inside runAs($tenant), so
     | tenant_id is filled in automatically. Categories before products.
+    |
+    | A shop that changes package gets the new list too, for empty tables only;
+    | that check reads each seeder's public static $model.
+    | Never put sample reviews or testimonials here: they would appear on a real
+    | shop as if customers had written them. Those belong in demo_seeders.
     */
     'provision_seeders' => [
-        \Modules\Management\SettingManagement\WebsiteSettings\Database\Seeders\Seeder::class,
-        \Modules\Management\CMSManagement\HeroSection\Database\Seeders\Seeder::class,
-        \Modules\Management\FAQManagement\FAQ\Database\Seeders\Seeder::class,
-        \Modules\Management\DeliveryManagement\DeliveryArea\Database\Seeders\Seeder::class,
-        \Modules\Management\ProductManagement\ProductCategory\Database\Seeders\Seeder::class,
-        \Modules\Management\ProductManagement\Attribute\Database\Seeders\Seeder::class,
-        \Modules\Management\ProductManagement\Product\Database\Seeders\Seeder::class,
+        'common' => [
+            \Modules\Management\SettingManagement\WebsiteSettings\Database\Seeders\Seeder::class,
+            \Modules\Management\DeliveryManagement\DeliveryArea\Database\Seeders\Seeder::class,
+        ],
+        'basic' => [
+            \Modules\Management\SettingManagement\ContentManagementSetting\Database\Seeders\Seeder::class,
+            \Modules\Management\SaaSManagement\Tenant\Database\Seeders\Basic\HeroSeeder::class,
+            \Modules\Management\CMSManagement\VideoBottomText\Database\Seeders\Seeder::class,
+            \Modules\Management\CMSManagement\ProductGallery\Database\Seeders\Seeder::class,
+            \Modules\Management\CMSManagement\AtAGlanceStat\Database\Seeders\Seeder::class,
+            \Modules\Management\CMSManagement\ProductDetail\Database\Seeders\Seeder::class,
+            \Modules\Management\CMSManagement\BenefitCard\Database\Seeders\Seeder::class,
+            \Modules\Management\CMSManagement\TrustStripItem\Database\Seeders\Seeder::class,
+            \Modules\Management\CMSManagement\ComboPrice\Database\Seeders\Seeder::class,
+            \Modules\Management\CMSManagement\PriceHighlight\Database\Seeders\Seeder::class,
+            \Modules\Management\CMSManagement\ProductUseBenefit\Database\Seeders\Seeder::class,
+            \Modules\Management\CMSManagement\WhyFromUs\Database\Seeders\Seeder::class,
+            \Modules\Management\CMSManagement\HowToGet\Database\Seeders\Seeder::class,
+            \Modules\Management\CMSManagement\OrderForm\Database\Seeders\Seeder::class,
+            \Modules\Management\CMSManagement\OrderGuide\Database\Seeders\Seeder::class,
+            \Modules\Management\CMSManagement\FaqHeader\Database\Seeders\Seeder::class,
+            \Modules\Management\SaaSManagement\Tenant\Database\Seeders\Basic\FaqSeeder::class,
+            \Modules\Management\SaaSManagement\Tenant\Database\Seeders\Basic\ProductSeeder::class,
+        ],
+        'medium' => [
+            \Modules\Management\CMSManagement\HeroSection\Database\Seeders\Seeder::class,
+            \Modules\Management\FAQManagement\FAQ\Database\Seeders\Seeder::class,
+            \Modules\Management\ProductManagement\ProductCategory\Database\Seeders\Seeder::class,
+            \Modules\Management\ProductManagement\Attribute\Database\Seeders\Seeder::class,
+            \Modules\Management\ProductManagement\Product\Database\Seeders\Seeder::class,
+        ],
+        'pro' => [
+            \Modules\Management\SaaSManagement\Tenant\Database\Seeders\Pro\HeroSeeder::class,
+            \Modules\Management\CMSManagement\BenefitCard\Database\Seeders\Seeder::class,
+            \Modules\Management\FAQManagement\FAQ\Database\Seeders\Seeder::class,
+            \Modules\Management\ProductManagement\ProductCategory\Database\Seeders\Seeder::class,
+            \Modules\Management\ProductManagement\Attribute\Database\Seeders\Seeder::class,
+            \Modules\Management\ProductManagement\Product\Database\Seeders\Seeder::class,
+            \Modules\Management\SaaSManagement\Tenant\Database\Seeders\Pro\BlogSeeder::class,
+        ],
+    ],
+
+    // Public demo shop of each package, linked from the marketing page
+    'demo_shops' => [
+        'basic'  => 'demo-basic',
+        'medium' => 'demo-medium',
+        'pro'    => 'demo-pro',
     ],
 ];

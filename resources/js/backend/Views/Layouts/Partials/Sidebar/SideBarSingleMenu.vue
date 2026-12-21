@@ -1,7 +1,17 @@
 <template>
   <li v-show="visible" class="sb-item" :class="{ 'is-active': isActive, active: isActive }">
     <router-link
-      v-if="routeExists"
+      v-if="upgrade"
+      :to="{ name: 'SaasUpgrade', query: { permission, feature: label } }"
+      class="sb-link is-locked"
+      :title="`${label}: ${upgrade.label} প্যাকেজে আছে`"
+    >
+      <span class="sb-icon parent-icon"><i :class="icon" aria-hidden="true"></i></span>
+      <span class="sb-label menu-title">{{ label }}</span>
+      <span class="sb-badge"><i class="fa-solid fa-lock" aria-hidden="true"></i> {{ upgrade.label }}</span>
+    </router-link>
+    <router-link
+      v-else-if="routeExists"
       :to="{ name: route_name }"
       class="sb-link"
       :title="label"
@@ -20,6 +30,8 @@
 </template>
 
 <script>
+import { mapState } from "pinia";
+import { auth_store } from "../../../../GlobalStore/auth_store";
 import {
   SIDEBAR_KEY,
   humanize,
@@ -29,7 +41,8 @@ import {
 } from "./sidebar_context";
 
 /**
- * Single sidebar entry. Props are part of the module generator contract
+ * Single sidebar entry. With `permission`, an item closed in the shop's package shows a
+ * lock that leads to the upgrade page, and one the user may not use is hidden. Props are part of the module generator contract
  * (Modules/Commands/ModelingDirectory.php): keep `menu_title`, `route_name`, `icon`.
  */
 export default {
@@ -38,12 +51,17 @@ export default {
     route_name: { type: String, default: "" },
     icon: { type: String, default: "fa-regular fa-circle" },
     badge: { type: [String, Number], default: null },
+    permission: { type: String, default: "" },
   },
   inject: {
     sidebar: { from: SIDEBAR_KEY, default: null },
   },
   data: () => ({ uid: nextMenuId() }),
   computed: {
+    ...mapState(auth_store, ["has_permission", "upgrade_for"]),
+    upgrade() {
+      return this.permission ? this.upgrade_for(this.permission) : null;
+    },
     label() {
       return humanize(this.menu_title);
     },
@@ -54,6 +72,7 @@ export default {
       return isRouteFamilyActive(this.$route.name, this.route_name);
     },
     visible() {
+      if (this.permission && !this.upgrade && !this.has_permission(this.permission)) return false;
       if (!this.sidebar) return true;
       return matchesQuery(this.menu_title, this.sidebar.query.value);
     },

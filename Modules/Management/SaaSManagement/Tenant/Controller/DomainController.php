@@ -84,7 +84,7 @@ class DomainController extends BaseController
     {
         $domain = $this->find($id);
 
-        if ($this->isPlatformSubdomain($domain, tenant())) {
+        if ($domain->isPlatformSubdomain()) {
             return messageResponse('প্ল্যাটফর্মের সাবডোমেইন মুছে ফেলা যায় না।', [], 422, 'error');
         }
 
@@ -104,14 +104,9 @@ class DomainController extends BaseController
         return tenant()->domains()->findOrFail($id);         // only this shop's domains
     }
 
-    private function isPlatformSubdomain(Domain $domain, Tenant $tenant): bool
-    {
-        return $domain->domain === $tenant->slug . '.' . config('tenancy.base_domain');
-    }
-
     private function present(Domain $d, Tenant $tenant): array
     {
-        $platform = $this->isPlatformSubdomain($d, $tenant);
+        $platform = $d->isPlatformSubdomain();
 
         return [
             'id'          => $d->id,
@@ -120,11 +115,7 @@ class DomainController extends BaseController
             'verified'    => (bool) $d->verified_at,
             'verified_at' => $d->verified_at,
             'platform'    => $platform,
-            'dns'         => $platform ? null : [
-                ['type' => 'TXT', 'name' => DomainVerifier::recordName($d->domain), 'value' => $d->verification_token],
-                ['type' => 'CNAME', 'name' => $d->domain, 'value' => config('tenancy.cname_target'), 'note' => 'সাবডোমেইন (www.…) হলে'],
-                ['type' => 'A', 'name' => $d->domain, 'value' => config('tenancy.server_ip') ?: 'SERVER_IP', 'note' => 'মূল ডোমেইন (rupomwatch.com) হলে'],
-            ],
+            'dns'         => $platform ? null : $d->dnsRecords(),
         ];
     }
 }

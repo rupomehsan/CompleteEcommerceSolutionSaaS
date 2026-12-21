@@ -11,7 +11,6 @@ export default defineConfig({
         "resources/css/admin/app.css",
         "resources/js/frontend/app.js",
         "resources/js/backend/Views/app.js",
-        "resources/js/platform/app.js",     // SaaS platform admin (platform.{base_domain})
       ],
       refresh: true,
     }),

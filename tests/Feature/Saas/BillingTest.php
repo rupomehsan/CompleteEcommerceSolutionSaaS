@@ -28,7 +28,7 @@ class BillingTest extends TenancyTestCase
 
     public function test_billing_page_data_and_banner(): void
     {
-        $shop = $this->makeTenant('bill-b', 'trialing', 'growth');
+        $shop = $this->makeTenant('bill-b', 'trialing', 'medium');
         $this->makeSubscription($shop, 'trialing', now()->addDays(5));
         $this->makeOwner($shop);
         tenancy()->runAs($shop, fn () => Product::create(['name' => 'P', 'status' => 'active']));
@@ -56,18 +56,18 @@ class BillingTest extends TenancyTestCase
 
     public function test_checkout_reuses_or_replaces_the_open_invoice(): void
     {
-        $shop = $this->makeTenant('bill-d', 'active', 'starter');
+        $shop = $this->makeTenant('bill-d', 'active', 'basic');
         $this->makeSubscription($shop, 'active', now()->addDays(2));
         $this->makeOwner($shop);
         $token = $this->loginToken($shop);
         $checkout = fn ($plan, $cycle = 'monthly') => $this->freshAuth()->withToken($token)
             ->postJson($this->shopUrl($shop, 'api/v1/saas/billing/checkout'), ['plan' => $plan, 'billing_cycle' => $cycle]);
 
-        $first = $checkout('growth')->assertCreated()->json('data.invoice_number');
-        $this->assertSame($first, $checkout('growth')->json('data.invoice_number'), 'same plan → same invoice');
+        $first = $checkout('medium')->assertCreated()->json('data.invoice_number');
+        $this->assertSame($first, $checkout('medium')->json('data.invoice_number'), 'same plan → same invoice');
 
-        $yearly = $checkout('growth', 'yearly')->assertCreated();
-        $this->assertEquals(9990, $yearly->json('data.amount'));
+        $yearly = $checkout('basic', 'yearly')->assertCreated();
+        $this->assertEquals(4990, $yearly->json('data.amount'));
         $this->assertSame('void', Invoice::where('invoice_number', $first)->value('status'));
         $this->assertSame(1, Invoice::where('tenant_id', $shop->id)->where('status', 'unpaid')->count());
     }
@@ -78,22 +78,22 @@ class BillingTest extends TenancyTestCase
         $this->makeSubscription($shop);
         $this->makeOwner($shop);
         // one product more than Starter allows
-        $starterMax = (int) \Modules\Management\SaaSManagement\Plan\Database\Models\Model::where('slug', 'starter')->first()->limits['max_products'];
+        $starterMax = (int) \Modules\Management\SaaSManagement\Plan\Database\Models\Model::where('slug', 'basic')->first()->limits['max_products'];
         tenancy()->runAs($shop, fn () => collect(range(1, $starterMax + 1))->each(fn ($i) => Product::create(['name' => "P$i", 'status' => 'active'])));
 
         $this->freshAuth()->withToken($this->loginToken($shop))->postJson($this->shopUrl($shop, 'api/v1/saas/billing/checkout'),
-            ['plan' => 'starter', 'billing_cycle' => 'monthly'])->assertStatus(422)->assertJsonPath('data.code', 'plan_too_small');
+            ['plan' => 'basic', 'billing_cycle' => 'monthly'])->assertStatus(422)->assertJsonPath('data.code', 'plan_too_small');
     }
 
     public function test_manual_payment_submission_and_confirmation(): void
     {
-        $shop = $this->makeTenant('bill-f', 'trialing', 'starter');
+        $shop = $this->makeTenant('bill-f', 'trialing', 'basic');
         $sub  = $this->makeSubscription($shop, 'trialing', now()->addDays(4));
         $this->makeOwner($shop);
         $token = $this->loginToken($shop);
 
         $number = $this->freshAuth()->withToken($token)->postJson($this->shopUrl($shop, 'api/v1/saas/billing/checkout'),
-            ['plan' => 'growth', 'billing_cycle' => 'monthly'])->json('data.invoice_number');
+            ['plan' => 'medium', 'billing_cycle' => 'monthly'])->json('data.invoice_number');
 
         $this->freshAuth()->withToken($token)->postJson($this->shopUrl($shop, "api/v1/saas/billing/invoices/{$number}/pay"),
             ['method' => 'bkash', 'transaction_id' => 'TRX123', 'sender_number' => '01711111111'])->assertOk();
@@ -109,7 +109,7 @@ class BillingTest extends TenancyTestCase
 
         $sub->refresh();
         $this->assertSame('active', $sub->status);
-        $this->assertSame('growth', $sub->plan->slug, 'plan switched by the invoice');
+        $this->assertSame('medium', $sub->plan->slug, 'plan switched by the invoice');
         $this->assertTrue($sub->current_period_end->isSameDay($periodEndBefore->copy()->addMonth()), 'trial days kept, one month added once');
         $this->assertSame('active', $shop->fresh()->status);
         $this->assertSame('TRX123', $invoice->fresh()->transaction_id);

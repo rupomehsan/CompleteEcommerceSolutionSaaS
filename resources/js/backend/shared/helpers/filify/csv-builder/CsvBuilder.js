@@ -19,6 +19,27 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 // Object.defineProperty(exports, "__esModule", { value: true });
 // var BaseBuilder_1 = __importDefault(require("../core/BaseBuilder"));
+/** Readable text for any value: a relation becomes its name, a list "a, b". */
+export function toText(value) {
+    if (value === null || value === undefined) return '';
+    if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+    if (Array.isArray(value)) return value.map(toText).filter(Boolean).join(', ');
+    if (typeof value === 'object') {
+        var name = ['name', 'title', 'label', 'category_name', 'order_number'].find(function (key) { return typeof value[key] === 'string'; });
+        return name ? value[name] : JSON.stringify(value);
+    }
+    return String(value);
+}
+/**
+ * One CSV cell. Shoppers type names and addresses themselves, and Excel runs a
+ * cell that starts with = + - or @ as a formula, so such text gets a leading '.
+ * Numbers and phone numbers (+880 1712…) stay as they are.
+ */
+export function toCell(value) {
+    var text = toText(value);
+    if (/^[=+\-@\t\r]/.test(text) && !/^[+-]?[\d\s().,-]+$/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+}
 var CsvBuilder = /** @class */ (function (_super) {
     __extends(CsvBuilder, _super);
     function CsvBuilder(fileName) {
@@ -47,10 +68,7 @@ var CsvBuilder = /** @class */ (function (_super) {
         return this;
     };
     CsvBuilder.prototype.escapeCell = function (cellData) {
-        if (typeof cellData === 'string') {
-            return '"' + cellData.replace(/\"/g, '""') + '"';
-        }
-        return cellData;
+        return toCell(cellData);
     };
     CsvBuilder.prototype.getRowData = function (row) {
         return row.map(this.escapeCell).join(this._Delimeter);

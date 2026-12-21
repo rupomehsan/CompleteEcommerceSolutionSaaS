@@ -7,6 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#ffffff" />
+    <meta name="app-context" content="{{ $context }}" />
+    <meta name="base-domain" content="{{ config('tenancy.base_domain') }}" />
     <meta name="tenant-id" content="{{ tenancy()->id() }}" />
     <title>{{ config('app.name', 'Laravel') }} · Admin</title>
 

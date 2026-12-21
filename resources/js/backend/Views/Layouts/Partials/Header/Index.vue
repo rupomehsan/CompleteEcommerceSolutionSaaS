@@ -14,25 +14,22 @@
     </div>
 
     <div class="tb-right">
+      <admin-switch v-if="is_platform" />
+
       <!-- Package preview: local development only (PACKAGE_SWITCHER=true), see config/packages.php -->
       <label
-        v-if="package_info && package_info.switcher"
+        v-if="package_info && package_info.switcher && !is_framed"
         class="tb-package"
         :data-package="package_info.key"
         title="Preview the admin panel as this package (development only)"
       >
         <span class="tb-package-dev">DEV</span>
         <span class="tb-package-dot" aria-hidden="true"></span>
-        <select :value="package_info.key" aria-label="Package preview" @change="switch_package($event.target.value)">
+        <select :value="package_info.preview || ''" aria-label="Package preview" @change="switch_package($event.target.value)">
+          <option value="">Shop plan{{ package_info.preview ? "" : ` (${package_info.label})` }}</option>
           <option v-for="item in package_info.all" :key="item.key" :value="item.key">{{ item.label }}</option>
         </select>
       </label>
-
-      <button type="button" class="tb-search" @click="layout.request_menu_search()">
-        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-        <span>Search menu…</span>
-        <kbd>{{ shortcutLabel }}</kbd>
-      </button>
 
       <a
         href="/"
@@ -136,10 +133,10 @@
             <div class="tb-menu-user-mail">{{ auth_info.email }}</div>
           </div>
         </div>
-        <router-link class="dropdown-item" :to="{ name: 'AdminProfileSettings' }">
+        <router-link v-if="!is_platform" class="dropdown-item" :to="{ name: 'AdminProfileSettings' }">
           <i class="fa-regular fa-user" aria-hidden="true"></i> My profile
         </router-link>
-        <router-link class="dropdown-item" :to="{ name: 'AdminSiteSettings' }">
+        <router-link v-if="!is_platform" class="dropdown-item" :to="{ name: 'AdminSiteSettings' }">
           <i class="fa-solid fa-sliders" aria-hidden="true"></i> Site settings
         </router-link>
         <button type="button" class="dropdown-item" @click="layout.open_customizer()">
@@ -163,15 +160,16 @@ import { auth_store, PACKAGE_PREVIEW_KEY } from "../../../../GlobalStore/auth_st
 import { global_store } from "../../../../GlobalStore/global_store";
 import { layout_store } from "../../../../GlobalStore/layout_store";
 import { isDark, toggleTheme } from "../../../../utils/theme";
+import { is_framed, is_platform } from "../../../../utils/context.js";
 import Breadcrumbs from "./Breadcrumbs.vue";
-
-const isMac = /Mac|iPhone|iPad/i.test(navigator.userAgent || "");
+import AdminSwitch from "./AdminSwitch.vue";
 
 export default {
-  components: { Breadcrumbs },
+  components: { Breadcrumbs, AdminSwitch },
 
   data: () => ({
-    shortcutLabel: isMac ? "⌘K" : "Ctrl K",
+    is_platform,
+    is_framed,
   }),
 
   computed: {
@@ -199,7 +197,7 @@ export default {
       immediate: true,
       handler(info) {
         const root = document.documentElement;
-        if (info && info.switcher) root.setAttribute("data-package-preview", info.key);
+        if (info && info.preview) root.setAttribute("data-package-preview", info.key);
         else root.removeAttribute("data-package-preview");
       },
     },
@@ -210,7 +208,8 @@ export default {
 
     /** Reload so menus, routes, dashboard and API all switch to the new package together. */
     switch_package(key) {
-      localStorage.setItem(PACKAGE_PREVIEW_KEY, key);
+      if (key) localStorage.setItem(PACKAGE_PREVIEW_KEY, key);
+      else localStorage.removeItem(PACKAGE_PREVIEW_KEY); // back to the shop's own plan
       window.location.reload();
     },
     ...mapActions(auth_store, { sign_out: "sign_out" }),

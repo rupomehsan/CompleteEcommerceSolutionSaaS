@@ -13,17 +13,17 @@ class MarketingHomeTest extends TenancyTestCase
         $res = $this->get($this->centralUrl('/'))->assertOk();
 
         $res->assertSee('ফিচার')->assertSee('প্রাইসিং')->assertSee('প্রশ্নোত্তর')
-            ->assertSee('/signup?plan=growth', false)              // plan buttons
-            ->assertSee('৯৯৯')                                      // Growth price from the plans table (Bangla digits)
+            ->assertSee('/signup?plan=medium', false)              // plan buttons
+            ->assertSee('৯৯৯')                                      // Medium price from the plans table (Bangla digits)
             ->assertSee('<meta name="description"', false)
             ->assertDontSee('ডেমো শপ দেখুন');                       // no demo shop yet
     }
 
     public function test_demo_link_appears_when_a_demo_shop_exists(): void
     {
-        Tenant::factory()->create(['slug' => 'demo', 'status' => 'trialing']);
+        Tenant::factory()->create(['slug' => 'demo-medium', 'status' => 'trialing']);
 
-        $this->get($this->centralUrl('/'))->assertOk()->assertSee('ডেমো শপ দেখুন')->assertSee('demo.localhost', false);
+        $this->get($this->centralUrl('/'))->assertOk()->assertSee('ডেমো শপ দেখুন')->assertSee('demo-medium.localhost', false);
     }
 
     public function test_shop_domains_still_serve_the_shop_not_the_marketing_page(): void

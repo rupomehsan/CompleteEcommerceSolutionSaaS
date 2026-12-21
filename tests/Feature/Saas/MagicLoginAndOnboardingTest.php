@@ -48,7 +48,7 @@ class MagicLoginAndOnboardingTest extends TenancyTestCase
 
     public function test_onboarding_wizard_saves_each_step(): void
     {
-        $a = $this->makeTenant('onboard-a');
+        $a = $this->makeTenant('onboard-a', 'active', 'basic');
         $a->update(['meta' => ['onboarding_step' => 'shop', 'onboarding_completed' => false]]);
         $this->makeOwner($a);
         tenancy()->runAs($a, fn () => DeliveryArea::create(['area_name' => 'Old area', 'delivery_charge' => 99, 'status' => 'active']));

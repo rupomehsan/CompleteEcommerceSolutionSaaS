@@ -22,6 +22,10 @@ return new class extends Migration
         'orders', 'order_items', 'customers', 'promo_codes', 'delivery_areas', 'reviews', 'f_a_qs',
         'con_setting_title', 'con_setting_title_values',
         'hero_sections', 'benefit_cards', 'how_it_works_steps', 'testimonials', 'banners',
+        'at_a_glance_stats', 'combo_prices', 'content_management_settings', 'faq_headers', 'how_to_gets',
+        'order_forms', 'order_guides', 'price_highlights', 'product_details', 'product_galleries',
+        'product_use_benefits', 'trust_strip_items', 'video_bottom_texts', 'why_from_uses',
+        'blogs', 'blog_categories', 'blog_tags', 'blog_blog_tags', 'blog_writers',
     ];
 
     /** index name => [table, columns, unique] */

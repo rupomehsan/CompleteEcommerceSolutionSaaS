@@ -4,13 +4,16 @@ namespace Modules\Management\SaaSManagement\Tenant\Controller;
 
 use App\Http\Controllers\Controller as BaseController;
 use App\Jobs\ProvisionTenantContent;
+use App\Support\CurrentPackage;
 use App\Tenancy\Billing;
+use App\Tenancy\ChangePlan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Modules\Management\DeliveryManagement\DeliveryArea\Database\Models\Model as DeliveryArea;
 use Modules\Management\OrderManagement\Order\Database\Models\Model as Order;
 use Modules\Management\ProductManagement\Product\Database\Models\Model as Product;
+use Modules\Management\ProductManagement\ProductCategory\Database\Models\Model as Category;
 use Modules\Management\SaaSManagement\Plan\Database\Models\Model as Plan;
 use Modules\Management\SaaSManagement\Subscription\Database\Models\InvoiceModel as Invoice;
 use Modules\Management\SettingManagement\WebsiteSettings\Database\Models\Model as SettingTitle;
@@ -22,13 +25,20 @@ use Modules\Management\UserManagement\User\Database\Models\Model as User;
  *   GET  /api/v1/saas/billing                    plan, usage, invoices, plans
  *   POST /api/v1/saas/billing/checkout           invoice for a plan + cycle
  *   POST /api/v1/saas/billing/invoices/{no}/pay  manual bKash/Nagad TrxID
+ *   POST /api/v1/saas/billing/change-plan        upgrade, or schedule a downgrade
+ *   POST /api/v1/saas/billing/keep-plan          undo a scheduled downgrade
  *   POST /api/v1/saas/billing/cancel | resume
  *   GET  /api/v1/saas/onboarding                 wizard state
  *   POST /api/v1/saas/onboarding/{step}          save one wizard step
  */
 class ShopController extends BaseController
 {
-    public const STEPS = ['shop', 'product', 'delivery', 'contact', 'finish'];
+    /** Setup wizard steps per package: Basic sells one product, the others start with categories. */
+    public const STEPS = [
+        'basic'  => ['shop', 'product', 'delivery', 'contact', 'finish'],
+        'medium' => ['shop', 'categories', 'delivery', 'contact', 'finish'],
+        'pro'    => ['shop', 'categories', 'delivery', 'contact', 'finish'],
+    ];
 
     public function shop()
     {
@@ -39,7 +49,7 @@ class ShopController extends BaseController
             'name'          => $tenant->name,
             'slug'          => $tenant->slug,
             'status'        => $tenant->status,
-            'plan'          => $tenant->plan?->only(['name', 'slug']),
+            'plan'          => $tenant->plan?->only(['name', 'slug', 'package']),
             'trial_ends_at' => $tenant->trial_ends_at,
             'period_end'    => $sub?->current_period_end,
             'cancel_at'     => $sub?->cancel_at,
@@ -62,14 +72,14 @@ class ShopController extends BaseController
 
         return entityResponse([
             'status'       => $tenant->status,
-            'subscription' => $sub?->load('plan:id,name,slug,price_monthly,price_yearly'),
+            'subscription' => $sub?->load(['plan:id,name,slug,package,price_monthly,price_yearly', 'nextPlan:id,name,slug,package']),
             'limits'       => $tenant->plan?->limits ?? [],
             'usage'        => self::usage(),
             'invoices'     => Invoice::where('tenant_id', $tenant->id)->latest('id')->limit(24)
-                ->get(['id', 'invoice_number', 'plan_id', 'billing_cycle', 'amount', 'currency', 'status', 'due_date',
+                ->get(['id', 'invoice_number', 'plan_id', 'kind', 'billing_cycle', 'amount', 'currency', 'status', 'due_date',
                     'period_start', 'period_end', 'paid_at', 'gateway', 'transaction_id', 'submitted_at', 'payment_submission'])
                 ->load('plan:id,name'),
-            'plans'        => Plan::active()->orderBy('sort_order')->get(['id', 'name', 'slug', 'price_monthly', 'price_yearly', 'limits']),
+            'plans'        => Plan::active()->orderBy('sort_order')->get(['id', 'name', 'slug', 'package', 'price_monthly', 'price_yearly', 'limits']),
             'payment_info' => [
                 // Where merchants send money (shown on the billing page). Set in .env.
                 'bkash' => env('SAAS_BKASH_NUMBER'),
@@ -94,13 +104,62 @@ class ShopController extends BaseController
         $plan = Plan::where('slug', $data['plan'])->firstOrFail();
 
         // A smaller plan must still fit what the shop already uses
-        if ($problem = self::downgradeProblem($plan)) {
+        if ($problem = ChangePlan::problem($plan)) {
             return messageResponse($problem, ['code' => 'plan_too_small'], 422, 'error');
+        }
+
+        // In a paid period another plan is a plan change (prorated or scheduled), not a renewal
+        if ($sub->status === 'active' && (int) $sub->plan_id !== (int) $plan->id && (int) $sub->next_plan_id !== (int) $plan->id) {
+            return $this->planChange($sub, $plan);
         }
 
         $invoice = Billing::issueInvoice($sub, $plan, $data['billing_cycle']);
 
         return messageResponse('ইনভয়েস তৈরি হয়েছে', $invoice->only(['invoice_number', 'amount', 'currency', 'due_date', 'billing_cycle']), 201);
+    }
+
+    /** Upgrade now (after paying the difference) or move to a smaller plan when the period ends. */
+    public function changePlan(Request $request)
+    {
+        $data = $request->validate([
+            'plan' => ['required', \Illuminate\Validation\Rule::exists('plans', 'slug')->where('is_active', true)],
+        ]);
+
+        $sub  = Billing::currentSubscription();
+        $plan = Plan::where('slug', $data['plan'])->firstOrFail();
+
+        if (!$sub || in_array($sub->status, ['suspended', 'cancelled'], true)) {
+            return messageResponse('আগে সাবস্ক্রিপশন চালু করুন।', ['code' => 'subscription_inactive'], 422, 'error');
+        }
+        if ((int) $sub->plan_id === (int) $plan->id) {
+            return messageResponse('আপনি এখন এই প্ল্যানেই আছেন।', ['code' => 'same_plan'], 422, 'error');
+        }
+        if ($problem = ChangePlan::problem($plan)) {
+            return messageResponse($problem, ['code' => 'plan_too_small'], 422, 'error');
+        }
+
+        return $this->planChange($sub, $plan);
+    }
+
+    public function keepPlan()
+    {
+        if ($sub = Billing::currentSubscription()) {
+            ChangePlan::cancelScheduled($sub);
+        }
+
+        return messageResponse('এখনকার প্ল্যানই থাকছে।');
+    }
+
+    private function planChange($sub, Plan $plan)
+    {
+        $change = ChangePlan::request($sub, $plan);
+
+        return match ($change['result']) {
+            ChangePlan::NOW       => messageResponse("এখন থেকে আপনি {$plan->name} প্ল্যানে আছেন।", ['result' => 'now']),
+            ChangePlan::PAY       => messageResponse("পেমেন্ট হলেই {$plan->name} প্ল্যান চালু হবে।", ['result' => 'pay']
+                + $change['invoice']->only(['invoice_number', 'amount', 'currency', 'due_date', 'billing_cycle']), 201),
+            ChangePlan::SCHEDULED => messageResponse("{$change['at']->format('d/m/Y')} তারিখে {$plan->name} প্ল্যান চালু হবে। ততদিন এখনকার প্ল্যানই থাকবে।", ['result' => 'scheduled', 'at' => $change['at']]),
+        };
     }
 
     public function submitPayment(Request $request, string $number)
@@ -170,24 +229,6 @@ class ShopController extends BaseController
         ];
     }
 
-    private static function downgradeProblem(Plan $plan): ?string
-    {
-        $usage = self::usage();
-        $checks = [
-            'max_products' => [$usage['products'], 'প্রোডাক্ট'],
-            'max_staff'    => [$usage['staff'], 'ইউজার'],
-        ];
-
-        foreach ($checks as $key => [$used, $label]) {
-            $limit = $plan->limit($key);
-            if ($limit !== null && $used > (int) $limit) {
-                return "{$plan->name} প্ল্যানে সর্বোচ্চ {$limit}টি {$label} রাখা যায়, আপনার আছে {$used}টি।";
-            }
-        }
-
-        return null;
-    }
-
     /* ──────────────────────────── Onboarding ─────────────────────────── */
 
     public function onboarding()
@@ -198,7 +239,7 @@ class ShopController extends BaseController
         return entityResponse([
             'step'      => $tenant->meta['onboarding_step'] ?? 'shop',
             'completed' => (bool) ($tenant->meta['onboarding_completed'] ?? false),
-            'steps'     => self::STEPS,
+            'steps'     => self::steps(),
             'values'    => [
                 'site_name'       => self::setting('site_name') ?? $tenant->name,
                 'logo'            => self::setting('image'),
@@ -207,6 +248,7 @@ class ShopController extends BaseController
                 'messenger_url'   => self::setting('messenger_url'),
                 'address'         => self::setting('address'),
                 'product'         => $product?->only(['id', 'name', 'description', 'regular_price', 'sales_price', 'image']),
+                'categories'      => Category::where('status', 'active')->orderBy('display_order')->orderBy('id')->get(['id', 'category_name', 'parent_category_id']),
                 'delivery_areas'  => DeliveryArea::where('status', 'active')->get(['id', 'area_name', 'delivery_charge']),
             ],
             'shop_url'  => tenant_url($tenant, '/'),
@@ -215,7 +257,8 @@ class ShopController extends BaseController
 
     public function saveStep(Request $request, string $step)
     {
-        if (!in_array($step, self::STEPS, true)) {
+        $steps = self::steps();
+        if (!in_array($step, $steps, true)) {
             abort(404);
         }
 
@@ -223,6 +266,8 @@ class ShopController extends BaseController
             'shop'     => ['site_name' => 'required|string|max:150', 'phone_number' => 'nullable|string|max:30', 'logo' => 'nullable|image|max:2048'],
             'product'  => ['name' => 'required|string|max:255', 'regular_price' => 'required|numeric|min:0',
                            'sales_price' => 'nullable|numeric|min:0|lte:regular_price', 'description' => 'nullable|string', 'image' => 'nullable|image|max:4096'],
+            'categories' => ['categories' => 'required|array|min:1|max:50', 'categories.*.id' => 'nullable|integer',
+                             'categories.*.category_name' => 'required|string|max:255'],
             'delivery' => ['areas' => 'required|array|min:1|max:20', 'areas.*.area_name' => 'required|string|max:100',
                            'areas.*.delivery_charge' => 'required|numeric|min:0'],
             'contact'  => ['whatsapp_number' => 'nullable|string|max:30', 'messenger_url' => 'nullable|url|max:255', 'address' => 'nullable|string|max:255'],
@@ -231,17 +276,18 @@ class ShopController extends BaseController
 
         $data = $request->validate($rules);
 
-        DB::transaction(function () use ($request, $step, $data) {
+        DB::transaction(function () use ($request, $step, $steps, $data) {
             match ($step) {
                 'shop'     => self::saveShop($request, $data),
                 'product'  => self::saveProduct($request, $data),
+                'categories' => self::saveCategories($data['categories']),
                 'delivery' => self::saveDelivery($data),
                 'contact'  => collect($data)->each(fn ($v, $k) => ProvisionTenantContent::setSetting($k, $v)),
                 'finish'   => null,
             };
 
             $tenant = tenant();
-            $next   = self::STEPS[array_search($step, self::STEPS, true) + 1] ?? 'finish';
+            $next   = $steps[array_search($step, $steps, true) + 1] ?? 'finish';
             $tenant->update(['meta' => array_merge($tenant->meta ?? [], [
                 'onboarding_step'      => $next,
                 'onboarding_completed' => $step === 'finish' || ($tenant->meta['onboarding_completed'] ?? false),
@@ -268,11 +314,25 @@ class ShopController extends BaseController
     {
         $values = collect($data)->only(['name', 'regular_price', 'sales_price', 'description'])->all();
         if ($request->hasFile('image')) {
-            $values['image'] = uploader($request->file('image'), 'uploads/product');
+            $values['image'] = [uploader($request->file('image'), 'uploads/product')];
         }
 
         $product = Product::orderBy('id')->first();
         $product ? $product->update($values) : Product::create($values + ['status' => 'active']);
+    }
+
+    /** Rename, add, or switch off categories. Nothing is deleted: products may still point to them. */
+    private static function saveCategories(array $rows): void
+    {
+        $keep = [];
+        foreach ($rows as $i => $row) {
+            $values   = ['category_name' => $row['category_name'], 'display_order' => $i + 1, 'status' => 'active'];
+            $category = !empty($row['id']) ? Category::find($row['id']) : null;
+            $category ? $category->update($values) : $category = Category::create($values);
+            $keep[] = $category->id;
+        }
+
+        Category::whereNotIn('id', $keep)->update(['status' => 'inactive']);
     }
 
     private static function saveDelivery(array $data): void
@@ -288,6 +348,12 @@ class ShopController extends BaseController
                 'status'          => 'active',
             ]);
         }
+    }
+
+    /** @return string[] */
+    private static function steps(): array
+    {
+        return self::STEPS[CurrentPackage::key()] ?? self::STEPS['basic'];
     }
 
     private static function setting(string $key): ?string

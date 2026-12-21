@@ -11,8 +11,8 @@
       <!-- Serial # (continues across pages) -->
       <td v-if="key === 'id'" class="col-index">{{ offset + dataindex + 1 }}</td>
 
-      <!-- Status -->
-      <td v-else-if="key === 'status'">
+      <!-- Status (status, order_status, payment_status …) -->
+      <td v-else-if="key === 'status' || key.endsWith('_status')">
         <span v-if="item[key]" class="status-badge" :class="statusTone(item[key])">{{ item[key] }}</span>
         <span v-else class="tb-none">—</span>
       </td>
@@ -184,11 +184,18 @@ const STATUS_TONES = {
   published: 'is-success',
   approved: 'is-success',
   completed: 'is-success',
+  delivered: 'is-success',
   inactive: 'is-warning',
-  pending: 'is-info',
+  pending: 'is-warning',
+  confirmed: 'is-info',
+  processing: 'is-info',
+  shipped: 'is-info',
   scheduled: 'is-info',
   draft: '',
   rejected: 'is-danger',
+  failed: 'is-danger',
+  cancelled: 'is-danger',
+  returned: 'is-danger',
   blocked: 'is-danger',
   trashed: 'is-danger',
   deleted: 'is-danger',

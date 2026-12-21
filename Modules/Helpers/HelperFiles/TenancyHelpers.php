@@ -86,6 +86,17 @@ if (!function_exists('tenant_url')) {
     }
 }
 
+if (!function_exists('platform_url')) {
+    /** Absolute URL on the platform owner's host (the main domain, see tenancy.platform_domain). */
+    function platform_url(string $path = '/'): string
+    {
+        $request = request();
+        $port    = in_array((int) $request->getPort(), [80, 443], true) ? '' : ':' . $request->getPort();
+
+        return $request->getScheme() . '://' . config('tenancy.platform_domain') . $port . '/' . ltrim($path, '/');
+    }
+}
+
 if (!function_exists('central_url')) {
     /**
      * URL on the platform's own site (landing, signup, payment IPN).

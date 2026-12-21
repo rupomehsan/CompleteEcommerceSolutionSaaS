@@ -1,4 +1,4 @@
-﻿import CsvBuilder from "./filify";
+import CsvBuilder from "@/shared/helpers/filify";
 import setup from "../setup";
 
 let store_prefix = setup.store_prefix;

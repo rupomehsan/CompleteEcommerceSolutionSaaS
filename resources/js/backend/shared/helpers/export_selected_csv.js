@@ -21,7 +21,6 @@ function export_selected_csv(data) {
 
     // Clear selection using store action
     this.clear_selected();
-    document.querySelector('.select_all_checkbox').checked = false;
 }
 
 export default export_selected_csv;

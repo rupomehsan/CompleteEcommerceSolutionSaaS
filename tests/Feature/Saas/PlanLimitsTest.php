@@ -15,18 +15,18 @@ class PlanLimitsTest extends TenancyTestCase
 {
     public function test_product_limit_blocks_new_products(): void
     {
-        $starter = $this->makeTenant('lim-a', 'active', 'starter');
-        $this->makeOwner($starter);
-        $limit = (int) $starter->plan->limits['max_products'];
-        $this->assertGreaterThan(15, $limit, 'Starter must hold the 15 sample products a new shop gets');
-        tenancy()->runAs($starter, function () use ($limit) {
+        $basic = $this->makeTenant('lim-a', 'active', 'basic');
+        $this->makeOwner($basic);
+        $limit = (int) $basic->plan->limits['max_products'];
+        $this->assertSame(1, $limit, 'Basic sells one product');
+        tenancy()->runAs($basic, function () use ($limit) {
             for ($i = 1; $i <= $limit; $i++) {
                 Product::create(['name' => "P$i", 'status' => 'active']);
             }
         });
-        $token = $this->loginToken($starter);
+        $token = $this->loginToken($basic);
 
-        $this->freshAuth()->withToken($token)->postJson($this->shopUrl($starter, 'api/v1/products/store'), ['name' => 'Two', 'regular_price' => 10])
+        $this->freshAuth()->withToken($token)->postJson($this->shopUrl($basic, 'api/v1/products/store'), ['name' => 'Two', 'regular_price' => 10])
             ->assertForbidden()->assertJsonPath('data.code', 'plan_limit');
 
         $pro = $this->makeTenant('lim-b', 'active', 'pro');            // unlimited
@@ -38,10 +38,10 @@ class PlanLimitsTest extends TenancyTestCase
 
     public function test_staff_limit_blocks_new_users(): void
     {
-        $starter = $this->makeTenant('lim-c', 'active', 'starter');   // max_staff = 1 (the owner)
-        $this->makeOwner($starter);
+        $basic = $this->makeTenant('lim-c', 'active', 'basic');   // max_staff = 1 (the owner)
+        $this->makeOwner($basic);
 
-        $this->freshAuth()->withToken($this->loginToken($starter))->postJson($this->shopUrl($starter, 'api/v1/users/store'), [
+        $this->freshAuth()->withToken($this->loginToken($basic))->postJson($this->shopUrl($basic, 'api/v1/users/store'), [
             'name' => 'New', 'email' => 'new@test.com', 'password' => 'secret-123',
         ])->assertForbidden()->assertJsonPath('data.code', 'plan_limit');
     }
@@ -70,10 +70,10 @@ class PlanLimitsTest extends TenancyTestCase
     public function test_plan_feature_middleware(): void
     {
         Route::middleware(['api', 'plan.feature:custom_domain'])->get('api/__feature-check', fn () => 'ok');
-        $starter = $this->makeTenant('lim-e', 'active', 'starter');
+        $basic = $this->makeTenant('lim-e', 'active', 'basic');
         $pro     = $this->makeTenant('lim-f', 'active', 'pro');
 
-        $this->getJson($this->shopUrl($starter, 'api/__feature-check'))->assertForbidden()->assertJsonPath('code', 'plan_feature');
+        $this->getJson($this->shopUrl($basic, 'api/__feature-check'))->assertForbidden()->assertJsonPath('code', 'plan_feature');
         $this->getJson($this->shopUrl($pro, 'api/__feature-check'))->assertOk();
     }
 }

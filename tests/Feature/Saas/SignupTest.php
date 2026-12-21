@@ -28,7 +28,7 @@ class SignupTest extends TenancyTestCase
         return $this->postJson($this->centralUrl('api/saas/signup'), array_merge([
             'shop_name' => 'Rupom Watch', 'slug' => 'rupom-watch', 'owner_name' => 'Rupom', 'email' => $email,
             'phone' => '01700000000', 'password' => 'secret-123', 'password_confirmation' => 'secret-123',
-            'plan' => 'growth', 'otp' => $otp, 'accept_terms' => true,
+            'plan' => 'medium', 'otp' => $otp, 'accept_terms' => true,
         ], $overrides));
     }
 
@@ -94,6 +94,27 @@ class SignupTest extends TenancyTestCase
         $this->postJson($this->shopUrl($tenant, 'api/v1/login'), ['email' => 'merchant@test.com', 'password' => 'secret-123'])->assertOk();
     }
 
+    /** @dataProvider packages */
+    public function test_each_package_starts_with_its_own_storefront_and_content(string $plan, string $page, int $products): void
+    {
+        $this->withoutVite();
+        $this->signup(['plan' => $plan])->assertCreated();
+        $tenant = Tenant::where('slug', 'rupom-watch')->first();
+
+        $this->get($this->shopUrl($tenant, '/'))->assertOk()->assertInertia(fn ($p) => $p->component($page, false));
+        $this->assertSame($products, tenancy()->runAs($tenant, fn () => \Modules\Management\ProductManagement\Product\Database\Models\Model::count()));
+        $this->assertSame(0, DB::table('testimonials')->where('tenant_id', $tenant->id)->count(), 'no made-up customer reviews on a real shop');
+    }
+
+    public static function packages(): array
+    {
+        return [
+            'basic'  => ['basic', 'Themes/SingleProduct/Index', 1],
+            'medium' => ['medium', 'Themes/MultiProduct/Index', 15],
+            'pro'    => ['pro', 'Themes/Business/Home', 15],
+        ];
+    }
+
     public function test_only_the_tenant_id_goes_through_the_queue(): void
     {
         Mail::fake();
@@ -114,7 +135,7 @@ class SignupTest extends TenancyTestCase
 
         try {
             RegisterTenant::execute(['shop_name' => 'Broken', 'slug' => 'broken-shop', 'owner_name' => 'X', 'email' => 'x@test.com',
-                'phone' => '1', 'password' => 'secret-123', 'plan' => 'starter']);
+                'phone' => '1', 'password' => 'secret-123', 'plan' => 'basic']);
             $this->fail('expected an exception');
         } catch (\RuntimeException) {
         }

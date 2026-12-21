@@ -2,6 +2,7 @@
 
 namespace App\Tenancy\Concerns;
 
+use App\Tenancy\TenantBuilder;
 use App\Tenancy\TenantManager;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Management\SaaSManagement\Tenant\Database\Models\Model as Tenant;
@@ -14,7 +15,9 @@ use Modules\Management\SaaSManagement\Tenant\Database\Models\Model as Tenant;
  *  - FAIL-CLOSED: with no current shop (and not in central mode) queries
  *    return nothing and creates throw, instead of leaking every shop's data.
  *
- * Not covered (filter by hand): DB::table(), DB::select(), Model::truncate(),
+ * Bulk forceDelete() and truncate() are kept inside the shop by TenantBuilder.
+ *
+ * Not covered (filter by hand): DB::table(), DB::select(),
  * withoutGlobalScopes(), and the unique:/exists: validation rules.
  */
 trait BelongsToTenant
@@ -53,6 +56,11 @@ trait BelongsToTenant
                 $model->tenant_id = $model->getOriginal('tenant_id');
             }
         });
+    }
+
+    public function newEloquentBuilder($query)
+    {
+        return new TenantBuilder($query);
     }
 
     public function tenant()

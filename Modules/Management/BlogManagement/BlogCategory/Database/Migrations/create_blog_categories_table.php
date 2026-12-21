@@ -14,6 +14,7 @@ return new class extends Migration
     {
         Schema::create('blog_categories', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('tenant_id')->nullable()->index();   // SaaS
             $table->string('name', 150)->nullable();
             $table->text('description')->nullable();
             $table->string('thumbnail', 150)->nullable();

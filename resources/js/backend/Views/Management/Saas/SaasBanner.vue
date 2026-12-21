@@ -1,4 +1,9 @@
 <template>
+  <!-- Inside the platform panel its own bar already says this -->
+  <div v-if="auth_info.impersonated && !framed" class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3" role="alert">
+    <span>আপনি প্ল্যাটফর্ম থেকে এই শপের মালিক হিসেবে ঢুকেছেন। যা বদলাবেন, শপেই বদলাবে।</span>
+    <button type="button" class="btn btn-sm btn-light" @click="leave">প্ল্যাটফর্মে ফিরুন</button>
+  </div>
   <div v-if="banner" class="alert d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3" :class="banner.cls" role="alert">
     <span>{{ banner.text }}</span>
     <router-link v-if="banner.link" :to="banner.link" class="btn btn-sm btn-light">{{ banner.action }}</router-link>
@@ -7,11 +12,15 @@
 
 <script>
 import { mapState } from "pinia";
+import { is_framed } from "../../../utils/context.js";
 import { saas_store } from "./saas_store.js";
+import { auth_store } from "../../../GlobalStore/auth_store";
 
 export default {
+  data: () => ({ framed: is_framed }),
   computed: {
     ...mapState(saas_store, ["shop"]),
+    ...mapState(auth_store, ["auth_info"]),
     banner() {
       const s = this.shop;
       if (!s) return null;
@@ -36,6 +45,12 @@ export default {
   },
   created() {
     saas_store().load();
+  },
+  methods: {
+    leave() {
+      localStorage.removeItem("auth_token");
+      window.location.href = this.auth_info.platform_url;
+    },
   },
 };
 </script>

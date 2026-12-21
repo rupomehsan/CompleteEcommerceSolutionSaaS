@@ -19,6 +19,7 @@ class Model extends EloquentModel
         'current_period_start' => 'datetime',
         'current_period_end'   => 'datetime',
         'cancel_at'            => 'datetime',
+        'plan_changes_at'      => 'datetime',
     ];
 
     public function tenant()
@@ -29,6 +30,12 @@ class Model extends EloquentModel
     public function plan()
     {
         return $this->belongsTo(Plan::class, 'plan_id');
+    }
+
+    /** Smaller plan that starts when the paid period ends. */
+    public function nextPlan()
+    {
+        return $this->belongsTo(Plan::class, 'next_plan_id');
     }
 
     public function invoices()

@@ -442,13 +442,13 @@
                     @php $l = $plan->limits ?? []; @endphp
                     <div class="plan {{ $plan->slug === $featured ? 'feat' : '' }}">
                         @if($plan->slug === $featured)<span class="badge">সবচেয়ে জনপ্রিয়</span>@endif
+                        <img src="/saas/package-{{ $plan->package }}.svg" alt="" width="240" height="150" style="width:100%;height:auto;border-radius:10px;margin-bottom:12px">
                         <h3>{{ $plan->name }}</h3>
                         <div class="for">
-                            @switch($plan->slug)
-                                @case('starter') নতুন সেলার, ছোট ক্যাটালগ নিয়ে শুরু @break
-                                @case('growth') নিয়মিত বিজ্ঞাপন চালানো ব্যবসা @break
-                                @case('pro') বেশি অর্ডার আর টিম নিয়ে চলা ব্র্যান্ড @break
-                                @default সব প্রয়োজনীয় ফিচারসহ
+                            @switch($plan->package)
+                                @case('basic') এক প্রোডাক্টের ল্যান্ডিং পেজ @break
+                                @case('medium') এক পেজে অনেক প্রোডাক্ট, ক্যাটাগরি আর কার্ট @break
+                                @case('pro') অনেক পেজের পূর্ণ ই-কমার্স ওয়েবসাইট @break
                             @endswitch
                         </div>
                         <div class="price">
@@ -461,12 +461,13 @@
                             <li>{!! $ic('check', 17) !!}<span>মাসিক অর্ডার: {{ $limitText($l['max_orders_per_month'] ?? null, 'টি') }}</span></li>
                             <li>{!! $ic('check', 17) !!}<span>অ্যাডমিন ইউজার: {{ $limitText($l['max_staff'] ?? null, ' জন') }}</span></li>
                             <li>{!! $ic('check', 17) !!}<span>স্টোরেজ: {{ isset($l['storage_mb']) ? ($l['storage_mb'] >= 1024 ? $bn(round($l['storage_mb'] / 1024)) . ' GB' : $bn($l['storage_mb']) . ' MB') : 'আনলিমিটেড' }}</span></li>
-                            <li>{!! $ic('check', 17) !!}<span>ক্যাটালগ শপ, কার্ট, অর্ডার, প্রোমো কোড, ড্যাশবোর্ড</span></li>
+                            <li>{!! $ic('check', 17) !!}<span>{{ ['basic' => 'ল্যান্ডিং পেজের ১৬টি সেকশন', 'medium' => 'ক্যাটাগরি, সাইজ/কালার, কার্ট', 'pro' => 'শপ, প্রোডাক্ট, চেকআউট ও ব্লগ পেজ'][$plan->package] ?? 'অর্ডার, প্রোমো কোড, ড্যাশবোর্ড' }}</span></li>
                             <li class="{{ !empty($l['custom_domain']) ? '' : 'off' }}">{!! $ic(!empty($l['custom_domain']) ? 'check' : 'x', 17) !!}<span>নিজের ডোমেইন</span></li>
                             <li class="{{ !empty($l['remove_branding']) ? '' : 'off' }}">{!! $ic(!empty($l['remove_branding']) ? 'check' : 'x', 17) !!}<span>"Powered by" ব্যাজ ছাড়া</span></li>
                             <li class="{{ !empty($l['sms_notifications']) ? '' : 'off' }}">{!! $ic(!empty($l['sms_notifications']) ? 'check' : 'x', 17) !!}<span>SMS নোটিফিকেশন</span></li>
                         </ul>
                         <a href="{{ $signupUrl }}?plan={{ $plan->slug }}" class="btn {{ $plan->slug === $featured ? 'btn-primary' : 'btn-ghost' }}">ফ্রি ট্রায়াল শুরু করুন</a>
+                        @if($demos[$plan->package] ?? null)<a href="{{ $demos[$plan->package] }}" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:10px">এই প্যাকেজের ডেমো দেখুন</a>@endif
                     </div>
                 @endforeach
             </div>

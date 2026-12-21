@@ -148,20 +148,20 @@ abstract class TenancyTestCase extends TestCase
         });
     }
 
-    /** Sanctum token of a fresh platform admin (platform.{base} host). */
+    /** Sanctum token of a fresh platform admin (main domain). */
     protected function platformToken(string $email = 'boss@platform.test'): string
     {
         \Modules\Management\SaaSManagement\PlatformAdmin\Database\Models\Model::firstOrCreate(
             ['email' => $email], ['name' => 'Boss', 'password' => 'platform-123']
         );
 
-        return $this->postJson($this->centralUrl('api/platform/login', 'platform'), ['email' => $email, 'password' => 'platform-123'])
+        return $this->postJson($this->centralUrl('api/platform/login'), ['email' => $email, 'password' => 'platform-123'])
             ->assertOk()->json('data.access_token');
     }
 
     protected function platformUrl(string $path): string
     {
-        return $this->centralUrl('api/platform/' . ltrim($path, '/'), 'platform');
+        return $this->centralUrl('api/platform/' . ltrim($path, '/'));
     }
 
     /** Absolute URL on a shop's host. */

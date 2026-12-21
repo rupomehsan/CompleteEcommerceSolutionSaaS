@@ -22,7 +22,9 @@
         </div>
         <div class="su-plans">
           <button v-for="p in plans" :key="p.slug" class="su-plan" :class="{ on: form.plan === p.slug }" @click="form.plan = p.slug">
+            <img v-if="p.package" :src="`/saas/package-${p.package}.svg`" alt="" width="240" height="150" />
             <b>{{ p.name }}</b>
+            <span>{{ about[p.package] }}</span>
             <span class="su-price">৳{{ form.billing_cycle === "yearly" ? p.price_yearly : p.price_monthly }}<small>/{{ form.billing_cycle === "yearly" ? "বছর" : "মাস" }}</small></span>
             <small>{{ p.trial_days }} দিন ফ্রি ট্রায়াল</small>
             <ul>
@@ -83,9 +85,10 @@ export default {
   props: { plans: { type: Array, default: () => [] }, baseDomain: { type: String, default: "" } },
   data() {
     return {
+      about: { basic: "এক প্রোডাক্টের ল্যান্ডিং পেজ", medium: "এক পেজে অনেক প্রোডাক্ট", pro: "অনেক পেজের পূর্ণ ওয়েবসাইট" },
       step: 1, busy: false, error: "", devOtp: "", slugMsg: "", slugOk: false, slugTouched: false, slugTimer: null,
       form: {
-        // ?plan=growth from the marketing page pre-selects that plan
+        // ?plan=medium from the marketing page pre-selects that plan
         plan: this.plans.some((p) => p.slug === new URLSearchParams(location.search).get("plan"))
           ? new URLSearchParams(location.search).get("plan")
           : (this.plans[1]?.slug || this.plans[0]?.slug || ""),
@@ -171,6 +174,7 @@ export default {
 .su-toggle button.on{background:#0f766e;color:#fff;border-color:#0f766e}
 .su-plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
 .su-plan{text-align:left;border:2px solid #e2e8f0;background:#fff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.su-plan img{width:100%;height:auto;border-radius:8px;margin-bottom:4px}
 .su-plan.on{border-color:#0f766e;background:#f0fdfa}
 .su-price{font-size:24px;font-weight:700;color:#0f766e}.su-price small{font-size:13px;color:#64748b}
 .su-plan ul{padding-left:18px;margin:6px 0 0;color:#475569;font-size:13.5px}
