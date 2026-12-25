@@ -63,18 +63,24 @@ class GetAllDashboardData
         try {
             $now = Carbon::now();
 
-            $stats = [];
-            foreach (self::$models as $key => $model) {
-                if (self::isOpen($key)) {
-                    $stats[$key] = self::summarise($model, $now);
+            // the counts are the same for everyone in the shop and cost ~40 queries: cached for a minute (ShopCache)
+            $board = \App\Support\ShopCache::remember('admin-dashboard', 60, function () use ($now) {
+                $stats = [];
+                foreach (self::$models as $key => $model) {
+                    if (self::isOpen($key)) {
+                        $stats[$key] = self::summarise($model, $now);
+                    }
                 }
-            }
 
-            return entityResponse([
-                'stats'        => $stats,
-                'trend'        => self::trend($now),
-                'user_status'  => self::statusBreakdown(self::$models['users'] ?? null),
-                'recent_users' => self::recentUsers(),
+                return [
+                    'stats'        => $stats,
+                    'trend'        => self::trend($now),
+                    'user_status'  => self::statusBreakdown(self::$models['users'] ?? null),
+                    'recent_users' => self::recentUsers(),
+                ];
+            });
+
+            return entityResponse($board + [
                 'system'       => [
                     'app_name'    => config('app.name'),
                     'environment' => app()->environment(),

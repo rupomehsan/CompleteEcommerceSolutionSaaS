@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Config extends Model
 {
     use \App\Tenancy\Concerns\BelongsToTenant;
+    use \App\Support\BumpsShopCache;      // a change here drops the shop's read cache
 
     protected $table = 'marketing_configs';
     protected $guarded = [];

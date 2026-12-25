@@ -11,6 +11,7 @@ use Modules\Management\ProductManagement\Attribute\Database\Models\AttributeOpti
 class Model extends EloquentModel
 {
     use \App\Tenancy\Concerns\BelongsToTenant;   // SaaS: rows belong to one shop
+    use \App\Support\BumpsShopCache;      // a change here drops the shop's read cache
 
     use HasFactory, SoftDeletes;
 

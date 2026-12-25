@@ -74,7 +74,7 @@ class StorefrontLanguageTest extends TenancyTestCase
         });
         $this->get($this->shopUrl($shop))->assertInertia(fn ($p) => $p->where('shop.settings.default_language', 'en'));
 
-        tenancy()->runAs($shop, fn () => SettingValueModel::query()->where('title', 'default_language')->update(['value' => 'fr']));
+        tenancy()->runAs($shop, fn () => SettingValueModel::query()->where('title', 'default_language')->get()->each->update(['value' => 'fr']));
         $this->get($this->shopUrl($shop))->assertInertia(fn ($p) => $p->where('shop.settings.default_language', 'bn'));
     }
 }

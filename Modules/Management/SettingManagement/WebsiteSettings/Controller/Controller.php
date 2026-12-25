@@ -20,6 +20,16 @@ class Controller extends ControllersController
 
     public function index( ){
 
+        // the storefront reads this without logging in: the same answer for every visitor, so it is cached per shop
+        if (!auth('api')->check()) {
+            return \App\Support\ShopCache::response('public-website-settings', fn () => $this->listing());
+        }
+
+        return $this->listing();
+    }
+
+    private function listing()
+    {
         $data = GetAllData::execute();
 
         // The storefront reads this endpoint without logging in: never hand out SMTP / gateway secrets.

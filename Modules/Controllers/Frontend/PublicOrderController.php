@@ -284,9 +284,10 @@ class PublicOrderController extends Controller
     public function deliveryAreas()
     {
         try {
-            $areas = DeliveryArea::where('status', 'active')
-                ->get(['id', 'area_name', 'delivery_charge']);
-            return response()->json(['status' => 'success', 'data' => $areas]);
+            return \App\Support\ShopCache::response('public-delivery-areas', fn () => response()->json([
+                'status' => 'success',
+                'data'   => DeliveryArea::where('status', 'active')->get(['id', 'area_name', 'delivery_charge']),
+            ]));
         } catch (\Exception $e) {
             return response()->json(['status' => 'success', 'data' => []]);
         }

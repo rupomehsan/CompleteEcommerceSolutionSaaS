@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * After a successful admin write (POST/PUT/PATCH/DELETE by a logged-in shop
- * user) clear that shop's cached homepage. Catches every CMS change,
+ * user) clear that shop's cache (homepage CMS + App\Support\ShopCache). Catches every CMS change,
  * including bulk actions that bypass model events.
  */
 class FlushTenantCache
@@ -36,5 +36,7 @@ class FlushTenantCache
         foreach (self::KEYS as $key) {
             Cache::forget(tenant_key($key));
         }
+
+        \App\Support\ShopCache::bump();   // storefront pages, header/footer data, admin look-up lists
     }
 }

@@ -6,7 +6,13 @@ class GetAllData
 {
     static $model = \Modules\Management\WebsiteManagement\SideBanner\Database\Models\Model::class;
 
+    /** Cached per shop (ShopCache::list): any admin change, or a change of the shop's data, drops it. */
     public static function execute()
+    {
+        return \App\Support\ShopCache::list(self::class, fn () => self::run());
+    }
+
+    public static function run()
     {
         try {
 

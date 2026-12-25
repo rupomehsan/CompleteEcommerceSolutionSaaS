@@ -23,9 +23,6 @@
       <span v-if="product.category" class="bz-card-cat">{{ product.category }}</span>
       <h3><Link :href="`/product/${product.slug}`">{{ product.name }}</Link></h3>
       <div v-if="product.rating" class="bz-card-rate"><Stars :value="product.rating" /><small>({{ product.reviews }})</small></div>
-      <ul v-if="product.colors?.length" class="bz-swatches" :aria-label="$t('রং')">
-        <li v-for="c in product.colors" :key="c.color" :style="{ background: c.color }" :title="c.name"></li>
-      </ul>
       <p class="bz-price">
         <b>{{ taka(product.price) }}</b>
         <del v-if="product.old">{{ taka(product.old) }}</del>

@@ -7,6 +7,69 @@ window.axios.defaults.headers.common["X-Requested-With"] = "XMLHttpRequest";
 // window.axios.defaults.headers.common["Authorization"] = `Bearer ${window.localStorage?.token}`;
 axios.defaults.baseURL = location.origin + "/api/v1/";
 
+/*
+ * Saves API calls: every GET the admin panel makes (tables, forms, drop-downs, dashboard) is kept in memory for a while, so
+ * visiting the same page again does not call the API again; the same GET asked twice at once is fetched once.
+ *  - Any write (POST/PUT/PATCH/DELETE), successful or not, empties the cache, so a page never lags behind your own change.
+ *  - The key holds the login token, so another user on the same browser never gets it; a failed call is never kept.
+ *  - Lifetime: 60 s; 15 s for data that other people change all the time (orders, leads, reports); 2 min for "get all" drop-downs;
+ *    billing / auth / onboarding calls are never kept.
+ *  - Opt out of one call with axios.get(url, { noCache: true }); window.clear_api_cache() empties it by hand.
+ * The server has its own per-shop cache (App\\Support\\ShopCache), so this only spares the round trip.
+ */
+const CACHE_TTL_MS = 60000;
+const CACHE_TTL_LIVE_MS = 15000;
+const CACHE_TTL_LOOKUP_MS = 120000;
+const CACHE_MAX_ENTRIES = 150;
+const CACHE_NEVER = /^(saas\/(billing|onboarding|domains)|check_user|auth_check|login|logout|otp|token|refresh)/;
+const CACHE_LIVE = /^(orders|order-|leads|carts|marketing\/(leads|report)|notifications?)/;
+const apiCache = new Map();
+const baseAdapter = axios.getAdapter(axios.defaults.adapter);
+window.clear_api_cache = () => apiCache.clear();
+
+/** How long a GET may be reused, or 0 for "never". */
+function cacheLifetime(config, uri) {
+    if (config.noCache || (config.responseType && config.responseType !== "json")) return 0;
+
+    const path = String(config.url || "").replace(/^.*\/api\/v1\//, "").replace(/^\//, "").split("?")[0];
+    if (CACHE_NEVER.test(path)) return 0;
+    if (CACHE_LIVE.test(path)) return CACHE_TTL_LIVE_MS;
+
+    return /[?&]get_all=1(&|$)/.test(uri) ? CACHE_TTL_LOOKUP_MS : CACHE_TTL_MS;
+}
+
+axios.defaults.adapter = async function cachedAdapter(config) {
+    if ((config.method || "get").toLowerCase() !== "get") {
+        apiCache.clear();
+        try {
+            return await baseAdapter(config);
+        } finally {
+            apiCache.clear();
+        }
+    }
+
+    const uri = axios.getUri(config);
+    const ttl = cacheLifetime(config, uri);
+    if (!ttl) return baseAdapter(config);
+
+    const key = (config.headers?.get?.("Authorization") || "") + " " + uri;
+    const hit = apiCache.get(key);
+
+    if (hit && Date.now() - hit.at < hit.ttl) {
+        const res = await hit.snapshot;
+        return { ...res, data: typeof res.data === "string" ? res.data : structuredClone(res.data), config };
+    }
+
+    const promise = baseAdapter(config);
+    // a private copy taken before the caller can change the data (axios parses the body after the adapter returns)
+    const snapshot = promise.then((res) => ({ ...res, data: typeof res.data === "string" ? res.data : structuredClone(res.data) }));
+    if (apiCache.size >= CACHE_MAX_ENTRIES) apiCache.delete(apiCache.keys().next().value);   // oldest out
+    apiCache.set(key, { at: Date.now(), ttl, snapshot });
+    snapshot.catch(() => apiCache.delete(key));
+
+    return promise;
+};
+
 async function setToken(config = {}) {
     config.headers.set('Authorization', `Bearer ${localStorage.getItem('auth_token')}`);
 

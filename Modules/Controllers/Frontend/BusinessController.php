@@ -3,6 +3,7 @@
 namespace Modules\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Support\ShopCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -46,7 +47,13 @@ class BusinessController extends Controller
         return $path && (str_contains($path, 'uploads/') || preg_match('#^https?://#', $path)) ? $path : null;
     }
 
+    /** Cached per shop (ShopCache): the same for every visitor; dropped when the shop's products, banners, settings or orders change. */
     public function home()
+    {
+        return $this->page('Home', ShopCache::remember('home', 300, fn () => $this->homeProps()));
+    }
+
+    private function homeProps(): array
     {
         $counts = $this->categoryCounts();
 
@@ -61,7 +68,7 @@ class BusinessController extends Controller
                 'products' => $this->cards($this->products()->whereIn('category_id', $this->withChildren($row['category']->id))->latest('id')->limit(4)),
             ]);
 
-        return $this->page('Home', [
+        return [
             'slides'       => HeroSection::active()->where(fn ($q) => $q->whereNull('is_active')->orWhere('is_active', 'yes'))
                 ->orderBy('display_order')->orderByDesc('id')->limit(5)
                 ->get(['id', 'heading', 'subheading', 'description', 'button_text', 'button_link', 'background_image', 'image_alt_text', 'text_color', 'background_color']),
@@ -79,7 +86,7 @@ class BusinessController extends Controller
             'testimonials' => Testimonial::active()->where('is_published', 1)->where('review_type', 'text')->orderBy('display_order')->limit(6)
                 ->get(['id', 'customer_name', 'customer_location', 'customer_image', 'testimonial_text', 'rating']),
             'posts'        => $this->posts()->limit(3)->get()->map(fn ($post) => $this->postCard($post)),
-        ]);
+        ];
     }
 
     public function shop(Request $request)
@@ -102,6 +109,20 @@ class BusinessController extends Controller
             'stock' => 'nullable|in:1',
         ]);
 
+        // Plain browsing (category, sort, in-stock, page) is the same for every visitor and has a small, fixed set of
+        // variations, so it is cached; free-text search and price ranges are not (endless variations)
+        $page      = max(1, (int) $request->query('page', 1));
+        $cacheable = empty($filters['q']) && !isset($filters['min']) && !isset($filters['max']) && $page <= 20;
+
+        $data = $cacheable
+            ? ShopCache::remember('list', 180, fn () => $this->listingData($request, $filters, $slug), [$slug, $filters['sort'] ?? null, !empty($filters['stock']), $page])
+            : ShopCache::plain($this->listingData($request, $filters, $slug));
+
+        return $this->page('Shop', ['filters' => (object) $filters] + $data);
+    }
+
+    private function listingData(Request $request, array $filters, ?string $slug): array
+    {
         $category = $slug ? Category::active()->where('slug', $slug)->firstOrFail(['id', 'slug', 'category_name', 'description', 'parent_category_id', 'category_image']) : null;
         $query    = $this->products();
 
@@ -127,28 +148,34 @@ class BusinessController extends Controller
             ? $query->orderByRaw(Product::FINAL_PRICE_SQL . ' ' . $direction)
             : $query->orderBy($column, $direction);
 
-        $paginator = $query->with(['category', 'attributeOptions.attribute'])->withCount('attributeOptions')->paginate(self::PER_PAGE)->withQueryString();
+        $paginator = $query->with(['category', 'attributeOptions.attribute'])->withCount('attributeOptions')->paginate(self::PER_PAGE)
+            ->setPath('/' . $request->path())->appends($filters);   // relative links, only the known filters (so the page can be shared between visitors)
         $paginator->setCollection($this->decorate($paginator->getCollection()));
 
         $parent = $category?->parent_category_id ? Category::active()->find($category->parent_category_id, ['slug', 'category_name']) : null;
 
-        return $this->page('Shop', [
+        return [
             'category' => $category ? [
                 'slug'        => $category->slug,
                 'category_name' => $category->category_name,
                 'description' => $category->description,
                 'parent'      => $parent?->only(['slug', 'category_name']),
             ] : null,
-            'filters'  => (object) $filters,
             'products' => $paginator,
             'bounds'   => [
                 'min' => (int) floor($this->products()->selectRaw('MIN(' . Product::FINAL_PRICE_SQL . ') as v')->value('v') ?? 0),
                 'max' => (int) ceil($this->products()->selectRaw('MAX(' . Product::FINAL_PRICE_SQL . ') as v')->value('v') ?? 0),
             ],
-        ]);
+        ];
     }
 
     public function product(string $slug)
+    {
+        // a slug that does not exist throws (404) inside the closure, so only real products are ever cached
+        return $this->page('Product', ShopCache::remember('product', 180, fn () => $this->productProps($slug), [$slug]));
+    }
+
+    private function productProps(string $slug): array
     {
         $product = $this->products()->with(['category', 'attributeOptions.attribute'])->where('slug', $slug)->firstOrFail();
 
@@ -163,7 +190,7 @@ class BusinessController extends Controller
 
         $decorated = $this->decorate(collect([$product]))->first();
 
-        return $this->page('Product', [
+        return [
             'product' => $decorated + [
                 'description'   => $product->description,
                 'specification' => $product->specification,
@@ -195,7 +222,7 @@ class BusinessController extends Controller
             'top_selling' => $this->bestSellers(12)->reject(fn ($p) => $p['id'] === $product->id)->values(),
             'prev'        => $this->neighbour($product, '<'),
             'next'        => $this->neighbour($product, '>'),
-        ]);
+        ];
     }
 
     /** Product facts the owner filled in (brand, fabric, measurements …) as label => value, blank ones left out. */
@@ -230,28 +257,34 @@ class BusinessController extends Controller
     {
         return $this->page('Checkout', [
             'products' => $this->cartProducts($request),
-            'areas'    => DeliveryArea::active()->get(['id', 'area_name', 'division', 'district', 'thana', 'delivery_charge', 'delivery_days']),
-            'geo'      => DeliveryArea::places(),
-        ]);
+        ] + ShopCache::remember('checkout-places', 600, fn () => [
+            'areas' => DeliveryArea::active()->get(['id', 'area_name', 'division', 'district', 'thana', 'delivery_charge', 'delivery_days']),
+            'geo'   => DeliveryArea::places(),
+        ]));
     }
 
     public function blog()
     {
-        return $this->page('Blog', ['posts' => $this->posts()->paginate(9)->through(fn ($post) => $this->postCard($post))]);
+        $page = max(1, (int) request()->query('page', 1));
+        $make = fn () => ['posts' => $this->posts()->paginate(9)->setPath('/' . request()->path())->through(fn ($post) => $this->postCard($post))];
+
+        return $this->page('Blog', $page <= 10 ? ShopCache::remember('blog', 300, $make, [$page]) : ShopCache::plain($make()));
     }
 
     public function post(string $slug)
     {
-        $post = $this->posts()->where('slug', $slug)->firstOrFail();
+        return $this->page('Post', ShopCache::remember('post', 300, function () use ($slug) {
+            $post = $this->posts()->where('slug', $slug)->firstOrFail();
 
-        return $this->page('Post', [
-            'post'   => $this->postCard($post) + [
-                'content'          => $post->content,
-                'meta_title'       => $post->meta_title,
-                'meta_description' => $post->meta_description,
-            ],
-            'others' => $this->posts()->whereKeyNot($post->id)->limit(3)->get()->map(fn ($p) => $this->postCard($p)),
-        ]);
+            return [
+                'post'   => $this->postCard($post) + [
+                    'content'          => $post->content,
+                    'meta_title'       => $post->meta_title,
+                    'meta_description' => $post->meta_description,
+                ],
+                'others' => $this->posts()->whereKeyNot($post->id)->limit(3)->get()->map(fn ($p) => $this->postCard($p)),
+            ];
+        }, [$slug]));
     }
 
     /* ───────────────────────────── helpers ───────────────────────────── */
@@ -261,8 +294,13 @@ class BusinessController extends Controller
         return Inertia::render("Themes/Business/$name", $props + ['shop' => $this->shopInfo()]);
     }
 
-    /** Header and footer data shared by every page. */
+    /** Header and footer data shared by every page (the same for every visitor, so it is cached per shop). */
     protected function shopInfo(): array
+    {
+        return ShopCache::remember('shop-info', 600, fn () => $this->buildShopInfo());
+    }
+
+    private function buildShopInfo(): array
     {
         $keys = ['site_name', 'image', 'header_logo', 'footer_logo', 'phone_numbers', 'phone_number', 'email', 'emails', 'address', 'short_description', 'short_intro', 'slogan',
             'business_hours', 'opening_time', 'closing_time', 'whatsapp', 'whatsapp_number', 'messenger_url', 'facebook', 'instagram', 'youtube', 'twitter', 'tiktok',
@@ -375,6 +413,11 @@ class BusinessController extends Controller
     /** Most ordered products first; a young shop with few orders is filled up with featured and newest products. */
     private function bestSellers(int $limit): Collection
     {
+        return collect(ShopCache::remember('best-sellers', 600, fn () => $this->buildBestSellers($limit), [$limit]));
+    }
+
+    private function buildBestSellers(int $limit): Collection
+    {
         $ids = OrderItem::query()->whereNotNull('product_id')
             ->whereIn('order_id', Order::query()->whereNotIn('order_status', ['cancelled', 'returned'])->select('id'))
             ->selectRaw('product_id, SUM(quantity) as sold')->groupBy('product_id')->orderByDesc('sold')->limit($limit * 2)->pluck('product_id');
@@ -408,8 +451,19 @@ class BusinessController extends Controller
     /** Active products per category, and the same rolled up to include every sub-category. */
     private function categoryCounts(): array
     {
+        return ShopCache::remember('category-counts', 600, fn () => $this->buildCategoryCounts());
+    }
+
+    /** id => parent id of every active category. */
+    private function categoryParents(): array
+    {
+        return ShopCache::remember('category-parents', 600, fn () => Category::active()->pluck('parent_category_id', 'id')->all());
+    }
+
+    private function buildCategoryCounts(): array
+    {
         $own     = $this->products()->selectRaw('category_id, COUNT(*) as n')->groupBy('category_id')->pluck('n', 'category_id');
-        $parents = Category::active()->pluck('parent_category_id', 'id');
+        $parents = $this->categoryParents();
         $tree    = [];
 
         foreach ($parents as $id => $parent) {
@@ -428,7 +482,7 @@ class BusinessController extends Controller
     /** The category and everything below it. */
     private function withChildren(int $id): array
     {
-        $parents = Category::active()->pluck('parent_category_id', 'id');
+        $parents = $this->categoryParents();
         $ids     = [$id];
 
         for ($i = 0; $i < count($ids); $i++) {

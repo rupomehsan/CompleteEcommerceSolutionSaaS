@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Model extends EloquentModel
 {
     use \App\Tenancy\Concerns\BelongsToTenant;   // SaaS: rows belong to one shop
+    use \App\Support\BumpsShopCache;      // a change here drops the shop's read cache
 
     use SoftDeletes;
     protected $table = "con_setting_title";

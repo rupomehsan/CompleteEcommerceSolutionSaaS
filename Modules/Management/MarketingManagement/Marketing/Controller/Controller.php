@@ -56,12 +56,14 @@ class Controller extends Base
     /** Public: only non-secret values the storefront needs. */
     public function publicConfig()
     {
-        $cfg = Config::current();
-        $d = $cfg->data ?? [];
-        // fall back to the older SEO-tab settings so existing shops keep tracking
-        $d['facebook_pixel_id'] = $d['facebook_pixel_id'] ?? get_website_setting('facebook_pixel_id');
-        $d['google_analytics_id'] = $d['google_analytics_id'] ?? get_website_setting('google_analytics_id');
-        return response()->json(['status' => 'success', 'data' => (object) $d]);
+        return \App\Support\ShopCache::response('public-marketing-config', function () {
+            $cfg = Config::current();
+            $d = $cfg->data ?? [];
+            // fall back to the older SEO-tab settings so existing shops keep tracking
+            $d['facebook_pixel_id'] = $d['facebook_pixel_id'] ?? get_website_setting('facebook_pixel_id');
+            $d['google_analytics_id'] = $d['google_analytics_id'] ?? get_website_setting('google_analytics_id');
+            return response()->json(['status' => 'success', 'data' => (object) $d]);
+        });
     }
 
     /** Public: a visitor left a phone number before ordering. */

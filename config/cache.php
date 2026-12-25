@@ -18,6 +18,12 @@ return [
     'default' => env('CACHE_DRIVER', 'file'),
 
     /*
+    | Shop read cache (App\Support\ShopCache): storefront pages, header/footer data, admin look-up lists.
+    | Works on every driver; set SHOP_CACHE=false to switch it off.
+    */
+    'shop_enabled' => env('SHOP_CACHE', true),
+
+    /*
     |--------------------------------------------------------------------------
     | Cache Stores
     |--------------------------------------------------------------------------

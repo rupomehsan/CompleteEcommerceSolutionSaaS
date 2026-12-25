@@ -756,8 +756,8 @@ a.bz-chip:hover, button.bz-chip:hover { background: var(--brand-soft); border-co
 }
 @media (max-width: 899px) { .has-bar .bz-footbar .bz-wrap { padding-bottom: 88px; } }
 body:has(.bz-stickybar.on) #mk-float { bottom: 160px !important; }
-.bz-toast { position: fixed; left: 50%; top: 92px; z-index: 90; max-width: min(92vw, 440px); padding: 13px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 14px; box-shadow: var(--shadow-lg); transform: translate(-50%, -24px); opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s var(--ease); text-align: center; }
-.bz-toast.on { opacity: 1; transform: translate(-50%, 0); }
+.bz-toast { position: fixed; right: 20px; top: 92px; z-index: 90; max-width: min(92vw, 440px); padding: 13px 22px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 14px; box-shadow: var(--shadow-lg); transform: translateY(-24px); opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s var(--ease); text-align: left; }
+.bz-toast.on { opacity: 1; transform: translateY(0); }
 .bz-toast.act { display: flex; align-items: center; gap: 14px; padding-right: 10px; }
 .bz-toast.act.on { pointer-events: auto; }
 .bz-toast button { flex: none; border: 0; border-radius: 99px; padding: 6px 14px; background: #fff; color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
@@ -910,8 +910,6 @@ body:has(.bz-stickybar.on) #mk-float { bottom: 160px !important; }
 @media (hover: none) { .bz-qv { opacity: 1; transform: none; } }
 .bz-heart.big { width: 50px; height: 50px; flex: none; border: 1px solid var(--line-2); box-shadow: none; font-size: 19px; }
 .bz-heart.big:hover { border-color: var(--brand); }
-.bz-swatches { display: flex; gap: 6px; list-style: none; margin: 0 0 8px; padding: 0; }
-.bz-swatches li { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.18); box-shadow: 0 0 0 2px #fff inset; }
 .bz-linkbtn { background: none; border: 0; cursor: pointer; color: var(--muted); font: inherit; font-size: 13.5px; text-decoration: underline; }
 .bz-linkbtn:hover { color: var(--brand); }
 .bz-wl-ico .bz-count { background: #e11d48; color: #fff; }

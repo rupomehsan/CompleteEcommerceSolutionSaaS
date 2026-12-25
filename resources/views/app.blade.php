@@ -12,15 +12,14 @@
         $SettingTitle = \Modules\Management\SettingManagement\WebsiteSettings\Database\Models\Model::class;
         $SettingValue = \Modules\Management\SettingManagement\WebsiteSettings\Database\Models\SettingValueModel::class;
 
-        $settingsCache = [];
-        $getSetting = function (string $key) use ($SettingTitle, $SettingValue, &$settingsCache): ?string {
-            if (array_key_exists($key, $settingsCache)) return $settingsCache[$key];
-            $title = $SettingTitle::where('title', $key)->first();
-            if (!$title) { $settingsCache[$key] = null; return null; }
-            $val = $SettingValue::where('setting_title_id', $title->id)->first();
-            $settingsCache[$key] = $val ? $val->value : null;
-            return $settingsCache[$key];
-        };
+        // every SEO setting in one cached look-up (title => its first value), instead of two queries per setting on every page
+        $settingsMap = \App\Support\ShopCache::remember('seo-settings', 600, function () use ($SettingTitle, $SettingValue) {
+            $first  = $SettingTitle::query()->orderBy('id')->get(['id', 'title'])->unique('title');
+            $values = $SettingValue::query()->whereIn('setting_title_id', $first->pluck('id'))->orderBy('id')->get(['setting_title_id', 'value'])->unique('setting_title_id')->pluck('value', 'setting_title_id');
+
+            return $first->mapWithKeys(fn ($row) => [$row->title => $values[$row->id] ?? null])->all();
+        });
+        $getSetting = fn (string $key): ?string => isset($settingsMap[$key]) ? (string) $settingsMap[$key] : null;
 
         $seoTitle    = $getSetting('meta_title')       ?: ($getSetting('site_name')    ?: config('app.name'));
         $seoDesc     = $getSetting('meta_description') ?: '';

@@ -68,6 +68,7 @@ class Kernel extends HttpKernel
         'can' => \Illuminate\Auth\Middleware\Authorize::class,
         'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
         'customer' => \App\Http\Middleware\EnsureCustomer::class,    // storefront My account pages
+        'public.cache' => \App\Http\Middleware\PublicCacheHeaders::class,   // browser may reuse a public GET answer for N seconds
         'locale' => \App\Http\Middleware\SetLocale::class,
         'password.confirm' => \Illuminate\Auth\Middleware\RequirePassword::class,
         'precognitive' => \Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests::class,

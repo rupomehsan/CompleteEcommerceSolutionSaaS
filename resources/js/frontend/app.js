@@ -1,4 +1,5 @@
 import "./Plugins/axios_setup.js";
+import "./Shared/apiCache.js";
 import "./Plugins/sweet_alert.js";
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';

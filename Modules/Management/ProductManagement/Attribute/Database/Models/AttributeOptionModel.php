@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model as EloquentModel;
 class AttributeOptionModel extends EloquentModel
 {
     use \App\Tenancy\Concerns\BelongsToTenant;   // SaaS: rows belong to one shop
+    use \App\Support\BumpsShopCache;      // a change here drops the shop's read cache
 
     protected $table = "attribute_options";
     protected $guarded = [];

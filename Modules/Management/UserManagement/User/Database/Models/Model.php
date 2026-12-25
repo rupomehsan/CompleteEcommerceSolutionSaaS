@@ -12,6 +12,7 @@ use Laravel\Passport\HasApiTokens;
 class Model extends Authenticatable
 {
     use \App\Tenancy\Concerns\BelongsToTenant;   // SaaS: rows belong to one shop
+    use \App\Support\BumpsShopCache;      // a change here drops the shop's read cache
 
 
     use HasApiTokens, HasFactory, Notifiable;

@@ -22,6 +22,11 @@ class Controller extends ControllersController
 
     public function index( ){
 
+        // the storefront reads this without logging in: the same answer for every visitor, so it is cached per shop
+        if (!auth('api')->check()) {
+            return \App\Support\ShopCache::response('public-faqs', fn () => GetAllData::execute());
+        }
+
         $data = GetAllData::execute();
         return $data;
     }

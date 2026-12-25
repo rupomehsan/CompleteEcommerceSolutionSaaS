@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 class Model extends EloquentModel
 {
     use \App\Tenancy\Concerns\BelongsToTenant;   // SaaS: rows belong to one tenant
+    use \App\Support\BumpsShopCache;      // a change here drops the shop's read cache
 
     use HasFactory, SoftDeletes;
 

@@ -103,7 +103,7 @@ class StorefrontThemeTest extends TenancyTestCase
             ->where('shop.theme.brand', '#0f766e'));
 
         // A value that is not a colour falls back to the default brand colour
-        tenancy()->runAs($shop, fn () => SettingValueModel::where('title', 'brand_color')->update(['value' => 'red; background:url(x)']));
+        tenancy()->runAs($shop, fn () => SettingValueModel::where('title', 'brand_color')->get()->each->update(['value' => 'red; background:url(x)']));
         $this->get($this->shopUrl($shop))->assertInertia(fn ($p) => $p->where('shop.theme.brand', '#8a1538'));
     }
 
