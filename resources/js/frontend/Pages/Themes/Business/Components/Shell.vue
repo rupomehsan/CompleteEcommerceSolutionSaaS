@@ -8,7 +8,7 @@
     <meta head-key="theme-color" name="theme-color" :content="brand" />
   </Head>
 
-  <div class="theme-business" :class="{ 'has-bar': bar, 'has-tabs': !bar }" :style="vars">
+  <div class="theme-business" :class="[{ 'has-bar': bar, 'has-tabs': !bar }, template ? `tpl-${template}` : '']" :style="vars">
     <a class="bz-skip" href="#main">{{ $t("মূল অংশে যান") }}</a>
 
     <!-- scrolling announcement bar -->
@@ -251,6 +251,8 @@ const props = defineProps({
   /** The page has a sticky bar at the bottom (mobile product page): floating buttons move up. */
   bar: Boolean,
   waText: { type: String, default: "" },
+  /** Home page template key (t1..t5, Settings → Website Template): adds the class tpl-tN to the whole shell. Only the home page passes it. */
+  template: { type: String, default: "" },
 });
 
 const page = usePage();

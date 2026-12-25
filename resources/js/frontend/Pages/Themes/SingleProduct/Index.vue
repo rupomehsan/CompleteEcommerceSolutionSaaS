@@ -24,38 +24,37 @@
       :content="siteData.ogImage"
     />
   </Head>
-  <div class="theme-single lp">
+  <div class="theme-single lp" :class="`tpl-${tpl}`">
     <HomePreloader v-if="pageLoading" />
-
-    <template v-else>
-      <AppHeader />
-      <HeroSection v-if="store.isSectionVisible('hero')" />
-    </template>
+    <AppHeader v-else />
 
     <BottomNav />
 
-    <template v-if="pageLoading">
-      <SectionSkeleton v-for="n in 13" :key="n" />
-    </template>
+    <!-- the sections sit in one column; the template (Settings → Website Template) only changes their order and look -->
+    <div class="tpl-stack">
+      <template v-if="pageLoading">
+        <SectionSkeleton v-for="n in 13" :key="n" />
+      </template>
 
-    <template v-else>
-      <TrustStripSection v-if="store.isSectionVisible('trust_strip')" />
-      <AtAGlanceSection v-if="store.isSectionVisible('at_a_glance')" />
-      <VideoBottomTextSection v-if="store.isSectionVisible('video_bottom_text')" />
-      <ProductImageGallerySection v-if="store.isSectionVisible('product_gallery')" />
-      <ProductDetailsSection v-if="store.isSectionVisible('product_details')" />
-      <WhyChooseUsSection v-if="store.isSectionVisible('why_choose_us')" />
-      <ProductUseBenefitsSection v-if="store.isSectionVisible('product_use_benefits')" />
-      <ReviewsSlider v-if="store.isSectionVisible('reviews')" />
-      <ComboPriceSection v-if="store.isSectionVisible('combo_price')" />
-      <PriceHighlightSection v-if="store.isSectionVisible('price_highlight')" />
-      <WhyFromUsSection v-if="store.isSectionVisible('why_from_us')" />
-      <HowToGetSection v-if="store.isSectionVisible('how_to_get')" />
-
-      <OrderFormSection v-if="store.isSectionVisible('order_form')" />
-      <OrderGuide v-if="store.isSectionVisible('order_guide')" />
-      <FaqSection v-if="store.isSectionVisible('faq')" />
-    </template>
+      <template v-else>
+        <div v-if="store.isSectionVisible('hero')" data-sec="hero"><HeroSection /></div>
+        <div v-if="store.isSectionVisible('trust_strip')" data-sec="trust"><TrustStripSection /></div>
+        <div v-if="store.isSectionVisible('at_a_glance')" data-sec="glance"><AtAGlanceSection /></div>
+        <div v-if="store.isSectionVisible('video_bottom_text')" data-sec="video"><VideoBottomTextSection /></div>
+        <div v-if="store.isSectionVisible('product_gallery')" data-sec="gallery"><ProductImageGallerySection /></div>
+        <div v-if="store.isSectionVisible('product_details')" data-sec="details"><ProductDetailsSection /></div>
+        <div v-if="store.isSectionVisible('why_choose_us')" data-sec="why"><WhyChooseUsSection /></div>
+        <div v-if="store.isSectionVisible('product_use_benefits')" data-sec="benefits"><ProductUseBenefitsSection /></div>
+        <div v-if="store.isSectionVisible('reviews')" data-sec="reviews"><ReviewsSlider /></div>
+        <div v-if="store.isSectionVisible('combo_price')" data-sec="combo"><ComboPriceSection /></div>
+        <div v-if="store.isSectionVisible('price_highlight')" data-sec="price"><PriceHighlightSection /></div>
+        <div v-if="store.isSectionVisible('why_from_us')" data-sec="whyfrom"><WhyFromUsSection /></div>
+        <div v-if="store.isSectionVisible('how_to_get')" data-sec="how"><HowToGetSection /></div>
+        <div v-if="store.isSectionVisible('order_form')" data-sec="form"><OrderFormSection /></div>
+        <div v-if="store.isSectionVisible('order_guide')" data-sec="guide"><OrderGuide /></div>
+        <div v-if="store.isSectionVisible('faq')" data-sec="faq"><FaqSection /></div>
+      </template>
+    </div>
 
     <AppFooter />
     <CartDrawer />
@@ -67,8 +66,10 @@
 <script setup>
 import "./Css/Style.css";
 import "./Css/Landing.css";
-import { onMounted, onBeforeUnmount, watch } from "vue";
+import "./Css/Templates.css";
+import { computed, onMounted, onBeforeUnmount, watch } from "vue";
 import { storeToRefs } from "pinia";
+import { usePage } from "@inertiajs/vue3";
 import { useHomePageStore } from "./Store/index";
 
 import AppHeader from "./Components/AppHeader.vue";
@@ -97,6 +98,9 @@ import AppFooter from "./Components/AppFooter.vue";
 import CartDrawer from "./Components/CartDrawer.vue";
 import OrderModal from "./Components/OrderModal.vue";
 import ToastNotification from "./Components/ToastNotification.vue";
+
+/** Home page template chosen in Settings → Website Template (t1 = the original look) */
+const tpl = computed(() => usePage().props.homeTemplate || "t1");
 
 const store = useHomePageStore();
 const { siteData, pageLoading } = storeToRefs(store);

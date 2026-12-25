@@ -587,6 +587,26 @@ Shop-wide data that is the same for every visitor is cached per shop, so a page 
 - **Switch off:** `SHOP_CACHE=false` (the test suite does; `ShopCacheTest` turns it on and checks isolation, staleness, permissions, guests vs customers, secrets).
 - **Adding a cache:** `ShopCache::remember('name', $seconds, fn () => …, [$variation])`; return plain data; put `use \App\Support\BumpsShopCache;` on the model whose rows feed it.
 
+## Website Templates (home page looks)
+
+Every package (Basic, Medium, Pro) has five home page templates: **t1 Classic** (the original design), **t2 Boutique**, **t3 Minimal**, **t4 Bold**, **t5 Market**. The owner picks one in *Settings → Website Template*; only the **home page** changes (look + order of sections, never the content).
+
+| Piece | Where |
+|---|---|
+| Template list (name, tagline, best-for, swatch) | `config/templates.php` |
+| Saved choice, preview, validation | `App\Support\HomeTemplate` (setting `home_template`, cached through `ShopCache`, bumped on save) |
+| Admin API | `Modules/Management/SettingManagement/WebsiteTemplate` → `GET v1/website-templates`, `POST v1/website-templates/activate` (`settings-edit`) |
+| Reaches the storefront | Inertia shared prop `homeTemplate` (`HandleInertiaRequests`), `null` outside a shop |
+| Storefront | root gets class `tpl-tN`; sections are wrapped in `[data-sec="…"]` inside a flex column (`.tpl-stack` / `.bz-home`) so CSS `order` re-arranges them |
+| Styles | `Themes/{SingleProduct,MultiProduct}/Css/Templates.css`, `Themes/Business/templates.css` |
+| Admin page | `Settings/pages/Templates.vue`, route `website-template`, sidebar "Website Template" |
+
+- Preview: `/?tpl=t3` shows a template without saving it (the admin's Preview button); an unknown or non-string value is ignored.
+- Basic/Medium override the theme's CSS variables on `:root:has(.theme-… .tpl-tN)`; Pro overrides them on `.theme-business.tpl-tN` and keeps the shop's own `--brand` colour.
+- t1 has no overrides, so a shop that never chose a template looks exactly as before.
+- A new theme section must get a `data-sec` wrapper, otherwise templates cannot move it.
+- Test: `tests/Feature/Saas/WebsiteTemplateTest.php`.
+
 ## Existing Modules
 
 | Group | Module | API Endpoint |

@@ -39,6 +39,7 @@ include base_path("Modules/Management/ProductManagement/Attribute/Routes/Route.p
 include base_path("Modules/Management/ProductManagement/Product/Routes/Route.php");
 include base_path("Modules/Management/OrderManagement/Order/Routes/Route.php");
 include base_path("Modules/Management/MarketingManagement/Marketing/Routes/Route.php");
+include base_path("Modules/Management/SettingManagement/WebsiteTemplate/Routes/Route.php");
 include base_path("Modules/Management/CustomerManagement/Customer/Routes/Route.php");
 include base_path("Modules/Management/DeliveryManagement/DeliveryArea/Routes/Route.php");
 include base_path("Modules/Management/PromoCodeManagement/PromoCode/Routes/Route.php");

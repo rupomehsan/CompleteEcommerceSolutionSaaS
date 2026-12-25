@@ -1,11 +1,13 @@
 <template>
-  <Shell :description="about">
+  <Shell :description="about" :template="tpl">
     <h1 class="bz-sr">{{ name }}</h1>
 
-    <HeroSlider :slides="heroSlides" />
+    <!-- one column of sections: the template only changes their order and look (templates.css) -->
+    <div class="bz-home">
+    <div data-sec="hero"><HeroSlider :slides="heroSlides" /></div>
 
     <!-- why shop with us: right under the first screen (the shop's own list, else what every shop here really offers) -->
-    <section v-if="!benefits.length" class="bz-wrap bz-section trust" :aria-label="$t('কেন আমাদের থেকে কিনবেন')">
+    <section v-if="!benefits.length" data-sec="trust" class="bz-wrap bz-section trust" :aria-label="$t('কেন আমাদের থেকে কিনবেন')">
       <div class="bz-features">
         <div v-for="b in basics" :key="b.title" class="bz-feature">
           <span class="ico"><i :class="b.icon" aria-hidden="true"></i></span>
@@ -13,7 +15,7 @@
         </div>
       </div>
     </section>
-    <section v-else class="bz-wrap bz-section trust" :aria-label="$t('কেন আমাদের থেকে কিনবেন')">
+    <section v-else data-sec="trust" class="bz-wrap bz-section trust" :aria-label="$t('কেন আমাদের থেকে কিনবেন')">
       <div class="bz-features">
         <div v-for="b in benefits" :key="b.id" class="bz-feature">
           <span class="ico">
@@ -30,7 +32,7 @@
     </section>
 
     <!-- shop by category -->
-    <section v-if="tiles.length" class="bz-wrap bz-section tight" aria-labelledby="home-cats">
+    <section v-if="tiles.length" data-sec="cats" class="bz-wrap bz-section tight" aria-labelledby="home-cats">
       <SectionTitle id="home-cats" :title="$t('ক্যাটাগরি অনুযায়ী কিনুন')" :sub="$t('আপনার পছন্দের ক্যাটাগরি বেছে নিন')" />
       <div class="bz-cats">
         <Link v-for="c in tiles" :key="c.id" :href="`/category/${c.slug}`" class="bz-cat">
@@ -42,7 +44,7 @@
     </section>
 
     <!-- new / featured / best selling -->
-    <section class="bz-wrap bz-section" aria-labelledby="home-products">
+    <section data-sec="products" class="bz-wrap bz-section" aria-labelledby="home-products">
       <SectionTitle id="home-products" :title="$t('আমাদের কালেকশন')" :sub="$t('সদ্য যোগ হওয়া, সেরা বিক্রি আর ফিচার্ড পণ্য এক জায়গায়')" />
       <div v-if="tabList.length > 1" class="bz-tabs" role="tablist" :aria-label="$t('পণ্যের ধরন')">
         <button v-for="tb in tabList" :key="tb.key" type="button" role="tab" :aria-selected="tab === tb.key" :class="{ on: tab === tb.key }" @click="tab = tb.key">{{ $t(tb.label) }}</button>
@@ -59,7 +61,7 @@
     </section>
 
     <!-- promo banners -->
-    <section v-if="banners.length" class="bz-wrap bz-section tight" :aria-label="$t('অফার')">
+    <section v-if="banners.length" data-sec="banners" class="bz-wrap bz-section tight" :aria-label="$t('অফার')">
       <div class="bz-banners" :class="`n${Math.min(banners.length, 3)}`">
         <div v-for="b in banners" :key="b.id" class="bz-banner" :class="{ plain: !b.banner_image }" :style="bannerStyle(b)">
           <img v-if="b.banner_image" :src="url(b.banner_image)" :alt="b.alt_text || b.title || ''" loading="lazy" />
@@ -73,7 +75,7 @@
     </section>
 
     <!-- one block per busy category -->
-    <section v-for="block in sections" :key="block.category.slug" class="bz-wrap bz-section tight" :aria-label="block.category.name">
+    <section v-for="block in sections" :key="block.category.slug" data-sec="blocks" class="bz-wrap bz-section tight" :aria-label="block.category.name">
       <div class="bz-st-row">
         <SectionTitle :title="block.category.name" :sub="$t('{n}টি পণ্য', { n: block.category.count })" left />
         <Link :href="`/category/${block.category.slug}`" class="bz-link">{{ $t("সব দেখুন") }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></Link>
@@ -81,10 +83,10 @@
       <div class="bz-grid"><ProductCard v-for="p in block.products.slice(0, 4)" :key="p.id" :product="p" /></div>
     </section>
 
-    <RecentlyViewed />
+    <div data-sec="recent"><RecentlyViewed /></div>
 
     <!-- customer words -->
-    <section v-if="testimonials.length" class="bz-wrap bz-section" aria-labelledby="home-voices">
+    <section v-if="testimonials.length" data-sec="voices" class="bz-wrap bz-section" aria-labelledby="home-voices">
       <SectionTitle id="home-voices" :title="$t('ক্রেতারা যা বলছেন')" :sub="$t('আমাদের ক্রেতাদের অভিজ্ঞতা')" />
       <div class="bz-quotes">
         <figure v-for="t in voices" :key="t.id" class="bz-quote">
@@ -102,19 +104,22 @@
     </section>
 
     <!-- blog -->
-    <section v-if="posts.length" class="bz-wrap bz-section tight" aria-labelledby="home-blog">
+    <section v-if="posts.length" data-sec="blog" class="bz-wrap bz-section tight" aria-labelledby="home-blog">
       <div class="bz-st-row">
         <SectionTitle id="home-blog" :title="$t('আমাদের ব্লগ')" :sub="$t('টিপস, গাইড আর নতুন খবর')" left />
         <Link href="/blog" class="bz-link">{{ $t("সব লেখা") }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></Link>
       </div>
       <div class="bz-posts" :class="`n${Math.min(posts.length, 3)}`"><PostCard v-for="p in posts" :key="p.slug" :post="p" /></div>
     </section>
+    </div>
   </Shell>
 </template>
 
 <script setup>
 import { t } from "../../../Shared/i18n.js";
 import { computed, ref } from "vue";
+import { usePage } from "@inertiajs/vue3";
+import "./templates.css";
 import Shell from "./Components/Shell.vue";
 import HeroSlider from "./Components/HeroSlider.vue";
 import ProductCard from "./Components/ProductCard.vue";
@@ -137,6 +142,9 @@ const props = defineProps({
   testimonials: { type: Array, default: () => [] },
   posts: { type: Array, default: () => [] },
 });
+
+/** Home page template chosen in Settings → Website Template (t1 = the original look) */
+const tpl = computed(() => usePage().props.homeTemplate || "t1");
 
 const name = computed(() => props.shop.settings.site_name || "Shop");
 const basics = computed(() =>

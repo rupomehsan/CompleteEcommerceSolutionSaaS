@@ -16,16 +16,21 @@
     <meta name="twitter:description" :content="siteData.metaDescription" />
     <meta name="twitter:image" v-if="siteData.ogImage" :content="siteData.ogImage" />
   </Head>
-  <div class="theme-multi">
+  <div class="theme-multi" :class="`tpl-${tpl}`">
     <AppHeader />
     <BottomNav />
-    <HeroSection />
-    <CategoryFilter />
-    <MenuSection />
-    <ReviewsSlider />
-    <OrderFormSection />
-    <OrderGuide />
-    <FaqSection />
+
+    <!-- the sections sit in one column; the template (Settings → Website Template) only changes their order and look -->
+    <div class="tpl-stack">
+      <div data-sec="hero"><HeroSection /></div>
+      <div data-sec="cats"><CategoryFilter /></div>
+      <div data-sec="menu"><MenuSection /></div>
+      <div data-sec="reviews"><ReviewsSlider /></div>
+      <div data-sec="form"><OrderFormSection /></div>
+      <div data-sec="guide"><OrderGuide /></div>
+      <div data-sec="faq"><FaqSection /></div>
+    </div>
+
     <AppFooter />
     <CartDrawer />
     <OrderModal />
@@ -35,8 +40,10 @@
 
 <script setup>
 import "./Css/Style.css";
-import { onMounted, onBeforeUnmount, watch } from "vue";
+import "./Css/Templates.css";
+import { computed, onMounted, onBeforeUnmount, watch } from "vue";
 import { storeToRefs } from "pinia";
+import { usePage } from "@inertiajs/vue3";
 import { useHomePageStore } from "./Store/index";
 
 import AppHeader from "./Components/AppHeader.vue";
@@ -52,6 +59,9 @@ import AppFooter from "./Components/AppFooter.vue";
 import CartDrawer from "./Components/CartDrawer.vue";
 import OrderModal from "./Components/OrderModal.vue";
 import ToastNotification from "./Components/ToastNotification.vue";
+
+/** Home page template chosen in Settings → Website Template (t1 = the original look) */
+const tpl = computed(() => usePage().props.homeTemplate || "t1");
 
 const store = useHomePageStore();
 const { siteData } = storeToRefs(store);

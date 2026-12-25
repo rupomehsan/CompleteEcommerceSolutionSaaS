@@ -48,6 +48,8 @@ class HandleInertiaRequests extends Middleware
 
                 return ['name' => $c->name, 'phone' => $c->phone, 'email' => $c->email, 'division' => $p?->division, 'district' => $p?->district, 'thana' => $p?->thana, 'address' => $p?->address];
             },
+            // Home page template of the shop (config/templates.php); ?tpl=t3 previews another one without saving
+            'homeTemplate' => fn () => tenancy()->check() ? \App\Support\HomeTemplate::active(is_string($request->query('tpl')) ? $request->query('tpl') : null) : null,
             'saas' => fn () => [
                 'show_branding' => tenancy()->check() && !\App\Tenancy\PlanLimits::feature('remove_branding'),
                 'signup_url'    => central_url('/signup'),

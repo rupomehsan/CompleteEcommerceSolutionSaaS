@@ -1,0 +1,104 @@
+/* Home page templates of the Basic (single product landing page) storefront (Settings → Website Template).
+   Class tpl-t1 … tpl-t5 sits on .theme-single (Index.vue). A template changes colours, shapes, type and the ORDER of the page
+   sections, never the content. t1 Classic = the original design (no overrides). Loaded after Landing.css. */
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap");
+
+/* the sections sit in one column so CSS "order" can rearrange them */
+.theme-single .tpl-stack { display: flex; flex-direction: column; }
+.theme-single .tpl-stack > * { min-width: 0; }
+
+/* ───────── t2 · Boutique ───────── */
+:root:has(.theme-single.tpl-t2) { --lp-ink: #2f2118; --lp-text: #5a4638; --lp-muted: #8a7565; --lp-line: #e8d8c3; --lp-bg: #fbf6ef; --lp-soft: #f3e8da; --lp-brand: #b4572c; --lp-brand-d: #8f4322; --lp-brand-soft: #fbefe6; --lp-r: 28px; --lp-r-sm: 16px; --lp-shadow: 0 8px 26px rgba(90, 60, 30, 0.1); --lp-shadow-lg: 0 24px 56px rgba(90, 60, 30, 0.18); }
+.theme-single.lp.tpl-t2 h1, .theme-single.lp.tpl-t2 h2, .theme-single.lp.tpl-t2 h3 { font-family: "Playfair Display", "Hind Siliguri", serif; }
+.theme-single.lp.tpl-t2 .lp-btn--primary { box-shadow: 0 10px 24px rgba(180, 87, 44, 0.32); }
+.theme-single.lp.tpl-t2 .lp-hero-photo { border-radius: 200px 200px 28px 28px; }
+.theme-single.lp.tpl-t2 [data-sec="hero"] { order: 1; }
+.theme-single.lp.tpl-t2 [data-sec="trust"] { order: 2; }
+.theme-single.lp.tpl-t2 [data-sec="gallery"] { order: 3; }
+.theme-single.lp.tpl-t2 [data-sec="details"] { order: 4; }
+.theme-single.lp.tpl-t2 [data-sec="benefits"] { order: 5; }
+.theme-single.lp.tpl-t2 [data-sec="reviews"] { order: 6; }
+.theme-single.lp.tpl-t2 [data-sec="combo"] { order: 7; }
+.theme-single.lp.tpl-t2 [data-sec="price"] { order: 8; }
+.theme-single.lp.tpl-t2 [data-sec="form"] { order: 9; }
+.theme-single.lp.tpl-t2 [data-sec="why"] { order: 10; }
+.theme-single.lp.tpl-t2 [data-sec="whyfrom"] { order: 11; }
+.theme-single.lp.tpl-t2 [data-sec="how"] { order: 12; }
+.theme-single.lp.tpl-t2 [data-sec="guide"] { order: 13; }
+.theme-single.lp.tpl-t2 [data-sec="faq"] { order: 14; }
+.theme-single.lp.tpl-t2 [data-sec="glance"] { order: 15; }
+.theme-single.lp.tpl-t2 [data-sec="video"] { order: 16; }
+
+/* ───────── t3 · Minimal ───────── */
+:root:has(.theme-single.tpl-t3) { --lp-ink: #111111; --lp-text: #3a3a3a; --lp-muted: #8a8a8a; --lp-line: #ececec; --lp-bg: #ffffff; --lp-soft: #f7f7f7; --lp-brand: #111111; --lp-brand-d: #000000; --lp-brand-soft: #f1f1f1; --lp-r: 2px; --lp-r-sm: 2px; --lp-shadow: none; --lp-shadow-lg: 0 1px 0 rgba(0, 0, 0, 0.08); }
+.theme-single.lp.tpl-t3 { font-family: "Poppins", "Hind Siliguri", system-ui, sans-serif; }
+.theme-single.lp.tpl-t3 h1, .theme-single.lp.tpl-t3 h2, .theme-single.lp.tpl-t3 h3 { font-weight: 500; letter-spacing: 0.02em; }
+.theme-single.lp.tpl-t3 h2 { text-transform: uppercase; letter-spacing: 0.16em; font-size: clamp(18px, 2.4vw, 24px); }
+.theme-single.lp.tpl-t3 .lp-btn { border-radius: 0; text-transform: uppercase; letter-spacing: 0.08em; font-size: 14px; }
+.theme-single.lp.tpl-t3 .lp-btn--primary { box-shadow: none; }
+.theme-single.lp.tpl-t3 .lp-hero-photo, .theme-single.lp.tpl-t3 .lp-hero-video { border-radius: 0; box-shadow: none; border: 1px solid #ececec; }
+.theme-single.lp.tpl-t3 .tpl-stack > [data-sec]:not([data-sec="hero"]):not([data-sec="form"]) > section { padding-block: clamp(44px, 7vw, 84px); }
+.theme-single.lp.tpl-t3 [data-sec="hero"] { order: 1; }
+.theme-single.lp.tpl-t3 [data-sec="details"] { order: 2; }
+.theme-single.lp.tpl-t3 [data-sec="gallery"] { order: 3; }
+.theme-single.lp.tpl-t3 [data-sec="glance"] { order: 4; }
+.theme-single.lp.tpl-t3 [data-sec="why"] { order: 5; }
+.theme-single.lp.tpl-t3 [data-sec="benefits"] { order: 6; }
+.theme-single.lp.tpl-t3 [data-sec="video"] { order: 7; }
+.theme-single.lp.tpl-t3 [data-sec="reviews"] { order: 8; }
+.theme-single.lp.tpl-t3 [data-sec="price"] { order: 9; }
+.theme-single.lp.tpl-t3 [data-sec="combo"] { order: 10; }
+.theme-single.lp.tpl-t3 [data-sec="form"] { order: 11; }
+.theme-single.lp.tpl-t3 [data-sec="whyfrom"] { order: 12; }
+.theme-single.lp.tpl-t3 [data-sec="how"] { order: 13; }
+.theme-single.lp.tpl-t3 [data-sec="guide"] { order: 14; }
+.theme-single.lp.tpl-t3 [data-sec="faq"] { order: 15; }
+.theme-single.lp.tpl-t3 [data-sec="trust"] { order: 16; }
+
+/* ───────── t4 · Bold (offer first) ───────── */
+:root:has(.theme-single.tpl-t4) { --lp-ink: #0f1115; --lp-text: #1f2937; --lp-muted: #6b7280; --lp-line: #d1d5db; --lp-bg: #f3f4f6; --lp-soft: #e5e7eb; --lp-brand: #f59e0b; --lp-brand-d: #d97706; --lp-brand-soft: #fff7e6; --lp-r: 10px; --lp-r-sm: 6px; }
+.theme-single.lp.tpl-t4 h1, .theme-single.lp.tpl-t4 h2, .theme-single.lp.tpl-t4 h3 { font-family: "Poppins", "Hind Siliguri", sans-serif; font-weight: 800; }
+.theme-single.lp.tpl-t4 h2 { text-transform: uppercase; letter-spacing: 0.02em; }
+.theme-single.lp.tpl-t4 .lp-header { background: #0f1115; --lp-ink: #fff; --lp-line: #2a2f3a; --lp-text: #d8dbe2; border-bottom: 3px solid var(--lp-brand); }
+.theme-single.lp.tpl-t4 .lp-hero { background: #0f1115; --lp-ink: #fff; --lp-text: #d8dbe2; --lp-muted: #aab0bc; }
+.theme-single.lp.tpl-t4 .lp-hero-photo { border: 3px solid var(--lp-brand); }
+.theme-single.lp.tpl-t4 .lp-btn { text-transform: uppercase; letter-spacing: 0.04em; font-weight: 800; border-radius: 8px; }
+.theme-single.lp.tpl-t4 .lp-btn--primary { color: #111; box-shadow: 4px 4px 0 #0f1115; }
+.theme-single.lp.tpl-t4 [data-sec="hero"] { order: 1; }
+.theme-single.lp.tpl-t4 [data-sec="price"] { order: 2; }
+.theme-single.lp.tpl-t4 [data-sec="combo"] { order: 3; }
+.theme-single.lp.tpl-t4 [data-sec="trust"] { order: 4; }
+.theme-single.lp.tpl-t4 [data-sec="glance"] { order: 5; }
+.theme-single.lp.tpl-t4 [data-sec="video"] { order: 6; }
+.theme-single.lp.tpl-t4 [data-sec="gallery"] { order: 7; }
+.theme-single.lp.tpl-t4 [data-sec="details"] { order: 8; }
+.theme-single.lp.tpl-t4 [data-sec="why"] { order: 9; }
+.theme-single.lp.tpl-t4 [data-sec="benefits"] { order: 10; }
+.theme-single.lp.tpl-t4 [data-sec="reviews"] { order: 11; }
+.theme-single.lp.tpl-t4 [data-sec="form"] { order: 12; }
+.theme-single.lp.tpl-t4 [data-sec="whyfrom"] { order: 13; }
+.theme-single.lp.tpl-t4 [data-sec="how"] { order: 14; }
+.theme-single.lp.tpl-t4 [data-sec="guide"] { order: 15; }
+.theme-single.lp.tpl-t4 [data-sec="faq"] { order: 16; }
+
+/* ───────── t5 · Market (quick order: the form comes early, sections are compact) ───────── */
+:root:has(.theme-single.tpl-t5) { --lp-ink: #1d2433; --lp-text: #374151; --lp-muted: #6b7280; --lp-line: #e1e6f1; --lp-bg: #f4f6fb; --lp-soft: #e9eef8; --lp-brand: #2563eb; --lp-brand-d: #1d4ed8; --lp-brand-soft: #e8efff; --lp-r: 12px; --lp-r-sm: 8px; --lp-shadow: 0 4px 16px rgba(37, 99, 235, 0.1); }
+.theme-single.lp.tpl-t5 .lp-btn--primary { box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3); }
+.theme-single.lp.tpl-t5 .tpl-stack > [data-sec]:not([data-sec="hero"]):not([data-sec="form"]) > section { padding-block: clamp(22px, 3.4vw, 38px); }
+.theme-single.lp.tpl-t5 h2 { font-size: clamp(20px, 2.6vw, 26px); }
+.theme-single.lp.tpl-t5 [data-sec="hero"] { order: 1; }
+.theme-single.lp.tpl-t5 [data-sec="form"] { order: 2; }
+.theme-single.lp.tpl-t5 [data-sec="combo"] { order: 3; }
+.theme-single.lp.tpl-t5 [data-sec="price"] { order: 4; }
+.theme-single.lp.tpl-t5 [data-sec="trust"] { order: 5; }
+.theme-single.lp.tpl-t5 [data-sec="gallery"] { order: 6; }
+.theme-single.lp.tpl-t5 [data-sec="details"] { order: 7; }
+.theme-single.lp.tpl-t5 [data-sec="reviews"] { order: 8; }
+.theme-single.lp.tpl-t5 [data-sec="why"] { order: 9; }
+.theme-single.lp.tpl-t5 [data-sec="benefits"] { order: 10; }
+.theme-single.lp.tpl-t5 [data-sec="glance"] { order: 11; }
+.theme-single.lp.tpl-t5 [data-sec="video"] { order: 12; }
+.theme-single.lp.tpl-t5 [data-sec="whyfrom"] { order: 13; }
+.theme-single.lp.tpl-t5 [data-sec="how"] { order: 14; }
+.theme-single.lp.tpl-t5 [data-sec="guide"] { order: 15; }
+.theme-single.lp.tpl-t5 [data-sec="faq"] { order: 16; }

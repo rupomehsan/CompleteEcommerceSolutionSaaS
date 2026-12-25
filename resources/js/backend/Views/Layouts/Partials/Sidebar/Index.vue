@@ -810,6 +810,12 @@
           :menu_title="`মার্কেটিং ও পিক্সেল`"
           :route_name="`AdminMarketing`"
         />
+        <side-bar-single-menu
+          permission="settings-edit"
+          :icon="`fa-solid fa-palette`"
+          :menu_title="`Website Template`"
+          :route_name="`AdminTemplates`"
+        />
 
         <li v-show="!sidebar.searching.value" class="sb-section">System</li>
 

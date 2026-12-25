@@ -3,6 +3,7 @@ import Layout from "../pages/Layout.vue";
 import AdminProfileSettings from "../pages/AdminProfileSettings.vue";
 import AdminSiteSettings from "../pages/SiteSettings.vue";
 import AdminMarketing from "../pages/Marketing.vue";
+import AdminTemplates from "../pages/Templates.vue";
 
 
 const routes = {
@@ -23,6 +24,11 @@ const routes = {
             path: "marketing",
             name: "AdminMarketing",
             component: AdminMarketing,
+        },
+        {
+            path: "website-template",
+            name: "AdminTemplates",
+            component: AdminTemplates,
         },
 
     ],

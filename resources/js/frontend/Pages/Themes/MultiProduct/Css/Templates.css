@@ -1,0 +1,88 @@
+/* Home page templates of the Medium storefront (Settings → Website Template).
+   Class tpl-t1 … tpl-t5 sits on .theme-multi (Index.vue). A template changes colours, shapes, type and the order of the home
+   sections, never the content. t1 Classic = the original design (no overrides). */
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap");
+
+/* the home sections sit in one column so CSS "order" can rearrange them */
+.theme-multi .tpl-stack { display: flex; flex-direction: column; }
+.theme-multi .tpl-stack > * { min-width: 0; }
+
+/* ───────── t2 · Boutique ───────── */
+:root:has(.theme-multi.tpl-t2) { --red: #b4572c; --orange: #d98e55; --yellow: #f2d29b; --dark: #3b2a20; --bg: #fbf6ef; --pink-bg: #f6ece0; --text: #4a382c; --gray: #8a7565; --border: #eddfcf; --radius: 22px; --shadow: 0 8px 26px rgba(90, 60, 30, 0.12); }
+.theme-multi.tpl-t2 .section-title, .theme-multi.tpl-t2 .hero h1, .theme-multi.tpl-t2 .logo { font-family: "Playfair Display", "Hind Siliguri", serif; }
+.theme-multi.tpl-t2 .hero { background: linear-gradient(135deg, #3b2a20 0%, #5a3a28 100%); margin: 16px clamp(10px, 3vw, 40px) 0; border-radius: 30px; }
+.theme-multi.tpl-t2 .hero::before { background: radial-gradient(ellipse at 50% 0%, rgba(242, 210, 155, 0.35) 0%, transparent 65%); }
+.theme-multi.tpl-t2 .food-card { border: 0; border-radius: 24px; box-shadow: 0 8px 24px rgba(90, 60, 30, 0.1); }
+.theme-multi.tpl-t2 .food-card:hover { box-shadow: 0 18px 40px rgba(90, 60, 30, 0.2); }
+.theme-multi.tpl-t2 .filter-btn { border-radius: 99px; }
+.theme-multi.tpl-t2 .add-btn { box-shadow: 0 4px 14px rgba(180, 87, 44, 0.4); }
+.theme-multi.tpl-t2 [data-sec="hero"] { order: 1; }
+.theme-multi.tpl-t2 [data-sec="cats"] { order: 2; }
+.theme-multi.tpl-t2 [data-sec="menu"] { order: 3; }
+.theme-multi.tpl-t2 [data-sec="reviews"] { order: 4; }
+.theme-multi.tpl-t2 [data-sec="guide"] { order: 5; }
+.theme-multi.tpl-t2 [data-sec="form"] { order: 6; }
+.theme-multi.tpl-t2 [data-sec="faq"] { order: 7; }
+
+/* ───────── t3 · Minimal ───────── */
+:root:has(.theme-multi.tpl-t3) { --red: #111111; --orange: #444444; --yellow: #d4d4d4; --dark: #111111; --bg: #ffffff; --pink-bg: #f6f6f6; --text: #2b2b2b; --gray: #8a8a8a; --border: #ececec; --radius: 2px; --shadow: 0 1px 0 rgba(0, 0, 0, 0.05); }
+.theme-multi.tpl-t3 { font-family: "Poppins", "Hind Siliguri", sans-serif; }
+.theme-multi.tpl-t3 .section-title, .theme-multi.tpl-t3 .logo { font-family: "Poppins", "Hind Siliguri", sans-serif; text-transform: uppercase; letter-spacing: 0.2em; font-size: 15px; font-weight: 500; }
+.theme-multi.tpl-t3 .hero { background: #f6f6f6 !important; background-image: none !important; padding-block: 56px 48px; }
+.theme-multi.tpl-t3 .hero::before { display: none; }
+.theme-multi.tpl-t3 .hero h1, .theme-multi.tpl-t3 .hero h1 span, .theme-multi.tpl-t3 .hero p, .theme-multi.tpl-t3 .hero-desc-text { color: #111; font-weight: 500; }
+.theme-multi.tpl-t3 .hero h1 .hero-sub { color: #6b7280; }
+.theme-multi.tpl-t3 .hero-badge { background: transparent; border: 1px solid #111; color: #111; border-radius: 0; }
+.theme-multi.tpl-t3 .food-card { border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.theme-multi.tpl-t3 .food-card:hover { transform: none; box-shadow: none; }
+.theme-multi.tpl-t3 .food-card-img { border-radius: 0; }
+.theme-multi.tpl-t3 .filter-btn { border-radius: 0; text-transform: uppercase; letter-spacing: 0.08em; font-size: 12.5px; }
+.theme-multi.tpl-t3 .add-btn { border-radius: 0; box-shadow: none; }
+.theme-multi.tpl-t3 .menu-grid { gap: 28px; }
+.theme-multi.tpl-t3 [data-sec="hero"] { order: 1; }
+.theme-multi.tpl-t3 [data-sec="cats"] { order: 2; }
+.theme-multi.tpl-t3 [data-sec="menu"] { order: 3; }
+.theme-multi.tpl-t3 [data-sec="faq"] { order: 4; }
+.theme-multi.tpl-t3 [data-sec="reviews"] { order: 5; }
+.theme-multi.tpl-t3 [data-sec="form"] { order: 6; }
+.theme-multi.tpl-t3 [data-sec="guide"] { order: 7; }
+
+/* ───────── t4 · Bold ───────── */
+:root:has(.theme-multi.tpl-t4) { --red: #f59e0b; --orange: #fbbf24; --yellow: #fde68a; --dark: #0f1115; --bg: #f3f4f6; --pink-bg: #e5e7eb; --text: #1f2937; --gray: #6b7280; --border: #d1d5db; --radius: 8px; }
+.theme-multi.tpl-t4 .section-title, .theme-multi.tpl-t4 .hero h1, .theme-multi.tpl-t4 .logo { font-family: "Poppins", "Hind Siliguri", sans-serif; text-transform: uppercase; font-weight: 800; letter-spacing: 0.02em; }
+.theme-multi.tpl-t4 .hero { background: #0f1115; padding-block: 64px 56px; }
+.theme-multi.tpl-t4 .hero::before { background: radial-gradient(ellipse at 80% 0%, rgba(245, 158, 11, 0.35) 0%, transparent 60%); }
+.theme-multi.tpl-t4 .hero h1 { font-size: clamp(30px, 6vw, 56px); }
+.theme-multi.tpl-t4 .section-title::after { height: 4px; background: #f59e0b; }
+.theme-multi.tpl-t4 .food-card { border: 2px solid #0f1115; border-radius: 8px; box-shadow: 4px 4px 0 #0f1115; }
+.theme-multi.tpl-t4 .food-card:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 #f59e0b; }
+.theme-multi.tpl-t4 .add-btn { background: #0f1115; color: #f59e0b; border-radius: 6px; box-shadow: none; }
+.theme-multi.tpl-t4 .filter-btn { border-radius: 6px; font-weight: 700; text-transform: uppercase; }
+.theme-multi.tpl-t4 .filter-btn.active { background: #0f1115; color: #f59e0b; border-color: #0f1115; }
+.theme-multi.tpl-t4 [data-sec="hero"] { order: 1; }
+.theme-multi.tpl-t4 [data-sec="cats"] { order: 2; }
+.theme-multi.tpl-t4 [data-sec="menu"] { order: 3; }
+.theme-multi.tpl-t4 [data-sec="form"] { order: 4; }
+.theme-multi.tpl-t4 [data-sec="reviews"] { order: 5; }
+.theme-multi.tpl-t4 [data-sec="guide"] { order: 6; }
+.theme-multi.tpl-t4 [data-sec="faq"] { order: 7; }
+
+/* ───────── t5 · Market ───────── */
+:root:has(.theme-multi.tpl-t5) { --red: #2563eb; --orange: #3b82f6; --yellow: #bfdbfe; --dark: #1d2433; --bg: #f4f6fb; --pink-bg: #e9eef8; --text: #1d2433; --gray: #6b7280; --border: #e1e6f1; --radius: 10px; --shadow: 0 4px 18px rgba(37, 99, 235, 0.1); }
+.theme-multi.tpl-t5 .hero { background: linear-gradient(120deg, #1d2433 0%, #1e3a8a 100%); padding: 22px 20px 20px; }
+.theme-multi.tpl-t5 .hero::before { background: radial-gradient(ellipse at 90% 0%, rgba(96, 165, 250, 0.4) 0%, transparent 60%); }
+.theme-multi.tpl-t5 .hero h1 { font-size: clamp(20px, 3.4vw, 30px); margin-bottom: 6px; }
+.theme-multi.tpl-t5 .hero p, .theme-multi.tpl-t5 .hero-desc-text { margin-bottom: 8px; font-size: 13.5px; }
+.theme-multi.tpl-t5 .section-title { font-size: 18px; margin-bottom: 12px; }
+.theme-multi.tpl-t5 .menu-grid { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
+.theme-multi.tpl-t5 .food-card { border-radius: 10px; border-color: #e6eaf4; box-shadow: none; }
+.theme-multi.tpl-t5 .food-card-img { height: 132px; }
+.theme-multi.tpl-t5 .food-card-body { padding: 10px 12px 12px; }
+.theme-multi.tpl-t5 .filter-btn { border-radius: 99px; padding-block: 7px; font-size: 13px; }
+.theme-multi.tpl-t5 [data-sec="cats"] { order: 1; }
+.theme-multi.tpl-t5 [data-sec="hero"] { order: 2; }
+.theme-multi.tpl-t5 [data-sec="menu"] { order: 3; }
+.theme-multi.tpl-t5 [data-sec="reviews"] { order: 4; }
+.theme-multi.tpl-t5 [data-sec="form"] { order: 5; }
+.theme-multi.tpl-t5 [data-sec="guide"] { order: 6; }
+.theme-multi.tpl-t5 [data-sec="faq"] { order: 7; }
