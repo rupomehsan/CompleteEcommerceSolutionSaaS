@@ -24,7 +24,7 @@
       :content="siteData.ogImage"
     />
   </Head>
-  <div class="theme-single">
+  <div class="theme-single lp">
     <HomePreloader v-if="pageLoading" />
 
     <template v-else>
@@ -39,19 +39,19 @@
     </template>
 
     <template v-else>
+      <TrustStripSection v-if="store.isSectionVisible('trust_strip')" />
+      <AtAGlanceSection v-if="store.isSectionVisible('at_a_glance')" />
       <VideoBottomTextSection v-if="store.isSectionVisible('video_bottom_text')" />
       <ProductImageGallerySection v-if="store.isSectionVisible('product_gallery')" />
-      <AtAGlanceSection v-if="store.isSectionVisible('at_a_glance')" />
       <ProductDetailsSection v-if="store.isSectionVisible('product_details')" />
       <WhyChooseUsSection v-if="store.isSectionVisible('why_choose_us')" />
-      <TrustStripSection v-if="store.isSectionVisible('trust_strip')" />
+      <ProductUseBenefitsSection v-if="store.isSectionVisible('product_use_benefits')" />
+      <ReviewsSlider v-if="store.isSectionVisible('reviews')" />
       <ComboPriceSection v-if="store.isSectionVisible('combo_price')" />
       <PriceHighlightSection v-if="store.isSectionVisible('price_highlight')" />
-      <ProductUseBenefitsSection v-if="store.isSectionVisible('product_use_benefits')" />
       <WhyFromUsSection v-if="store.isSectionVisible('why_from_us')" />
       <HowToGetSection v-if="store.isSectionVisible('how_to_get')" />
 
-      <ReviewsSlider v-if="store.isSectionVisible('reviews')" />
       <OrderFormSection v-if="store.isSectionVisible('order_form')" />
       <OrderGuide v-if="store.isSectionVisible('order_guide')" />
       <FaqSection v-if="store.isSectionVisible('faq')" />
@@ -66,6 +66,7 @@
 
 <script setup>
 import "./Css/Style.css";
+import "./Css/Landing.css";
 import { onMounted, onBeforeUnmount, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useHomePageStore } from "./Store/index";

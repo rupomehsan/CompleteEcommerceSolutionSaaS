@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redis পুরো প্রজেক্টে: WSL + Docker থেকে লাইভ পর্যন্ত</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #1b1f24; --muted: #5d6673; --line: #e3e6ea;
+    --accent: #2453d6; --accent-soft: #e8eefc;
+    --ok: #137a3f; --ok-bg: #e3f4ea; --part: #9a5b00; --part-bg: #fdf1dc;
+    --miss: #b42318; --miss-bg: #fde7e5; --code-bg: #f1f3f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111418; --panel: #191d22; --ink: #e7eaee; --muted: #9aa3ae; --line: #2a3038;
+      --accent: #7aa2ff; --accent-soft: #1d2a47;
+      --ok: #5fd08f; --ok-bg: #173323; --part: #f0b45a; --part-bg: #3a2b12;
+      --miss: #ff8a7e; --miss-bg: #3d1a17; --code-bg: #222830;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15.5px/1.75 "Hind Siliguri", "Noto Sans Bengali", "Nirmala UI", "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+  header { background: var(--panel); border-bottom: 1px solid var(--line); padding: 28px 0 24px; }
+  h1 { margin: 0 0 4px; font-size: 27px; line-height: 1.35; }
+  h2 { margin: 44px 0 12px; font-size: 21px; }
+  h3 { margin: 22px 0 6px; font-size: 16.5px; }
+  p { margin: 0 0 12px; }
+  .sub { color: var(--muted); margin: 0; }
+  .answer { margin: 26px 0 0; padding: 18px 20px; background: var(--accent-soft); border-radius: 10px; }
+  .answer p:last-child { margin: 0; }
+  .scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th, td { padding: 11px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  th { color: var(--muted); font-size: 13.5px; }
+  td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tag { display: inline-block; padding: 0 9px; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .ok { color: var(--ok); background: var(--ok-bg); }
+  .part { color: var(--part); background: var(--part-bg); }
+  .miss { color: var(--miss); background: var(--miss-bg); }
+  code { font: 13px/1.5 Consolas, "Cascadia Mono", monospace; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { margin: 8px 0 14px; padding: 14px 16px; background: var(--code-bg); border-radius: 8px; overflow-x: auto; }
+  pre code { padding: 0; background: none; }
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  footer { margin: 44px 0 40px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Redis পুরো প্রজেক্টে: WSL + Docker থেকে লাইভ পর্যন্ত</h1>
+  <p class="sub">EcommerceSolution SaaS-এর আসল কোড দেখে লেখা · ২২ ডিসেম্বর ২০২৬ · ৮টা কাজ: cache, session, queue, rate limit, real-time, leaderboard, অস্থায়ী ডাটা, lock</p>
+</div></header>
+
+<main class="wrap">
+  <div class="answer">
+    <p><b>এটা একবারে সব বানানোর তালিকা নয়।</b> প্রজেক্ট যেমন এগোবে, যখন যেটা দরকার হবে তখন সেটা যোগ হবে। এক ধাপ শেষ করে, লোকালে পরীক্ষা করে, তারপর পরের ধাপ।</p>
+    <p>নিচের প্রতিটা ধাপে লেখা আছে: <b>কখন</b> সেটা লাগবে (কোন অবস্থায় পৌঁছালে), <b>কী</b> করতে হবে, আর বিস্তারিত কোন অংশে। যে কাজের সময় আসেনি, সেটা এখন বানানোর দরকার নেই।</p>
+  </div>
+
+  <h2>ধাপে ধাপে: কখন কোনটা</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>ধাপ</th><th>কখন লাগবে</th><th>কী করবেন</th><th>বিস্তারিত</th></tr></thead>
+    <tbody>
+      <tr><td class="n"><b>১</b></td><td><b>এখনই</b>, Redis নিয়ে কাজ শুরুর দিন</td><td>WSL-এর Docker-এ Redis, predis, <code>.env</code>। Session আর rate limit এতে নিজে থেকেই Redis-এ চলে যায়, কোড লাগে না।</td><td>ধাপ ০, অংশ ২, ৪</td></tr>
+      <tr><td class="n"><b>২</b></td><td><b>লঞ্চের আগে, অবশ্যই</b></td><td>OTP Redis-এ মেয়াদসহ, আর API-র উত্তর থেকে OTP সরানো (এখন নিরাপত্তার ফুটো)।</td><td>অংশ ৭</td></tr>
+      <tr><td class="n"><b>৩</b></td><td><b>লঞ্চের আগে</b>, ইমেইল যখন আসল ক্রেতার কাছে যাবে</td><td>অর্ডার ইমেইল queue-তে, প্রতি শপের SMTP আলাদা, worker বন্ধ হলে <code>/health</code>-এ ধরা।</td><td>অংশ ৩</td></tr>
+      <tr><td class="n"><b>৪</b></td><td><b>অনলাইন পেমেন্ট</b> (SSLCommerz) চালু করার সময়, বা প্রোমো কোডে ব্যবহারের সীমা দিলে</td><td>পেমেন্ট আর প্রোমোতে lock, যাতে একই টাকা দুইবার গোনা না হয়।</td><td>অংশ ৮</td></tr>
+      <tr><td class="n"><b>৫</b></td><td><b>সাইট ধীর লাগলে</b>, বা শপ/ক্রেতা বাড়তে শুরু করলে</td><td>সেটিংস, ক্যাটাগরি, পেজ cache। আগে মেপে দেখুন কোন পেজ ধীর, সেটা আগে।</td><td>অংশ ১</td></tr>
+      <tr><td class="n"><b>৬</b></td><td><b>অ্যাডমিনরা লাইভ নোটিফিকেশন চাইলে</b> (নতুন অর্ডারে রিফ্রেশ ছাড়া খবর)</td><td>Soketi, Echo, অ্যাডমিনে টোস্ট। ধাপ ৩-এর queue আগে চালু থাকতে হবে।</td><td>অংশ ৫</td></tr>
+      <tr><td class="n"><b>৭</b></td><td><b>অর্ডার জমা হতে শুরু করলে</b>, "Best sellers" বা "সেরা শপ" দেখাতে চাইলে</td><td>Redis sorted set দিয়ে leaderboard, আর MySQL থেকে আবার বানানোর কমান্ড।</td><td>অংশ ৬</td></tr>
+      <tr><td class="n"><b>৮</b></td><td><b>দ্বিতীয় সার্ভার</b> যোগ করলে</td><td>Scheduler-এ <code>onOneServer()</code>। Session, cache, lock আগেই Redis-এ থাকায় আর কিছু লাগবে না।</td><td>অংশ ৮</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:12px"><b>প্রতিটা ধাপের নিয়ম:</b> কোড + টেস্ট (দুই শপের ডাটা যেন না মেশে) → লোকালে Docker-এর Redis দিয়ে পরীক্ষা ("লোকালে যা পরীক্ষা করবেন" থেকে সেই ধাপের অংশ) → লাইভে তোলা → তারপর পরের ধাপ।</p>
+
+  <h2>এখন প্রজেক্টে কী আছে</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>অংশ</th><th>কাজ</th><th>এখন প্রজেক্টে</th><th>কী লাগবে</th><th>পরিশ্রম</th></tr></thead>
+    <tbody>
+      <tr><td>১</td><td><b>Database caching</b></td><td>শুধু শপ চেনা (<code>IdentifyTenant</code>), হোম পেজ CMS আর স্টোরেজ হিসাব cache হয়</td><td>সেটিংস, ক্যাটাগরি, হোম/শপ পেজের প্রোডাক্ট cache; ঠিক সময়ে মোছা</td><td><span class="tag part">মাঝারি</span></td></tr>
+      <tr><td>২</td><td><b>User session</b></td><td><code>file</code>; API লগইন Passport token দিয়ে (DB-তে)</td><td><code>.env</code>-এ <code>SESSION_DRIVER=redis</code>, আলাদা Redis DB</td><td><span class="tag ok">কম</span></td></tr>
+      <tr><td>৩</td><td><b>Queue</b></td><td>৩টা job আছে, শপ চেনে; অর্ডার আর OTP ইমেইল এখনো সঙ্গে সঙ্গে যায়</td><td>অর্ডার ইমেইল job-এ, শপের SMTP আলাদা, worker নজরদারি</td><td><span class="tag part">মাঝারি</span></td></tr>
+      <tr><td>৪</td><td><b>API rate limiting</b></td><td>আছে (<code>RouteServiceProvider</code>, শপ + IP অনুযায়ী)</td><td>কিছু না, cache Redis হলে নিজে থেকেই Redis-এ যাবে</td><td><span class="tag ok">কম</span></td></tr>
+      <tr><td>৫</td><td><b>Real-time notification</b></td><td><code>OrderPlaced</code> event আছে, চ্যানেল শপ অনুযায়ী সুরক্ষিত; কিন্তু <code>BROADCAST_DRIVER=log</code>, ফ্রন্টএন্ডে Echo বন্ধ</td><td>Soketi (Docker), Echo + pusher-js, অ্যাডমিনে নতুন অর্ডারের টোস্ট</td><td><span class="tag miss">বেশি</span></td></tr>
+      <tr><td>৬</td><td><b>Leaderboard</b></td><td>নেই</td><td>প্রতি শপে বেশি বিক্রি হওয়া প্রোডাক্ট; প্ল্যাটফর্মে সেরা শপ (Redis sorted set)</td><td><span class="tag part">মাঝারি</span></td></tr>
+      <tr><td>৭</td><td><b>অস্থায়ী ডাটা</b></td><td>OTP <code>otp_codes</code> টেবিলে, মেয়াদ নেই; OTP API-তে ফেরত আসে (নিরাপত্তার ফুটো)</td><td>OTP Redis-এ ১০ মিনিট মেয়াদে, ভুল চেষ্টার সীমা</td><td><span class="tag part">মাঝারি</span></td></tr>
+      <tr><td>৮</td><td><b>Distributed lock</b></td><td>শুধু scheduler-এ <code>withoutOverlapping()</code></td><td>পেমেন্ট IPN দুইবার না চলা, প্রোমো কোডের সীমা, শপ তৈরি একবারই</td><td><span class="tag part">মাঝারি</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>ধাপ ০: লোকালে WSL + Docker-এ Redis</h2>
+  <p>Laravel (<code>artisan serve</code>) Windows-এ আগের মতো চলবে, Redis চলবে WSL-এর Docker-এ।</p>
+  <p><b>প্রজেক্টে একটা <code>docker-compose.redis.yml</code> রাখুন</b> (Redis আর real-time-এর Soketi একসাথে):</p>
+<pre><code>services:
+  redis:
+    image: redis:7-alpine
+    container_name: ces-redis
+    restart: unless-stopped
+    ports: ["127.0.0.1:6379:6379"]
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy volatile-lru
+    volumes: [redis-data:/data]
+
+  soketi:                       # ধাপ ৫-এর জন্য, তখন চালু করলেই হবে
+    image: quay.io/soketi/soketi:1.6-16-debian
+    container_name: ces-soketi
+    restart: unless-stopped
+    ports: ["127.0.0.1:6001:6001"]
+    environment:
+      SOKETI_DEFAULT_APP_ID: ces-local
+      SOKETI_DEFAULT_APP_KEY: ces-key
+      SOKETI_DEFAULT_APP_SECRET: ces-secret
+
+volumes:
+  redis-data:</code></pre>
+<pre><code># WSL টার্মিনালে, প্রজেক্ট ফোল্ডারে (/mnt/d/SASS-PRODUCT/EcommerceSolution)
+docker compose -f docker-compose.redis.yml up -d redis
+docker exec -it ces-redis redis-cli ping        # PONG</code></pre>
+<pre><code># Windows PowerShell থেকে পৌঁছানো যায় কিনা
+Test-NetConnection 127.0.0.1 -Port 6379          # TcpTestSucceeded : True</code></pre>
+  <p>False আসলে WSL-এ <code>hostname -I</code>-এর IP <code>REDIS_HOST</code>-এ দিন। <code>127.0.0.1</code>-এ বাঁধা তাই লোকালে পাসওয়ার্ড লাগে না।</p>
+
+  <p><b>PHP-তে predis</b> (Windows-এর PHP-তে <code>phpredis</code> extension নেই, predis শুধু PHP কোড):</p>
+<pre><code>composer require predis/predis</code></pre>
+
+  <p><b>লোকাল <code>.env</code></b>:</p>
+<pre><code>APP_NAME=EcommerceSaaS          # Redis key-এর শুরুতে বসে
+REDIS_CLIENT=predis
+REDIS_HOST=127.0.0.1
+REDIS_PORT=6379
+REDIS_PASSWORD=null
+
+CACHE_DRIVER=redis
+QUEUE_CONNECTION=redis
+SESSION_DRIVER=redis
+SESSION_CONNECTION=session</code></pre>
+
+  <p><b><code>config/database.php</code>-এর <code>redis</code> অংশে আলাদা DB</b> (একটা মুছলে অন্যটা যেন না মোছে):</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Redis DB</th><th>কাজ</th><th>connection</th></tr></thead>
+    <tbody>
+      <tr><td class="n">0</td><td>Queue, leaderboard, OTP</td><td><code>default</code> (আছে)</td></tr>
+      <tr><td class="n">1</td><td>Cache, rate limit, lock</td><td><code>cache</code> (আছে)</td></tr>
+      <tr><td class="n">2</td><td>Session</td><td><code>session</code> (নতুন যোগ করতে হবে, <code>REDIS_SESSION_DB=2</code>)</td></tr>
+    </tbody>
+  </table></div>
+<pre><code>php artisan config:clear
+php artisan queue:work redis --tries=3      # আলাদা টার্মিনালে সবসময় চালু
+php artisan queue:restart                   # কোড বদলানোর পর</code></pre>
+  <p><b>টেস্ট:</b> <code>phpunit.xml</code>-এ cache <code>array</code>, queue <code>sync</code>, session <code>array</code>, তাই টেস্ট Redis ছাড়াই চলবে। Redis-নির্ভর কোডের (leaderboard, lock) টেস্টে Redis না থাকলে সেই টেস্ট skip হবে এমনভাবে লিখতে হবে।</p>
+
+  <h2>১. Database caching</h2>
+  <div class="answer">
+    <p><b>কখন লাগবে:</b> ধাপ ৫: সাইট ধীর লাগলে বা শপ/ক্রেতা বাড়লে।</p>
+    <p><b>এই প্রজেক্টে কোথায়:</b></p>
+    <ul><li>সব স্টোরফ্রন্ট পেজ: সাইটের সেটিংস <code>get_website_setting()</code> (<code>Modules/Helpers/HelperFiles/HelperFunctions.php</code>)</li><li>Professional হোম আর শপ পেজ: <code>Modules/Controllers/Frontend/BusinessController.php</code> (<code>Themes/Business/Home.vue</code>, <code>Shop.vue</code>)</li><li>Medium-এর প্রোডাক্ট তালিকা: <code>Modules/Controllers/Frontend/FrontendController.php</code> (<code>Themes/MultiProduct</code>)</li><li>হোম পেজ CMS: <code>HomePageCmsController.php</code> (cache আছে, নমুনা হিসেবে দেখুন)</li><li>ল্যান্ডিং পেজের প্ল্যান তালিকা: <code>SaaSManagement/Plan</code></li><li>cache মোছা: <code>app/Http/Middleware/FlushTenantCache.php</code></li></ul>
+  </div>
+
+  <p><b>কেন:</b> Professional হোম পেজ এখন ৩৭টা MySQL প্রশ্ন করে, শপ পেজ ৩১টা। Cache-ওয়ালা হোম পেজ CMS করে মাত্র ১টা।</p>
+  <div class="scroll"><table>
+    <thead><tr><th>পেজ (ডেমো শপ, লোকালে মাপা)</th><th>MySQL প্রশ্ন</th><th>মোট সময়</th><th>Cache হয়?</th></tr></thead>
+    <tbody>
+      <tr><td>Professional হোম পেজ</td><td class="n">৩৭টা</td><td class="n">২৭ ms</td><td><span class="tag miss">না</span></td></tr>
+      <tr><td>Professional শপ পেজ</td><td class="n">৩১টা</td><td class="n">২২ ms</td><td><span class="tag miss">না</span></td></tr>
+      <tr><td>Medium-এর প্রোডাক্ট তালিকা</td><td class="n">১০টা</td><td class="n">২৮ ms</td><td><span class="tag miss">না</span></td></tr>
+      <tr><td>সাইটের সেটিংস</td><td class="n">৬টা</td><td class="n">২১ ms</td><td><span class="tag miss">না</span></td></tr>
+      <tr><td>Basic হোম পেজের সেকশন</td><td class="n">১টা</td><td class="n">১০ ms</td><td><span class="tag ok">হ্যাঁ</span></td></tr>
+    </tbody>
+  </table></div>
+  <h3>কী cache করবেন, কী করবেন না</h3>
+  <ul>
+    <li><b>করবেন:</b> সাইটের সেটিংস (<code>get_website_setting()</code>, প্রায় প্রতি পেজে লাগে, প্রতিবার ২টা প্রশ্ন), ক্যাটাগরি মেনু, হোম পেজের সেকশন, শপ পেজের প্রথম পাতা, প্ল্যান তালিকা (সব শপের জন্য এক)।</li>
+    <li><b>করবেন না:</b> দাম আর স্টক দিয়ে অর্ডারের হিসাব, কার্ট, চেকআউট, অ্যাডমিন প্যানেলের তালিকা। অর্ডারের দাম সবসময় MySQL থেকে।</li>
+  </ul>
+  <h3>কীভাবে</h3>
+<pre><code>// Modules/Helpers/HelperFiles/HelperFunctions.php
+function get_website_setting($title, $default = null)
+{
+    $all = Cache::remember(tenant_key('settings'), now()->addHour(), fn () =>
+        Model::with('setting_values')->get()
+            ->mapWithKeys(fn ($m) => [$m->title => $m->setting_values->first()?->value])->all()
+    );
+    $value = $all[$title] ?? null;
+    return $value !== null && $value !== '' ? $value : $default;
+}</code></pre>
+  <ul>
+    <li><b>নাম:</b> শপের ডাটা হলে সবসময় <code>tenant_key('…')</code> (নামের শুরুতে <code>t{id}:</code> বসে)। নইলে এক শপের ডাটা আরেক শপে দেখাবে। সব শপের এক ডাটা (প্ল্যান) হলে <code>platform:plans</code>।</li>
+    <li><b>মোছা:</b> অ্যাডমিন কিছু সেভ করলে <code>app/Http/Middleware/FlushTenantCache.php</code> তার <code>KEYS</code>-এর cache মুছে দেয়। প্রতিটা নতুন key (<code>settings</code>, <code>categories</code>, <code>shop-page</code>…) ওই তালিকায় দিতে হবে।</li>
+    <li><b>অনেক key একসাথে মোছা:</b> প্রোডাক্ট পেজের মতো অনেক রকম (পাতা ১, ২, ফিল্টার) থাকলে শপের একটা "version" নম্বর রাখুন: key হবে <code>tenant_key("products:v{$v}:page{$p}")</code>, প্রোডাক্ট বদলালে <code>Cache::increment(tenant_key('products-version'))</code>। পুরনোগুলো মেয়াদ শেষে নিজে মুছে যায়।</li>
+    <li><b>কখনো না:</b> <code>Cache::flush()</code> বা <code>redis-cli FLUSHALL</code> লাইভে। এতে সব শপের cache, rate limit আর lock একসাথে মুছে যায়।</li>
+    <li>প্রতিটা cache-এ মেয়াদ দিন (<code>volatile-lru</code> শুধু মেয়াদওয়ালা জিনিসই মোছে, মেয়াদ ছাড়া key মেমোরি ভরে ফেলবে)।</li>
+  </ul>
+
+  <h2>২. User session management</h2>
+  <div class="answer">
+    <p><b>কখন লাগবে:</b> ধাপ ১: Redis চালুর দিনই, শুধু <code>.env</code>।</p>
+    <p><b>এই প্রজেক্টে কোথায়:</b></p>
+    <ul><li>ক্রেতার দিকের ওয়েব পেজ আর CSRF (Inertia পেজগুলো)</li><li>শপ অ্যাডমিন আর প্ল্যাটফর্ম অ্যাডমিন: লগইন Passport token-এ (MySQL), তাই এগুলো বদলায় না</li><li>সেটিংস: <code>config/session.php</code>, <code>config/database.php</code>-এর <code>redis</code> অংশে নতুন <code>session</code> connection</li></ul>
+  </div>
+
+  <ul>
+    <li><b>কী আছে:</b> শপ অ্যাডমিন আর প্ল্যাটফর্ম অ্যাডমিন লগইন Passport token (MySQL-এ)। Session লাগে ওয়েব পেজ, CSRF আর ক্রেতার দিকের কিছু জিনিসে।</li>
+    <li><b>কী করবেন:</b> <code>SESSION_DRIVER=redis</code>, <code>SESSION_CONNECTION=session</code> (Redis DB 2)। কোড বদলাতে হবে না।</li>
+    <li><b>সাবধান:</b> <code>SESSION_DOMAIN</code> ফাঁকা রাখুন; <code>.yourapp.com</code> দিলে সব শপ এক লগইন session ভাগ করবে। চালুর পর সবাইকে একবার নতুন করে লগইন করতে হবে।</li>
+    <li><b>বাড়তি সুবিধা (ঐচ্ছিক):</b> প্ল্যাটফর্ম প্যানেলে "এখন অনলাইন" দেখাতে প্রতি request-এ <code>ZADD online:t{id} {time} {user_id}</code>, ৫ মিনিটের পুরনোগুলো <code>ZREMRANGEBYSCORE</code> দিয়ে মোছা।</li>
+  </ul>
+
+  <h2>৩. Queue management</h2>
+  <div class="answer">
+    <p><b>কখন লাগবে:</b> ধাপ ৩: লঞ্চের আগে, যখন আসল ক্রেতার কাছে ইমেইল যাবে।</p>
+    <p><b>এই প্রজেক্টে কোথায়:</b></p>
+    <ul><li>অর্ডার দেওয়া: <code>Modules/Controllers/Frontend/PublicOrderController.php</code> → <code>sendOrderNotification()</code>, মেইল <code>Modules/Mail/OrderPlacedMail.php</code></li><li>শপ সাইনআপ: <code>SaaSManagement/Signup/Controller/Controller.php</code> → <code>app/Jobs/ProvisionTenantContent.php</code></li><li>প্ল্যান বদল: <code>app/Jobs/FillPackageContent.php</code>, সীমা ছোঁয়া: <code>NotifyPlanLimitReached.php</code></li><li>শপ-চেনা queue: <code>app/Providers/AppServiceProvider.php</code>; নজরদারি: <code>PlatformAdmin/Controller/HealthController.php</code></li><li>লাইভ worker: <code>deploy/saas/supervisor-saas-worker.conf</code></li></ul>
+  </div>
+
+  <h3>যা তৈরি</h3>
+  <ul>
+    <li>Job: <code>ProvisionTenantContent</code>, <code>FillPackageContent</code>, <code>NotifyPlanLimitReached</code>। প্রতিটা job-এর সাথে <code>tenant_id</code> যায়, worker সেই শপেই চালায় (<code>AppServiceProvider::registerTenantAwareQueue</code>, টেস্ট <code>QueueTenancyTest</code>)।</li>
+    <li>ফেল হলে <code>failed_jobs</code>-এ যায় আর <code>SAAS_ALERT_EMAIL</code>-এ মেইল।</li>
+    <li>লাইভের worker সেটিংস: <code>deploy/saas/supervisor-saas-worker.conf</code>।</li>
+  </ul>
+  <h3>যা করতে হবে</h3>
+  <ol>
+    <li><b>অর্ডার ইমেইল job-এ:</b> নতুন <code>app/Jobs/SendOrderPlacedMail</code> (order id, <code>$tries = 3</code>, <code>$backoff = [30, 120]</code>)। <code>PublicOrderController::sendOrderNotification()</code> শুধু dispatch করবে।</li>
+    <li><b>শপের SMTP আলাদা:</b> এখন কোডটা গ্লোবাল <code>config(['mail.mailers.smtp…'])</code> বদলায়। Worker একই প্রসেসে অনেক শপের কাজ করে, তাই এক শপের SMTP দিয়ে আরেক শপের মেইল যেতে পারে। সমাধান: নতুন <code>App\Tenancy\ShopMailer</code>, যেটা প্রতিবার শপের সেটিংস থেকে আলাদা mailer বানায় (<code>app('mail.manager')->createSymfonyTransport([...])</code>), গ্লোবাল config ছোঁয় না।</li>
+    <li><b>Queue আলাদা লাইন:</b> <code>emails</code> (দ্রুত), <code>default</code>, <code>heavy</code> (শপ তৈরি, export)। Worker: <code>queue:work redis --queue=emails,default,heavy</code>। এতে বড় কাজ চললেও ইমেইল আটকায় না।</li>
+    <li><b>Worker চলছে কিনা:</b> scheduler প্রতি মিনিটে একটা ছোট job পাঠাবে যেটা cache-এ সময় লিখে রাখে। <code>/health</code> দেখবে সময়টা ৫ মিনিটের বেশি পুরনো হলে 503। এখন <code>/health</code> শুধু DB আর cache দেখে।</li>
+    <li><b>Deploy-এর পর</b> <code>php artisan queue:restart</code>।</li>
+    <li><b>পরে (ঐচ্ছিক):</b> Laravel Horizon দিয়ে queue চোখে দেখা (Horizon শুধু Redis-এ চলে, Linux-এ; লোকালে WSL-এর ভেতরে PHP থাকলে চলবে, Windows-এর PHP-তে নয়)।</li>
+  </ol>
+  <p><b>OTP ইমেইল:</b> সঙ্গে সঙ্গেই পাঠান (queue নয়)। ব্যবহারকারী কোডের জন্য অপেক্ষা করছেন, মেইল ফেল করলে সাথে সাথে error দেখা দরকার।</p>
+
+  <h2>৪. API rate limiting</h2>
+  <div class="answer">
+    <p><b>কখন লাগবে:</b> ধাপ ১: আলাদা কাজ নেই, cache Redis হলেই হয়ে যায়।</p>
+    <p><b>এই প্রজেক্টে কোথায়:</b></p>
+    <ul><li>সব limiter: <code>app/Providers/RouteServiceProvider.php</code> (<code>api</code>, <code>place-order</code>)</li><li>অর্ডার ফর্ম, OTP, সাইনআপ (<code>SaaSManagement/Signup/Routes/Route.php</code>), প্ল্যাটফর্ম লগইন (<code>PlatformAdmin/Routes/Route.php</code>), বিলিং পেমেন্ট (<code>Tenant/Routes/Route.php</code>)</li></ul>
+  </div>
+
+  <ul>
+    <li><b>যা আছে:</b> <code>app/Providers/RouteServiceProvider.php</code>-এ <code>api</code>, <code>place-order</code> আর প্রতিটা <code>throttle:N,M</code>-এর আলাদা limiter, শপ + IP অনুযায়ী। প্ল্যাটফর্ম লগইন, সাইনআপ, OTP, পেমেন্টে throttle আছে। টেস্ট: <code>InfrastructureTest::test_order_form_is_rate_limited_per_shop_and_ip</code>।</li>
+    <li><b>Redis-এ কী বদলায়:</b> কোড বদলাতে হবে না। <code>CACHE_DRIVER=redis</code> হলে গোনা Redis-এ হবে: একাধিক সার্ভার হলেও এক হিসাব, আর ফাইল cache-এর মতো একসাথে অনেক request-এ গোনা ভুল হবে না।</li>
+    <li><b>বাড়তি (ঐচ্ছিক):</b> প্ল্যান অনুযায়ী সীমা, যেমন Basic-এ মিনিটে ৬০, Pro-তে ৩০০: <code>RateLimiter::for('api', fn ($r) => Limit::perMinute(CurrentPackage::apiLimit())->by(tenant_key($r->ip())))</code>।</li>
+    <li><b>Nginx-এর আগে CDN/proxy থাকলে</b> আসল IP পেতে <code>TrustProxies</code> ঠিক করুন, নইলে সব ক্রেতা এক IP মনে হবে।</li>
+  </ul>
+
+  <h2>৫. Real-time notifications</h2>
+  <div class="answer">
+    <p><b>কখন লাগবে:</b> ধাপ ৬: অ্যাডমিনরা নতুন অর্ডারের লাইভ খবর চাইলে। ধাপ ৩-এর worker আগে লাগবে।</p>
+    <p><b>এই প্রজেক্টে কোথায়:</b></p>
+    <ul><li>পাঠানো: <code>PublicOrderController::broadcastOrderPlaced()</code> → <code>app/Events/OrderPlaced.php</code></li><li>কে শুনতে পারে: <code>routes/channels.php</code>, সেটিংস <code>config/broadcasting.php</code></li><li>শোনা: <code>resources/js/backend/Views/bootstrap.js</code> (Echo), টোস্ট <code>resources/js/backend/Views/Layouts/Layout.vue</code>, অর্ডার তালিকা <code>OrderManagement</code>-এর পেজ</li><li>প্ল্যাটফর্ম প্যানেলে (ঐচ্ছিক): নতুন শপ/পেমেন্ট, <code>SaaSManagement/Signup</code> আর <code>Subscription</code> থেকে event</li></ul>
+  </div>
+
+  <p><b>লক্ষ্য:</b> নতুন অর্ডার এলে শপ অ্যাডমিনের প্যানেলে রিফ্রেশ ছাড়াই টোস্ট আর ঘণ্টার সংখ্যা বাড়া।</p>
+  <h3>যা তৈরি</h3>
+  <ul>
+    <li><code>app/Events/OrderPlaced.php</code> (<code>ShouldBroadcast</code>), চ্যানেল <code>tenant.{id}.orders</code>। <code>routes/channels.php</code>-এ শুধু সেই শপের ইউজার, সেই শপের ডোমেইনেই শুনতে পারে।</li>
+  </ul>
+  <h3>যা করতে হবে</h3>
+  <ol>
+    <li><b>কেন Soketi:</b> Redis একা ব্রাউজারে বার্তা পাঠাতে পারে না, একটা WebSocket সার্ভার লাগে। Laravel 10-এ Reverb নেই। Soketi বিনামূল্যে, Pusher-এর মতো কথা বলে, Docker-এ চলে। Redis-এর কাজ: broadcast-গুলো queue হয়ে worker দিয়ে যাবে, তাই অর্ডার ধীর হবে না।</li>
+    <li><code>docker compose -f docker-compose.redis.yml up -d soketi</code></li>
+    <li><code>composer require pusher/pusher-php-server</code>, <code>npm i laravel-echo pusher-js</code></li>
+    <li><code>.env</code>:
+<pre><code>BROADCAST_DRIVER=pusher
+PUSHER_APP_ID=ces-local
+PUSHER_APP_KEY=ces-key
+PUSHER_APP_SECRET=ces-secret
+PUSHER_HOST=127.0.0.1
+PUSHER_PORT=6001
+PUSHER_SCHEME=http
+VITE_PUSHER_APP_KEY="${PUSHER_APP_KEY}"
+VITE_PUSHER_HOST="${PUSHER_HOST}"
+VITE_PUSHER_PORT="${PUSHER_PORT}"
+VITE_PUSHER_SCHEME="${PUSHER_SCHEME}"</code></pre></li>
+    <li><code>resources/js/backend/Views/bootstrap.js</code>-এ Echo খুলুন (<code>wsHost</code>, <code>wsPort</code>, <code>forceTLS</code> = scheme https কিনা)। Auth-এ অ্যাডমিনের Passport token পাঠাতে হবে (<code>auth.headers.Authorization</code>), আর <code>Broadcast::routes(['middleware' => ['auth:api']])</code>।</li>
+    <li>অ্যাডমিন লেআউটে: <code>Echo.private(`tenant.${tenantId}.orders`).listen('OrderPlaced', e =&gt; …)</code> দিয়ে টোস্ট, অর্ডার তালিকা রিফ্রেশ।</li>
+    <li>প্ল্যাটফর্ম প্যানেল চাইলে আলাদা চ্যানেল <code>platform.activity</code> (নতুন শপ, পেমেন্ট), শুধু প্ল্যাটফর্ম অ্যাডমিন।</li>
+    <li><b>লাইভে:</b> Soketi একই VPS-এ Docker-এ, Nginx দিয়ে <code>wss://yourapp.com/app</code> → <code>127.0.0.1:6001</code> (Upgrade header সহ)। কাস্টম ডোমেইনের শপেও একই পথ কাজ করবে।</li>
+    <li>Broadcast ফেল করলে অর্ডার যেন না আটকায়, সেটা এখনই আছে (<code>broadcastOrderPlaced</code>-এ try/catch)।</li>
+  </ol>
+
+  <h2>৬. Leaderboards</h2>
+  <div class="answer">
+    <p><b>কখন লাগবে:</b> ধাপ ৭: অর্ডার জমা হতে শুরু করলে, "Best sellers" বা "সেরা শপ" দেখাতে চাইলে।</p>
+    <p><b>এই প্রজেক্টে কোথায়:</b></p>
+    <ul><li>হিসাব যোগ: অর্ডারের পরের job (ধাপ ৩-এর <code>SendOrderPlacedMail</code>-এর পাশে নতুন job), বাতিলে অর্ডারের status বদলের জায়গায় (<code>OrderManagement/Order</code>)</li><li>দেখানো: Professional <code>Themes/Business/Home.vue</code>, Medium <code>Themes/MultiProduct</code>-এর হোম; শপ অ্যাডমিন ড্যাশবোর্ড</li><li>সেরা শপ: প্ল্যাটফর্ম প্যানেলের ড্যাশবোর্ড (<code>SaaSManagement/PlatformAdmin</code>)</li><li>আবার বানানো: নতুন কমান্ড <code>app/Console/Commands/Saas/RebuildLeaderboards.php</code></li></ul>
+  </div>
+
+  <p><b>এই প্রজেক্টে মানে:</b> (ক) প্রতি শপে "সবচেয়ে বেশি বিক্রি" প্রোডাক্ট, স্টোরফ্রন্টের "Best sellers" আর অ্যাডমিন ড্যাশবোর্ডে; (খ) প্ল্যাটফর্ম প্যানেলে এই মাসে সবচেয়ে বেশি অর্ডার/বিক্রির শপ।</p>
+  <h3>কীভাবে (Redis sorted set)</h3>
+<pre><code>// অর্ডার হলে (job-এর ভেতরে, অর্ডার নিশ্চিত হওয়ার পর)
+Redis::zincrby(tenant_key('top-products'), $item->quantity, $item->product_id);
+Redis::zincrby('platform:top-shops:' . now()->format('Y-m'), $order->total, $order->tenant_id);
+
+// দেখানো
+$ids = Redis::zrevrange(tenant_key('top-products'), 0, 9);      // সেরা ১০টা
+$shops = Redis::zrevrange('platform:top-shops:2026-12', 0, 9, ['withscores' => true]);</code></pre>
+  <ul>
+    <li>অর্ডার বাতিল/ফেরত হলে <code>zincrby</code> দিয়ে মাইনাস করুন।</li>
+    <li>মাসের key-তে মেয়াদ দিন (<code>EXPIRE</code> ৯০ দিন)।</li>
+    <li><b>Redis হারালে আবার বানানো:</b> একটা কমান্ড <code>saas:rebuild-leaderboards</code> যেটা MySQL-এর <code>order_items</code> থেকে আবার যোগ করে। আসল হিসাব MySQL-ই, Redis শুধু দ্রুত দেখানোর জন্য।</li>
+    <li>প্রোডাক্ট মুছে ফেললে <code>ZREM</code>; দেখানোর সময় MySQL-এ না থাকা id বাদ দিন।</li>
+  </ul>
+
+  <h2>৭. অস্থায়ী ডাটা (Temporary data)</h2>
+  <div class="answer">
+    <p><b>কখন লাগবে:</b> ধাপ ২: লঞ্চের আগে, অবশ্যই।</p>
+    <p><b>এই প্রজেক্টে কোথায়:</b></p>
+    <ul><li>পাসওয়ার্ড ভুলে যাওয়া OTP: <code>Modules/Management/Auth/Actions/SendOtp.php</code>, <code>VerifyOtp.php</code>, <code>ResetPassword.php</code></li><li>সাইনআপের OTP: <code>SaaSManagement/Signup/Controller/Controller.php</code> → <code>sendOtp</code></li><li>এখনকার টেবিল: <code>otp_codes</code></li><li>পরে: export লিংক (<code>saas:export-tenant</code>), পেমেন্টের আগে চেকআউট তথ্য (<code>Subscription/Controller/PaymentController.php</code>)</li></ul>
+  </div>
+
+  <h3>OTP (সবচেয়ে জরুরি)</h3>
+  <ul>
+    <li><b>এখনকার সমস্যা:</b> <code>Modules/Management/Auth/Actions/SendOtp.php</code> OTP-টা API-র উত্তরেই ফেরত দেয় (<code>'otp' => $otp</code>), তাই যে কেউ যে কারো পাসওয়ার্ড বদলাতে পারে। OTP-র মেয়াদ নেই, <code>rand()</code> দিয়ে বানানো।</li>
+    <li><b>নতুন নিয়ম:</b>
+<pre><code>$otp = random_int(100000, 999999);
+Cache::put(tenant_key("otp:{$email}"), Hash::make($otp), now()->addMinutes(10));
+Cache::put(tenant_key("otp-tries:{$email}"), 0, now()->addMinutes(10));
+// যাচাই: ৫ বার ভুল হলে key মুছে দিন, নতুন OTP চাইতে হবে
+// সঠিক হলে Cache::forget(...) — একবারই কাজ করবে</code></pre></li>
+    <li>উত্তরে OTP শুধু <code>APP_ENV=local</code>-এ। <code>otp_codes</code> টেবিল পরে মুছে ফেলা যায় (আগে ফ্রন্টএন্ড আর টেস্টে কোথায় লাগে দেখে)।</li>
+  </ul>
+  <h3>আরও যা Redis-এ রাখা যায়</h3>
+  <ul>
+    <li>সাইনআপের মাঝপথের তথ্য (OTP যাচাইয়ের আগে), ১৫ মিনিট।</li>
+    <li>Export ফাইলের ডাউনলোড লিংক টোকেন, ১০ মিনিট।</li>
+    <li>পেমেন্ট গেটওয়েতে যাওয়ার আগে চেকআউটের তথ্য, ৩০ মিনিট।</li>
+    <li>নিয়ম: সবকিছুতে মেয়াদ, শপের ডাটা হলে <code>tenant_key</code>, আর যা হারালে ক্ষতি (অর্ডার, পেমেন্ট) তা MySQL-এ।</li>
+  </ul>
+
+  <h2>৮. Distributed locking</h2>
+  <div class="answer">
+    <p><b>কখন লাগবে:</b> ধাপ ৪: অনলাইন পেমেন্ট চালু বা প্রোমো কোডে সীমা দিলে। দ্বিতীয় সার্ভার এলে ধাপ ৮।</p>
+    <p><b>এই প্রজেক্টে কোথায়:</b></p>
+    <ul><li>পেমেন্ট: <code>SaaSManagement/Subscription/Controller/PaymentController.php</code> (<code>ipn</code> আর ফেরত আসার পেজ)</li><li>প্রোমো কোড: <code>PromoCodeManagement/PromoCode/Services/PromoService.php</code>, ব্যবহার হয় <code>PublicOrderController</code>-এ</li><li>শপ তৈরি: <code>app/Jobs/ProvisionTenantContent.php</code></li><li>Scheduler: <code>app/Console/Kernel.php</code></li></ul>
+  </div>
+
+  <p><b>কেন:</b> দুইটা request বা দুইটা worker একই সময়ে একই কাজ করলে ভুল হয়। Redis lock সব সার্ভার আর worker মিলে একটাই।</p>
+  <div class="scroll"><table>
+    <thead><tr><th>কোথায়</th><th>কী ভুল হতে পারে</th><th>Lock</th></tr></thead>
+    <tbody>
+      <tr><td>পেমেন্ট (<code>Subscription/Controller/PaymentController.php</code>: <code>ipn</code> আর ফেরত আসার পেজ)</td><td>গেটওয়ের IPN আর ব্রাউজার একসাথে এলে এক ইনভয়েস দুইবার "paid", প্ল্যান দুইবার বাড়ে</td><td><code>lock("invoice:{$number}", 30)</code></td></tr>
+      <tr><td>প্রোমো কোড ব্যবহারের সীমা</td><td>শেষ ১টা ব্যবহার বাকি, দুই ক্রেতা একসাথে পেয়ে যায়</td><td><code>lock(tenant_key("promo:{$code}"), 10)</code> + DB-তে আবার গোনা</td></tr>
+      <tr><td>স্টক কমানো (স্টক চালু করলে)</td><td>শেষ পিসটা দুইজন কিনে ফেলে</td><td><code>lockForUpdate()</code> (MySQL) যথেষ্ট; Redis lock বাড়তি সুরক্ষা</td></tr>
+      <tr><td>শপ তৈরি (<code>ProvisionTenantContent</code>)</td><td>retry-তে নমুনা কনটেন্ট দুইবার</td><td><code>lock("provision:{$tenantId}", 300)</code> বা job-এ <code>WithoutOverlapping</code> middleware</td></tr>
+      <tr><td>Scheduler (<code>app/Console/Kernel.php</code>)</td><td>দুই সার্ভারে একই বিল দুইবার</td><td>আছে <code>withoutOverlapping()</code>; দুই সার্ভার হলে সাথে <code>->onOneServer()</code> (Redis cache লাগে)</td></tr>
+    </tbody>
+  </table></div>
+<pre><code>$lock = Cache::lock("invoice:{$number}", 30);
+if (! $lock->get()) {
+    return response()->json(['message' => 'Already processing'], 409);
+}
+try {
+    // ইনভয়েস আবার পড়ুন, status unpaid হলে তবেই paid করুন
+} finally {
+    $lock->release();
+}</code></pre>
+  <p>Lock-এ সবসময় মেয়াদ দিন (কোড মাঝপথে মরে গেলে নিজে খুলে যায়), আর lock পেয়ে DB-তে অবস্থা আবার দেখুন।</p>
+
+  <h2>লোকালে যা পরীক্ষা করবেন</h2>
+  <ol>
+    <li>তিনটা ডেমো শপে লগইন, রিফ্রেশেও লগইন থাকে (session)।</li>
+    <li>প্ল্যাটফর্ম থেকে নতুন শপ: worker চালু থাকলে <code>active</code>, বন্ধ থাকলে <code>pending</code>-এ আটকে।</li>
+    <li>অর্ডার দিন: সঙ্গে সঙ্গে হয়, ইমেইল worker দিয়ে যায়, অ্যাডমিনে টোস্ট আসে, best seller বদলায়।</li>
+    <li>এক শপের সেটিংস বদলান, অন্য শপে বদলায় না, নিজের শপে সাথে সাথে বদলায়।</li>
+    <li>৬ বার দ্রুত অর্ডার: শেষেরটা 429।</li>
+    <li>OTP: উত্তরে কোড নেই, ১০ মিনিট পর কাজ করে না, ৫ বার ভুলে বাতিল।</li>
+    <li>একই পেমেন্ট IPN দুইবার পাঠান: একবারই paid।</li>
+    <li><code>docker stop ces-redis</code>: সাইট কী করে, <code>/health</code> 503 দেয় কিনা; তারপর <code>start</code>। Worker বন্ধ করে ৫ মিনিট পর <code>/health</code> দেখুন।</li>
+    <li><code>php artisan queue:failed</code> খালি।</li>
+  </ol>
+  <p>দরকারি কমান্ড (WSL): <code>docker exec -it ces-redis redis-cli</code>, তারপর <code>KEYS *</code> (শুধু লোকালে, লাইভে <code>SCAN</code>), <code>MONITOR</code> (লাইভ কী হচ্ছে), <code>INFO memory</code>।</p>
+
+  <h2>লাইভ VPS-এ তোলা</h2>
+<pre><code>sudo apt install -y redis-server php8.2-redis supervisor
+
+# /etc/redis/redis.conf
+bind 127.0.0.1
+requirepass একটা-লম্বা-পাসওয়ার্ড
+maxmemory 256mb
+maxmemory-policy volatile-lru
+appendonly yes
+
+# .env (লোকালের মতোই, শুধু এগুলো আলাদা)
+APP_NAME=YourBrand
+REDIS_CLIENT=phpredis           # লাইভে extension আছে, predis-এর চেয়ে দ্রুত
+REDIS_PASSWORD=একটা-লম্বা-পাসওয়ার্ড
+PUSHER_HOST=yourapp.com
+PUSHER_PORT=443
+PUSHER_SCHEME=https
+PUSHER_APP_SECRET=লম্বা-গোপন-কিছু</code></pre>
+  <ul>
+    <li>Soketi লাইভেও Docker-এ (<code>docker-compose.redis.yml</code>-এর soketi অংশ, Redis-টা বাদ দিয়ে, কারণ লাইভে Redis apt দিয়ে)।</li>
+    <li>Worker: <code>deploy/saas/supervisor-saas-worker.conf</code>-এ <code>--queue=emails,default,heavy</code>।</li>
+    <li>৬৩৭৯ আর ৬০০১ পোর্ট firewall-এ বন্ধ (<code>ufw</code>), শুধু Nginx বাইরে।</li>
+    <li><code>/health</code>-এ uptime monitor; Redis বা worker বন্ধ হলে 503।</li>
+    <li>প্রতি deploy: <code>php artisan config:cache && php artisan queue:restart</code>।</li>
+  </ul>
+
+  <h2>জটিলতা আর ঝুঁকি</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>জটিলতা</th><th>কী হবে</th><th>কীভাবে সামলাবেন</th><th>ঝুঁকি</th></tr></thead>
+    <tbody>
+      <tr><td><b>Redis বন্ধ হলে সাইট বন্ধ</b></td><td>প্রতিটা request cache দেখে শপ চেনে (<code>IdentifyTenant</code>), session-ও Redis-এ। Redis না থাকলে সব শপে 500।</td><td>systemd দিয়ে নিজে চালু হওয়া, <code>/health</code>-এ নজর।</td><td><span class="tag miss">বেশি</span></td></tr>
+      <tr><td><b>Worker না চললে</b></td><td>ইমেইল, শপ তৈরি, real-time, leaderboard সব আটকে থাকে।</td><td>Supervisor, <code>/health</code>-এ worker heartbeat।</td><td><span class="tag miss">বেশি</span></td></tr>
+      <tr><td><b>এক শপের ডাটা অন্য শপে</b></td><td>key-তে শপের id না থাকলে।</td><td>সবসময় <code>tenant_key()</code>; <code>find_tenant_risks.sh</code>; টেস্ট।</td><td><span class="tag miss">বেশি</span></td></tr>
+      <tr><td><b>শপের SMTP মিশে যাওয়া</b></td><td>queue-তে এক শপের মেইল আরেক শপের SMTP দিয়ে।</td><td><code>ShopMailer</code>, গ্লোবাল config না বদলানো।</td><td><span class="tag miss">বেশি</span></td></tr>
+      <tr><td><b>নিরাপত্তা</b></td><td>Redis খোলা থাকলে সব session পড়া যায়।</td><td><code>127.0.0.1</code>, পাসওয়ার্ড, firewall।</td><td><span class="tag miss">বেশি</span></td></tr>
+      <tr><td><b>পুরনো তথ্য দেখানো</b></td><td>দাম বদলেও পুরনো দাম।</td><td>নতুন key <code>FlushTenantCache::KEYS</code>-এ, version নম্বর, মেয়াদ।</td><td><span class="tag part">মাঝারি</span></td></tr>
+      <tr><td><b>Deploy-এর পর পুরনো কোড</b></td><td>worker পুরনো কোডে চলে।</td><td><code>queue:restart</code>।</td><td><span class="tag part">মাঝারি</span></td></tr>
+      <tr><td><b>মেমোরি ভরে যাওয়া</b></td><td>queue-র কাজ মুছে যেতে পারে।</td><td><code>volatile-lru</code>, প্রতিটা cache-এ মেয়াদ, <code>INFO memory</code> দেখা।</td><td><span class="tag part">মাঝারি</span></td></tr>
+      <tr><td><b>Leaderboard হারানো</b></td><td>Redis মুছে গেলে সংখ্যা শূন্য।</td><td><code>appendonly yes</code>, <code>saas:rebuild-leaderboards</code>।</td><td><span class="tag ok">কম</span></td></tr>
+      <tr><td><b>WSL-এর IP বদলানো</b></td><td>লোকালে হঠাৎ Redis-এ পৌঁছায় না।</td><td><code>127.0.0.1</code>-এ না হলে <code>hostname -I</code> দেখে <code>.env</code>।</td><td><span class="tag ok">কম</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>সমস্যা হলে ফিরে যাওয়া</h2>
+  <p><code>.env</code>-এ <code>CACHE_DRIVER=file</code>, <code>SESSION_DRIVER=file</code>, <code>QUEUE_CONNECTION=database</code> (লোকালে <code>sync</code>), <code>BROADCAST_DRIVER=log</code>, তারপর <code>php artisan config:cache</code>। শপের কোনো ডাটা হারাবে না, সব MySQL-এ। Leaderboard পরে rebuild কমান্ডে আবার আসবে। Redis-এ অপেক্ষায় থাকা কাজ আগে শেষ হতে দিন।</p>
+
+  <footer>পেজের সময় একটা কম্পিউটারে, অল্প ডেমো ডাটায় মাপা। Redis, Soketi বা এই কোডগুলো এখনো চালিয়ে পরীক্ষা করা হয়নি; কোড অংশগুলো নমুনা, বানানোর সময় টেস্টসহ যোগ করতে হবে।</footer>
+</main>
+</body>
+</html>

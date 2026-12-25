@@ -16,18 +16,14 @@ class StoreData
             $responseData = [];
 
             foreach ($requestData as $title => $value) {
-                if (is_null($value) && !request()->hasFile('image')) {
-                    continue; // Skip if no value or image exists
-                }
-
+                // A text field the owner emptied arrives as null and clears the saved value.
+                // A file input that was not touched is not in the request at all, so a saved logo stays.
                 DB::transaction(function () use ($title, $value, &$responseData) {
                     $finalValue = $value; // Default to the provided value
 
-                    // Handle image upload only if the title is for an image
-                    if (request()->hasFile('image') && $title === 'image') {
-                        $image = request()->file('image');
-                        $imagePath = uploader($image, 'uploads/settings'); // Upload the image
-                        $finalValue = $imagePath; // Set the image path as the value
+                    // Every file input (site logo, header logo, footer logo, favicon) is stored as a path
+                    if (request()->hasFile($title)) {
+                        $finalValue = uploader(request()->file($title), 'uploads/settings');
                     }
 
                     // Update or create the setting title

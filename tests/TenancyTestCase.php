@@ -85,6 +85,13 @@ abstract class TenancyTestCase extends TestCase
         return $tenant;
     }
 
+    /** Turn a plan feature off (e.g. custom_domain), to test a plan that lacks it. */
+    protected function closeFeature(string $planSlug, string $feature): void
+    {
+        $plan = Plan::where('slug', $planSlug)->firstOrFail();
+        $plan->update(['limits' => array_merge($plan->limits ?? [], [$feature => false])]);
+    }
+
     /** Owner (serial_no 1) of the given shop. */
     protected function makeOwner(Tenant $tenant, string $email = 'owner@shop.test', string $password = 'secret-123'): User
     {

@@ -124,13 +124,19 @@ class ChangePlanTest extends TenancyTestCase
         });
     }
 
-    public function test_a_smaller_plan_must_fit_what_the_shop_has(): void
+    public function test_a_smaller_plan_is_allowed_and_keeps_everything(): void
     {
-        $this->shop('chg-g', 'medium');
+        $this->shop('chg-g', 'medium', 'trialing', now()->addDays(9));
         tenancy()->runAs($this->shop, fn () => collect(['A', 'B'])->each(fn ($n) => Product::create(['name' => $n, 'status' => 'active'])));
 
-        $this->api('POST', '/change-plan', ['plan' => 'basic'])->assertStatus(422)->assertJsonPath('data.code', 'plan_too_small');
+        $res = $this->api('POST', '/change-plan', ['plan' => 'basic'])->assertOk()->assertJsonPath('data.result', 'now');
+        $this->assertStringContainsString('প্রোডাক্ট 2টি', $res->json('data.note'));
+        $this->assertSame('basic', $this->shop->fresh()->plan->slug);
+        tenancy()->runAs($this->shop, fn () => $this->assertSame(2, Product::count(), 'nothing deleted'));
+
+        $this->api('POST', '/change-plan', ['plan' => 'medium'])->assertOk();
         $this->api('POST', '/change-plan', ['plan' => 'medium'])->assertStatus(422)->assertJsonPath('data.code', 'same_plan');
+        tenancy()->runAs($this->shop, fn () => $this->assertSame(2, Product::count()));
     }
 
     public function test_a_custom_domain_closes_with_the_plan_but_its_record_stays(): void
@@ -139,6 +145,7 @@ class ChangePlanTest extends TenancyTestCase
         $this->shop('chg-h', 'medium', 'trialing', now()->addDays(9));
         $this->shop->domains()->create(['domain' => 'my-brand.test', 'is_primary' => false, 'verified_at' => now()]);
         $this->get('http://my-brand.test/')->assertOk();
+        $this->closeFeature('basic', 'custom_domain');   // a plan without own domain
 
         $this->api('POST', '/change-plan', ['plan' => 'basic'])->assertOk();
         $this->get('http://my-brand.test/')->assertNotFound();

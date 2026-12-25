@@ -1,0 +1,87 @@
+/**
+ * Form Fields Configuration
+ * Auto-generated — edit data_list / class / is_visible as needed.
+ */
+
+export default [
+	{
+		name: "voucher_no",
+		label: "Enter Voucher No",
+		type: "text",
+		value: "",
+		is_visible: true,
+		class: "col-md-6",
+	},
+	{
+		name: "payment_date",
+		label: "Enter Payment Date",
+		type: "date",
+		value: "",
+		is_visible: true,
+		class: "col-md-6",
+	},
+	{
+		name: "total_amount",
+		label: "Enter Total Amount",
+		type: "number",
+		step: "0.01",
+		value: "",
+		is_visible: true,
+		class: "col-md-6",
+	},
+	{
+		name: "paid_amount",
+		label: "Enter Paid Amount",
+		type: "number",
+		step: "0.01",
+		value: "",
+		is_visible: true,
+		class: "col-md-6",
+	},
+	{
+		name: "general_ledger_id",
+		label: "Select General Ledger",
+		type: "select",
+		multiple: false,
+		data_list: [],
+		value: "",
+		is_visible: true,
+		class: "col-md-6",
+	},
+	{
+		name: "subsidiary_ledger_id",
+		label: "Select Subsidiary Ledger",
+		type: "select",
+		multiple: false,
+		data_list: [],
+		value: "",
+		is_visible: true,
+		class: "col-md-6",
+	},
+	{
+		name: "payment_by",
+		label: "Enter Payment By",
+		type: "text",
+		value: "",
+		is_visible: true,
+		class: "col-md-6",
+	},
+	{
+		name: "remarks",
+		label: "Enter Remarks",
+		type: "textarea",
+		rows: 4,
+		value: "",
+		is_visible: true,
+		class: "col-md-12",
+	},
+	{
+		name: "note",
+		label: "Enter Note",
+		type: "textarea",
+		rows: 4,
+		value: "",
+		is_visible: true,
+		class: "col-md-12",
+	},
+];

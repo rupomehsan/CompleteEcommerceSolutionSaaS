@@ -444,6 +444,7 @@ PHP;
         if (count($vue_format_dir) > 1) {
             $parent = ucwords($vue_format_dir[0]);
             $child = ucwords(end($vue_format_dir));
+            $permissionSlug = \Illuminate\Support\Str::kebab($child);
             $menuRoute = "All{$child}";
 
             // Check if route already exists in the file to prevent duplicates
@@ -456,6 +457,7 @@ PHP;
             route_name: `{$menuRoute}`,
             title: `{$child}`,
             icon: `fa-regular fa-circle`,
+            permission: '{$permissionSlug}-view',
           },
 MENU;
 
@@ -477,6 +479,7 @@ MENU;
             } else {
                 $sidebarMenuContent = <<<HTML
 <side-bar-drop-down-menus
+        v-if="!isBasic"
         :icon="`fa-solid fa-layer-group`"
         :menu_title="`{$parent}`"
         :menus="[

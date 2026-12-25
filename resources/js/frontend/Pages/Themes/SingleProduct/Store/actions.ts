@@ -1,5 +1,6 @@
 // @ts-ignore
 import { site_settings_store } from '../../../../GlobalStore/site_settings_store.js';
+import { initPixel, track, trackOnce } from './pixel';
 
 let _slAutoTimer: ReturnType<typeof setInterval> | null = null;
 let _toastTimer: ReturnType<typeof setTimeout> | null = null;
@@ -18,6 +19,25 @@ export const actions = {
         ]);
         this.pageLoading = false;
         this.startSliderAuto();
+
+        // One-product page: the product is already in the order form
+        const first = this.menu[0];
+        if (first && !Object.keys(this.cart).length) this.cart = { [first.id]: 1 };
+        if (first) track('ViewContent', { content_ids: [String(first.id)], content_name: first.name, content_type: 'product', value: first.price });
+    },
+
+    // Every "order now" button: count the checkout start once, then go to the form
+    goToOrder(this: any) {
+        const first = this.menu[0];
+        if (first && !Object.keys(this.cart).length) this.cart = { [first.id]: 1 };
+        trackOnce('InitiateCheckout', { value: this.cartTotal, num_items: this.cartItemCount, content_ids: this.cartItems.map((i: any) => String(i.id)) });
+        document.getElementById('orderForm')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+
+    newOrder(this: any) {
+        this.orderDone = null;
+        const first = this.menu[0];
+        if (first) this.cart = { [first.id]: 1 };
     },
 
     cleanup(this: any) {
@@ -40,6 +60,7 @@ export const actions = {
             const marquee    = store.get_setting_value('slogan');
             const messenger = store.get_setting_value('messenger_url');
             const whatsapp  = store.get_setting_value('whatsapp_number');
+            initPixel(store.get_setting_value('facebook_pixel_id'));
 
             if (name)      this.siteData.name             = name;
             if (logoRaw)   this.siteData.logoUrl          = this.resolveUrl(logoRaw);
@@ -81,7 +102,7 @@ export const actions = {
                 this.whatsappNumber = num;
                 const siteName  = name || this.siteData.name;
                 const waMessage = encodeURIComponent(
-                    `আসসালামুয়ালাইকুম! 🍛 ${siteName} এ আপনাকে স্বাগতম!\nকি অর্ডার করতে চাচ্ছেন? আমাদের মেনু থেকে পছন্দের খাবার বেছে নিন। 😊`,
+                    `আসসালামুয়ালাইকুম! ${siteName} থেকে অর্ডার করতে চাই।`,
                 );
                 this.whatsappUrl = `https://wa.me/${num}?text=${waMessage}`;
             }
@@ -97,7 +118,7 @@ export const actions = {
 
     buildOrderMessage(this: any): string {
         const siteName = this.siteData.name;
-        let message = `আসসালামুয়ালাইকুম! 🍛 *${siteName}* এ আপনাকে স্বাগতম!\n\n`;
+        let message = `আসসালামুয়ালাইকুম! *${siteName}* থেকে অর্ডার করতে চাই।\n\n`;
 
         const cartEntries = this.cartItems as any[];
         if (cartEntries.length > 0) {
@@ -128,7 +149,7 @@ export const actions = {
             }
             message += `\nঅনুগ্রহ করে আমার অর্ডারটি কনফার্ম করুন। ধন্যবাদ! 😊`;
         } else {
-            message += `কি অর্ডার করতে চাচ্ছেন? আমাদের মেনু থেকে পছন্দের খাবার বেছে নিন। 😊`;
+            message += `প্রোডাক্টটি সম্পর্কে জানতে চাই।`;
         }
         return message;
     },
@@ -399,7 +420,9 @@ export const actions = {
 
             const data = await res.json();
             if (res.ok && data.status === 'success') {
-                this.showToast('🎉 অর্ডার সফল হয়েছে! শীঘ্রই যোগাযোগ করা হবে।');
+                const total = Number(data.total_amount ?? this.ofGrandTotal);
+                this.orderDone = { number: data.order_number, total, name: name.trim(), phone: phone.trim() };
+                setTimeout(() => document.getElementById('orderForm')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
                 this.orderForm        = { name: '', phone: '', address: '', notes: '' };
                 this.cart             = {};
                 this.promoCode        = '';

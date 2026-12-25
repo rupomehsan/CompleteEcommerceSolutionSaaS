@@ -72,7 +72,7 @@ class BillingTest extends TenancyTestCase
         $this->assertSame(1, Invoice::where('tenant_id', $shop->id)->where('status', 'unpaid')->count());
     }
 
-    public function test_downgrade_must_fit_current_usage(): void
+    public function test_downgrade_is_allowed_above_the_limits_and_keeps_the_data(): void
     {
         $shop = $this->makeTenant('bill-e', 'active', 'pro');
         $this->makeSubscription($shop);
@@ -82,7 +82,8 @@ class BillingTest extends TenancyTestCase
         tenancy()->runAs($shop, fn () => collect(range(1, $starterMax + 1))->each(fn ($i) => Product::create(['name' => "P$i", 'status' => 'active'])));
 
         $this->freshAuth()->withToken($this->loginToken($shop))->postJson($this->shopUrl($shop, 'api/v1/saas/billing/checkout'),
-            ['plan' => 'basic', 'billing_cycle' => 'monthly'])->assertStatus(422)->assertJsonPath('data.code', 'plan_too_small');
+            ['plan' => 'basic', 'billing_cycle' => 'monthly'])->assertSuccessful()->assertJsonPath('data.note', fn ($note) => str_contains($note, 'প্রোডাক্ট'));
+        tenancy()->runAs($shop, fn () => $this->assertSame($starterMax + 1, Product::count(), 'nothing deleted'));
     }
 
     public function test_manual_payment_submission_and_confirmation(): void

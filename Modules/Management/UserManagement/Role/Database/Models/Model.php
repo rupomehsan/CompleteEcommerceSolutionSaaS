@@ -15,6 +15,8 @@ class Model extends EloquentModel
 
     protected static function booted()
     {
+        static::addGlobalScope(\App\Support\HideCustomerRole::NAME, new \App\Support\HideCustomerRole());
+
         static::created(function ($data) {
             $random_no = random_int(100, 999) . $data->id . random_int(100, 999);
             $slug = $data->name . " " . $random_no;

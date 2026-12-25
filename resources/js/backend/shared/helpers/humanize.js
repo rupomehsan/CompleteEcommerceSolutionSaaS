@@ -8,6 +8,9 @@
  */
 const ACRONYMS = new Set(["id", "url", "uuid", "api", "csv", "seo", "ip", "sku"]);
 
+// Names the shop owner knows differently: Upazila and Thana are called "Station" in the admin
+const ALIASES = { upazila: "Station", thana: "Station" };
+
 export function humanize(value) {
   if (value === null || value === undefined) return "";
   const text = String(value).trim();
@@ -20,7 +23,7 @@ export function humanize(value) {
     .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
     .split(" ")
     .filter(Boolean)
-    .map((word) => (ACRONYMS.has(word.toLowerCase()) ? word.toUpperCase() : word[0].toUpperCase() + word.slice(1)))
+    .map((word) => ALIASES[word.toLowerCase()] ?? (ACRONYMS.has(word.toLowerCase()) ? word.toUpperCase() : word[0].toUpperCase() + word.slice(1)))
     .join(" ");
 }
 

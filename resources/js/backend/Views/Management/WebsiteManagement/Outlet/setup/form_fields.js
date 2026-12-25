@@ -1,0 +1,92 @@
+/**
+ * Form Fields Configuration
+ * Auto-generated — edit data_list / class / is_visible as needed.
+ */
+
+export default [
+	{
+		name: "title",
+		label: "Enter Title",
+		type: "text",
+		value: "",
+		is_visible: true,
+		class: "col-md-6",
+	},
+	{
+		name: "image",
+		label: "Upload Image",
+		type: "file",
+		multiple: false,
+		accept: "image/*",
+		value: "",
+		is_visible: true,
+		class: "col-md-6",
+	},
+	{
+		name: "address",
+		label: "Enter Address",
+		type: "text",
+		value: "",
+		is_visible: true,
+		class: "col-md-6",
+	},
+	{
+		name: "opening",
+		label: "Enter Opening",
+		type: "text",
+		value: "",
+		is_visible: true,
+		class: "col-md-6",
+	},
+	{
+		name: "contact_number_1",
+		label: "Enter Contact Number 1",
+		type: "text",
+		value: "",
+		is_visible: true,
+		class: "col-md-6",
+	},
+	{
+		name: "contact_number_2",
+		label: "Enter Contact Number 2",
+		type: "text",
+		value: "",
+		is_visible: true,
+		class: "col-md-6",
+	},
+	{
+		name: "contact_number_3",
+		label: "Enter Contact Number 3",
+		type: "text",
+		value: "",
+		is_visible: true,
+		class: "col-md-6",
+	},
+	{
+		name: "video_link",
+		label: "Enter Video Link",
+		type: "url",
+		placeholder: "https://example.com",
+		value: "",
+		is_visible: true,
+		class: "col-md-6",
+	},
+	{
+		name: "description",
+		label: "Enter Description",
+		type: "textarea",
+		rows: 4,
+		value: "",
+		is_visible: true,
+		class: "col-md-12",
+	},
+	{
+		name: "map",
+		label: "Enter Map",
+		type: "textarea",
+		rows: 4,
+		value: "",
+		is_visible: true,
+		class: "col-md-12",
+	},
+];

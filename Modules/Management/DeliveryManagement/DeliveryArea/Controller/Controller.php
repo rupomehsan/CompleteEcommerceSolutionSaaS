@@ -25,6 +25,12 @@ class Controller extends ControllersController
         return $data;
     }
 
+    /** Division > district > station names for the delivery-area form (chosen in Configuration). */
+    public function places()
+    {
+        return response()->json(['status' => 'success', 'data' => \Modules\Management\DeliveryManagement\DeliveryArea\Database\Models\Model::places()]);
+    }
+
     public function store(DataStoreValidation $request)
     {
         $data = StoreData::execute($request);

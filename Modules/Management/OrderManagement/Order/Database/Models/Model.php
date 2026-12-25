@@ -23,8 +23,31 @@ class Model extends EloquentModel
         'total_amount' => 'float',
     ];
 
+    /** Who is changing the status right now: '' = decided from the logged-in user ('admin' or 'system'), or 'customer' */
+    public static string $actor = '';
+
     protected static function booted()
     {
+        // Every status change is kept with its time: the customer's tracking page is built from these
+        static::updated(function ($data) {
+            // (a new order has no old status: its start is the order's own created_at)
+            if ($data->wasChanged('order_status') && $data->getOriginal('order_status') !== null) {
+                OrderLogModel::create([
+                    'order_id'      => $data->id,
+                    'activity_type' => 'status_change',
+                    'old_status'    => $data->getOriginal('order_status'),
+                    'new_status'    => $data->order_status,
+                    'performed_by'  => static::$actor === 'customer' ? null : auth()->id(),
+                    'action_source' => static::$actor ?: (auth()->check() ? 'admin' : 'system'),
+                    'title'         => 'Order ' . $data->order_status,
+                ]);
+                // a cancelled / returned order stops counting in the customer's totals
+                if ($data->customer_account_id) {
+                    \App\Models\CustomerAccount::find($data->customer_account_id)?->refreshTotals();
+                }
+            }
+        });
+
         static::created(function ($data) {
             $random_no = random_int(100, 999) . $data->id . random_int(100, 999);
             $slug = $data->title ?? $data->name ?? 'item';
@@ -48,6 +71,16 @@ class Model extends EloquentModel
     public function scopeInactive($q)
     {
         return $q->where('status', 'inactive');
+    }
+
+    public function customerAccount()
+    {
+        return $this->belongsTo(\Modules\Management\CustomerManagement\CustomerAccount\Database\Models\Model::class, 'customer_account_id');
+    }
+
+    public function logs()
+    {
+        return $this->hasMany(OrderLogModel::class, 'order_id');
     }
 
     public function order_items()

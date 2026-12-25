@@ -56,7 +56,7 @@ class GetAllData
                     ->select($fields)
                     ->where($condition)
                     ->where('status', $status)
-                    ->limit($pageLimit)
+                    ->when(request()->filled('limit'), fn ($q) => $q->limit($pageLimit))   // get_all: everything, unless a limit is asked for
                     ->orderBy($orderByColumn, $orderByType)
                     ->get();
                      return entityResponse($data);

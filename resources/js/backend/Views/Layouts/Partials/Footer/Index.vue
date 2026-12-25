@@ -1,6 +1,6 @@
 <template>
   <footer class="app-footer">
-    <span>{{ copyright }}</span>
+    <span translate="no">{{ copyright }}</span>
     <span v-if="!is_platform">
       <a href="/" target="_blank" rel="noopener">Website</a>
       <span aria-hidden="true"> · </span>

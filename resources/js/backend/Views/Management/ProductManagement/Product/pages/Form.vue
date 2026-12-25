@@ -25,6 +25,10 @@
       <div class="card-body">
         <div class="row">
           <template v-for="form_field in visible_fields" :key="form_field.name">
+            <div v-if="form_field.section" class="col-12">
+              <h6 class="mt-2 mb-1">{{ form_field.section }}</h6>
+              <hr class="mt-1 mb-3" />
+            </div>
             <common-input
               :label="form_field.label"
               :type="form_field.type"
@@ -41,11 +45,26 @@
           </template>
         </div>
 
+        <!-- Lists the shop owner fills in once (Pro): open them in a new tab so this form is not lost -->
+        <p v-if="has_lookups" class="text-muted small mt-1 mb-3">
+          Missing one? Add a
+          <template v-for="(item, i) in quick_links" :key="item.route">
+            <a :href="href(item.route)" target="_blank" rel="noopener">{{ item.label }}</a><span v-if="i < quick_links.length - 1">, </span>
+          </template>
+          in a new tab, then
+          <button type="button" class="btn btn-link btn-sm p-0 align-baseline" @click="refresh_lists">refresh the lists</button>.
+        </p>
+
         <!-- Attribute options (size, colour …) -->
         <template v-if="has_attributes && attributes.length">
           <!-- tells the API the options were on the form, so none ticked means "remove all" -->
           <input type="hidden" name="_has_attribute_options" value="1" />
-          <h6 class="mt-3 mb-2">Product attributes</h6>
+          <h6 class="mt-3 mb-1">Product attributes</h6>
+          <p class="text-muted small mb-2">
+            Tick the sizes and colours this product comes in. Customers choose them on the product page.
+            <a :href="href('CreateAttribute')" target="_blank" rel="noopener">Add a new size or colour</a> ·
+            <button type="button" class="btn btn-link btn-sm p-0 align-baseline" @click="refresh_lists">refresh</button>
+          </p>
           <div class="row">
             <div v-for="attribute in attributes" :key="attribute.id" class="col-md-6 col-lg-4 mb-3">
               <fieldset class="border rounded p-3 h-100">
@@ -99,6 +118,15 @@ import form_fields from "../setup/form_fields";
 import { auth_store } from "@/GlobalStore/auth_store";
 import { humanize, humanizeWords } from "@/shared/helpers/humanize";
 
+// Pro product form: selects filled from other modules (API path, title)
+const LOOKUPS = {
+  brand_id: { url: "brands", title: "Brand" },
+  model_id: { url: "product-models", title: "Model" },
+  unit_id: { url: "units", title: "Unit" },
+  warranty_id: { url: "product-warranties", title: "Warranty" },
+  flag_id: { url: "flags", title: "Flag" },
+};
+
 export default {
   data: () => ({
     setup,
@@ -132,6 +160,7 @@ export default {
     loadSelectOptions: async function () {
       const jobs = [];
       if (this.shows("category_id")) jobs.push(this.load_categories());
+      for (const [name, look] of Object.entries(LOOKUPS)) if (this.shows(name)) jobs.push(this.load_lookup(name, look));
       if (this.has_attributes) jobs.push(this.load_attributes());
       await Promise.all(jobs);
     },
@@ -166,12 +195,31 @@ export default {
         console.warn("Failed to load attributes", e);
       }
     },
+    // Brand, model, unit, warranty, flag: `{ label, value }` list for the select
+    load_lookup: async function (name, look) {
+      try {
+        const res = await axios.get(`${look.url}?get_all=1&status=active`);
+        const rows = res.data?.data ?? [];
+        const field = this.form_fields.find((f) => f.name === name);
+        field.data_list = [{ label: `— Select ${look.title.toLowerCase()} —`, value: "" }, ...rows.map((r) => ({ label: r.name, value: r.id }))];
+      } catch (e) {
+        console.warn(`Failed to load ${look.title}`, e);
+      }
+    },
+    refresh_lists: async function () {
+      const keep = Object.fromEntries(this.form_fields.map((f) => [f.name, f.value]));
+      await this.loadSelectOptions();
+      this.form_fields.forEach((f) => (f.value = keep[f.name]));
+    },
+    href(route) {
+      return this.$router.resolve({ name: route }).href;
+    },
     chosen_count(attribute) {
       return attribute.options.filter((o) => this.attribute_option_ids.includes(o.id)).length;
     },
     reset_fields: function () {
       this.form_fields.forEach((item) => {
-        item.value = item.name === "is_featured" ? "0" : "";
+        item.value = item.name === "is_featured" ? "0" : item.default ?? "";
       });
     },
     set_fields: async function (id) {
@@ -192,13 +240,21 @@ export default {
                 val.id !== undefined
               ) {
                 this.form_fields[index].value = val.id;
+              } else if (field.default !== undefined) {
+                // Yes/No switches arrive as 0/1 (or true/false)
+                this.form_fields[index].value = val ? "1" : "0";
+              } else if (field.lookup) {
+                this.form_fields[index].value = val ?? "";
               } else {
                 this.form_fields[index].value = val;
               }
             }
 
-            if (field.name == "description" && key == "description") {
-              $("#description").summernote("code", val);
+            // Rich-text fields: push the value into Summernote once it is ready
+            // (until then TextEditor sets it itself when it finishes loading)
+            if ((field.type === "textarea" || field.type === "editor") && field.name == key) {
+              const $editor = $(`#${field.name}`);
+              if ($editor.next(".note-editor").length) $editor.summernote("code", val ?? "");
             }
           });
         });
@@ -253,6 +309,19 @@ export default {
     },
     visible_fields() {
       return this.form_fields.filter((field) => !field.packages || field.packages.includes(this.package_key));
+    },
+    has_lookups() {
+      return this.visible_fields.some((f) => f.lookup);
+    },
+    quick_links() {
+      return [
+        { route: "CreateBrand", label: "brand" },
+        { route: "CreateProductModel", label: "model" },
+        { route: "CreateUnit", label: "unit" },
+        { route: "CreateProductWarranty", label: "warranty" },
+        { route: "CreateFlag", label: "flag" },
+        { route: "CreateProductCategory", label: "category" },
+      ];
     },
     has_attributes() {
       return this.has_permission("attribute-view");

@@ -15,7 +15,7 @@ class UserChangePassword
             $user = self::$model::find(auth()->id());
 
             if (!$user || !Hash::check($request->current_password, $user->password)) {
-                return messageResponse('Current password does not match', [], 404, 'error');
+                return response(['status' => 'validation_error', 'errors' => ['current_password' => ['Current password is not correct']]], 422);
             }
 
             $user->password = Hash::make($request->new_password);

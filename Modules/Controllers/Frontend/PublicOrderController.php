@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Modules\Mail\OrderPlacedMail;
+use Illuminate\Support\Facades\Auth;
+use App\Models\CustomerAccount;
 use Modules\Management\OrderManagement\Order\Database\Models\Model as Order;
 use Modules\Management\OrderManagement\Order\Database\Models\OrderItemModel;
 use Modules\Management\ProductManagement\Product\Database\Models\Model as Product;
@@ -31,6 +33,7 @@ class PublicOrderController extends Controller
             'customer_email'   => 'nullable|email|max:255',
             'delivery_address' => 'required|string',
             'delivery_area_id' => 'nullable|integer',
+            'delivery_division'=> 'nullable|string|max:100',
             'delivery_district'=> 'nullable|string|max:100',
             'delivery_thana'   => 'nullable|string|max:100',
             // Client-side totals are accepted for backwards compatibility but are NOT trusted:
@@ -41,6 +44,10 @@ class PublicOrderController extends Controller
             'promo_code_used'  => 'nullable|string|max:100',
             'total_amount'     => 'nullable|numeric|min:0',
             'special_notes'    => 'nullable|string',
+            // Professional shops (session route only): sign the buyer up while ordering
+            'create_account'   => 'nullable|boolean',
+            'password'         => 'nullable|required_if:create_account,1,true|string|min:6|max:100',
+            'attribution'      => 'nullable|array',
             'items'            => 'required|array|min:1',
             'items.*.product_id'   => 'required|integer',
             'items.*.product_name' => 'nullable|string',
@@ -49,6 +56,23 @@ class PublicOrderController extends Controller
             'items.*.total_price'  => 'nullable|numeric|min:0',
             'items.*.selected_attributes' => 'nullable|array',
         ]);
+
+        // ── 0) Who is ordering: a signed-in shop customer, a guest, or a guest who is signing up now ──
+        $account    = $request->hasSession() ? Auth::guard('customer')->user() : null;
+        $newAccount = null;
+        if (!$account && $request->hasSession() && $request->boolean('create_account')) {
+            $phone = CustomerAccount::normalizePhone($validated['customer_phone']);
+            if (!$phone) {
+                return response()->json(['status' => 'error', 'message' => __('সঠিক মোবাইল নম্বর দিন, যেমন 01712345678।')], 422);
+            }
+            if (CustomerAccount::phoneTaken($phone)) {
+                return response()->json(['status' => 'error', 'message' => __('এই নম্বরে আগে থেকেই একটি অ্যাকাউন্ট আছে। লগইন করুন।')], 422);
+            }
+            if (CustomerAccount::emailTaken($validated['customer_email'] ?? null)) {
+                return response()->json(['status' => 'error', 'message' => __('এই ইমেইলে আগে থেকেই একটি অ্যাকাউন্ট আছে।')], 422);
+            }
+            $newAccount = ['phone' => $phone];
+        }
 
         // ── 1) Prices from the database, never from the request ────────────────
         $products = Product::query()
@@ -66,7 +90,7 @@ class PublicOrderController extends Controller
             if (!$product) {
                 return response()->json([
                     'status'  => 'error',
-                    'message' => 'একটি পণ্য আর পাওয়া যাচ্ছে না। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।',
+                    'message' => __('একটি পণ্য আর পাওয়া যাচ্ছে না। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।'),
                 ], 422);
             }
 
@@ -85,11 +109,22 @@ class PublicOrderController extends Controller
         }
 
         // ── 2) Shipping from the shop's delivery areas ───────────────────────────
+        // Division / district / station chosen at checkout: the shop's own areas decide the charge
+        if (!empty($validated['delivery_district']) || !empty($validated['delivery_division'])) {
+            $area = DeliveryArea::match($validated['delivery_division'] ?? null, $validated['delivery_district'] ?? null, $validated['delivery_thana'] ?? null);
+            if (!$area) {
+                return response()->json([
+                    'status'  => 'error',
+                    'message' => __('এই এলাকায় আমরা এখন ডেলিভারি দিই না।'),
+                ], 422);
+            }
+            $validated['delivery_area_id'] = $area->id;
+        }
         $shipping = self::resolveShipping($validated);
         if ($shipping === null) {
             return response()->json([
                 'status'  => 'error',
-                'message' => 'ডেলিভারি এলাকা সঠিক নয়। আবার নির্বাচন করুন।',
+                'message' => __('ডেলিভারি এলাকা সঠিক নয়। আবার নির্বাচন করুন।'),
             ], 422);
         }
 
@@ -101,14 +136,28 @@ class PublicOrderController extends Controller
         try {
             $orderNumber = 'ORD-' . strtoupper(substr(md5(uniqid(mt_rand(), true)), 0, 8)) . '-' . date('ymd');
 
-            $order = DB::transaction(function () use ($validated, $request, $orderNumber, $lines, $subtotal, $shipping, $discount, $promoCode, $total) {
+            $order = DB::transaction(function () use ($validated, $request, $orderNumber, $lines, $subtotal, $shipping, $discount, $promoCode, $total, &$account, $newAccount) {
+                if ($newAccount) {
+                    $account = CustomerAccount::register([
+                        'name'     => $validated['customer_name'],
+                        'phone'    => $newAccount['phone'],
+                        'email'    => $validated['customer_email'] ?? null,
+                        'password' => $validated['password'],
+                        'division' => $validated['delivery_division'] ?? null,
+                        'district' => $validated['delivery_district'] ?? null,
+                        'thana'    => $validated['delivery_thana'] ?? null,
+                        'address'  => $validated['delivery_address'],
+                    ]);
+                }
                 $order = Order::create([
                     'order_number'     => $orderNumber,
+                    'customer_account_id' => $account?->id,
                     'customer_name'    => $validated['customer_name'],
                     'customer_phone'   => $validated['customer_phone'],
                     'customer_email'   => $validated['customer_email'] ?? null,
                     'delivery_address' => $validated['delivery_address'],
                     'delivery_area_id' => $validated['delivery_area_id'] ?? null,
+                    'delivery_division'=> $validated['delivery_division'] ?? null,
                     'delivery_district'=> $validated['delivery_district'] ?? null,
                     'delivery_thana'   => $validated['delivery_thana'] ?? null,
                     'subtotal'         => $subtotal,
@@ -122,6 +171,10 @@ class PublicOrderController extends Controller
                     'order_status'     => 'pending',
                     'source'           => 'website',
                     'ip_address'       => $request->ip(),
+                    'user_agent'       => mb_substr((string) $request->userAgent(), 0, 500),
+                    ...collect($validated['attribution'] ?? [])
+                        ->only(\Modules\Management\MarketingManagement\Marketing\Controller\Controller::ATTR)
+                        ->map(fn ($v) => is_scalar($v) ? mb_substr((string) $v, 0, 480) : null)->all(),
                     'status'           => 'active',
                 ]);
 
@@ -132,8 +185,16 @@ class PublicOrderController extends Controller
                 return $order;
             });
 
+            $account?->refreshTotals();
+            if ($newAccount && $account) {
+                // the buyer who just signed up is signed in, so the order shows under My orders
+                app(CustomerAccountController::class)->signIn($request, $account, true);
+            }
+
             $this->sendOrderNotification($order);
             $this->broadcastOrderPlaced($order);
+            \Modules\Management\MarketingManagement\Marketing\Database\Models\Lead::where('phone', $order->customer_phone)->where('status', 'new')->update(['status' => 'converted', 'order_id' => $order->id]);
+            \App\Jobs\SendFacebookPurchase::dispatch($order->id);
 
             // SaaS: monthly order limit is soft — the buyer's order is always taken,
             // the merchant is told to upgrade.
@@ -144,16 +205,17 @@ class PublicOrderController extends Controller
 
             return response()->json([
                 'status'       => 'success',
-                'message'      => 'অর্ডার সফলভাবে দেওয়া হয়েছে!',
+                'message'      => __('অর্ডার সফলভাবে দেওয়া হয়েছে!'),
                 'order_number' => $order->order_number,
                 'total_amount' => $total,
+                'account'      => (bool) $account,
             ], 201);
 
         } catch (\Exception $e) {
             report($e);
             return response()->json([
                 'status'  => 'error',
-                'message' => 'অর্ডার দেওয়া সম্ভব হয়নি। আবার চেষ্টা করুন।',
+                'message' => __('অর্ডার দেওয়া সম্ভব হয়নি। আবার চেষ্টা করুন।'),
             ], 500);
         }
     }

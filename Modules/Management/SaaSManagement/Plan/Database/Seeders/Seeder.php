@@ -17,7 +17,7 @@ class Seeder extends SeederClass
         $plans = [
             ['slug' => 'basic', 'package' => 'basic', 'name' => 'Basic', 'price_monthly' => 499, 'price_yearly' => 4990, 'sort_order' => 1, 'limits' => [
                 'max_products' => 1, 'max_orders_per_month' => 300, 'max_staff' => 1, 'storage_mb' => 200,
-                'custom_domain' => false, 'remove_branding' => false, 'sms_notifications' => false,
+                'custom_domain' => true, 'remove_branding' => false, 'sms_notifications' => false,
             ]],
             ['slug' => 'medium', 'package' => 'medium', 'name' => 'Medium', 'price_monthly' => 999, 'price_yearly' => 9990, 'sort_order' => 2, 'limits' => [
                 'max_products' => 300, 'max_orders_per_month' => 1500, 'max_staff' => 3, 'storage_mb' => 1024,

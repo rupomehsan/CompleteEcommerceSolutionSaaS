@@ -8,7 +8,7 @@
 
         <ul class="pb-list">
           <li v-for="(item, i) in benefits" :key="i">
-            <span class="pb-check">✅</span> {{ item }}
+            <i class="pb-check fa-solid fa-circle-check" aria-hidden="true"></i> {{ item }}
           </li>
         </ul>
       </div>

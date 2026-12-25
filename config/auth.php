@@ -47,6 +47,12 @@ return [
             'provider' => 'users',
             'hash' => false
         ],
+
+        // Shoppers with an account on a shop's storefront (Professional)
+        'customer' => [
+            'driver' => 'session',
+            'provider' => 'customer_accounts',
+        ],
     ],
 
     /*
@@ -70,6 +76,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => Modules\Management\UserManagement\User\Database\Models\Model::class,
+        ],
+
+        'customer_accounts' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\CustomerAccount::class,
         ],
 
         // 'users' => [

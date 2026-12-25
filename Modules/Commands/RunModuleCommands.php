@@ -27,7 +27,7 @@ class RunModuleCommands extends Command
      */
     public function handle()
     {
-        $filePath = base_path('docs/command.txt');
+        $filePath = base_path(file_exists(base_path('docs/Command.txt')) ? 'docs/Command.txt' : 'docs/command.txt');
 
         if (!file_exists($filePath)) {
             $this->error("docs/command.txt file not found.");
@@ -60,6 +60,7 @@ class RunModuleCommands extends Command
             $this->info("Executing: $cmd");
 
             $process = Process::fromShellCommandline($cmd, base_path());
+            $process->setTimeout(600);
             $process->run();
 
             if ($process->isSuccessful()) {

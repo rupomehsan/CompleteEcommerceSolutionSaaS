@@ -1,0 +1,19 @@
+{
+    "একটি পণ্য আর পাওয়া যাচ্ছে না। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।": "A product is no longer available. Please refresh the page and try again.",
+    "এই এলাকায় আমরা এখন ডেলিভারি দিই না।": "We do not deliver to this area right now.",
+    "ডেলিভারি এলাকা সঠিক নয়। আবার নির্বাচন করুন।": "The delivery area is not valid. Please choose it again.",
+    "অর্ডার সফলভাবে দেওয়া হয়েছে!": "Your order has been placed!",
+    "অর্ডার দেওয়া সম্ভব হয়নি। আবার চেষ্টা করুন।": "We could not place your order. Please try again.",
+    "ধন্যবাদ! আপনার রিভিউ যাচাইয়ের পর প্রকাশ করা হবে।": "Thank you! Your review will be published after it is checked.",
+    "অনেকবার ভুল হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।": "Too many wrong attempts. Please try again in a few minutes.",
+    "মোবাইল নম্বর/ইমেইল বা পাসওয়ার্ড ঠিক নয়।": "The mobile number/email or password is not correct.",
+    "সঠিক মোবাইল নম্বর দিন, যেমন 01712345678।": "Enter a valid mobile number, e.g. 01712345678.",
+    "এই নম্বরে আগে থেকেই একটি অ্যাকাউন্ট আছে। লগইন করুন।": "An account already exists for this number. Please log in.",
+    "এই ইমেইলে আগে থেকেই একটি অ্যাকাউন্ট আছে।": "An account already exists for this email.",
+    "এই অর্ডারটি আর বাতিল করা যাবে না। আমাদের সাথে যোগাযোগ করুন।": "This order can no longer be cancelled. Please contact us.",
+    "বর্তমান পাসওয়ার্ড ঠিক নয়।": "The current password is not correct.",
+    "পাসওয়ার্ড রিসেট": "Password reset",
+    "আপনার পাসওয়ার্ড বদলাতে নিচের লিংকে যান (৬০ মিনিট পর্যন্ত চলবে):": "Use the link below to change your password (valid for 60 minutes):",
+    "আপনি অনুরোধ না করে থাকলে এই ইমেইল উপেক্ষা করুন।": "If you did not ask for this, ignore this email.",
+    "এই লিংকটি আর কাজ করবে না। আবার পাসওয়ার্ড রিসেটের অনুরোধ করুন।": "This link no longer works. Please request a new password reset."
+}

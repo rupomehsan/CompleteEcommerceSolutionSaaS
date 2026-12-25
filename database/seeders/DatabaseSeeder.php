@@ -58,10 +58,18 @@ class DatabaseSeeder extends Seeder
 
             // Shop content first: demo orders and reviews are built from its products
             PackageContent::provision($tenant);
-            tenancy()->runAs($tenant, function () use ($tenant) {
+            tenancy()->runAs($tenant, function () use ($tenant, $package) {
                 $this->call(config('tenancy.demo_seeders'));
-                ProvisionTenantContent::setSetting('site_name', $tenant->name);
-                ProvisionTenantContent::setSetting('meta_title', $tenant->name);
+                // Professional demo: sample data for every Professional module (docs/Command.txt)
+                if ($package === 'pro') {
+                    $this->call(ProDemoSeeder::class);
+                    $this->call(ProStorefrontDemoSeeder::class);
+                    $this->call(BorkaDemoSeeder::class);   // the Professional demo is a borka / abaya store
+                }
+                if ($package !== 'pro') {
+                    ProvisionTenantContent::setSetting('site_name', $tenant->name);
+                    ProvisionTenantContent::setSetting('meta_title', $tenant->name);
+                }
             });
         }
     }

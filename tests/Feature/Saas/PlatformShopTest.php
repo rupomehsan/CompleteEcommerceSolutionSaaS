@@ -94,6 +94,7 @@ class PlatformShopTest extends TenancyTestCase
 
     public function test_domain_rules(): void
     {
+        $this->closeFeature('basic', 'custom_domain');   // a plan without own domain
         $this->create(['plan' => 'basic', 'domain' => 'rupomwatch.com'])->assertStatus(422)->assertJsonValidationErrors('domain');
         $this->assertFalse(Tenant::where('slug', 'rupom-watch')->exists(), 'nothing half made');
 

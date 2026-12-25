@@ -21,6 +21,23 @@ export const getters = {
         return state.contentVisibility[key] !== false;
     },
 
+    // The page's product (Basic = one product)
+    product(state: any): any {
+        return state.menu[0] || null;
+    },
+
+    discountPct(state: any): number {
+        const p = state.menu[0];
+        return p && p.oldPrice && p.oldPrice > p.price ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100) : 0;
+    },
+
+    // Average star rating of the published reviews, for the hero
+    rating(state: any): { avg: number; count: number } {
+        const rated = state.testimonials.map((t: any) => Number(t.rating)).filter((r: number) => r > 0);
+        const avg = rated.length ? rated.reduce((a: number, b: number) => a + b, 0) / rated.length : 0;
+        return { avg: Math.round(avg * 10) / 10, count: state.testimonials.length };
+    },
+
     heroDescText(state: any): string {
         if (!state.hero.description) return '';
         const lines = parseHeroLines(state.hero.description);

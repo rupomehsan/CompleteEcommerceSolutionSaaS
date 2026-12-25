@@ -143,6 +143,7 @@ return [
         ],
         'pro' => [
             \Modules\Management\SaaSManagement\Tenant\Database\Seeders\Pro\HeroSeeder::class,
+            \Modules\Management\SaaSManagement\Tenant\Database\Seeders\Pro\GeoSeeder::class,
             \Modules\Management\CMSManagement\BenefitCard\Database\Seeders\Seeder::class,
             \Modules\Management\FAQManagement\FAQ\Database\Seeders\Seeder::class,
             \Modules\Management\ProductManagement\ProductCategory\Database\Seeders\Seeder::class,

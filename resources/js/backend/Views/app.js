@@ -7,6 +7,7 @@ import "../plugins/axios_setup.js";
 import "../plugins/sweet_alert.js";
 import "../plugins/moment_setup.js";
 import "../plugins/number_to_text.js";
+import i18n from "../plugins/i18n";
 // CSS imports
 import '@fortawesome/fontawesome-free/css/all.min.css';
 
@@ -81,5 +82,6 @@ app.component("stat-card", StatCard);
 app.component("user-avatar", UserAvatar);
 
 app.use(pinia);
+app.use(i18n);
 app.use(router);
 app.mount("#app");

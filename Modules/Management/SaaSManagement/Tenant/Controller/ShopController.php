@@ -103,19 +103,17 @@ class ShopController extends BaseController
 
         $plan = Plan::where('slug', $data['plan'])->firstOrFail();
 
-        // A smaller plan must still fit what the shop already uses
-        if ($problem = ChangePlan::problem($plan)) {
-            return messageResponse($problem, ['code' => 'plan_too_small'], 422, 'error');
-        }
+        // A smaller plan is allowed: nothing is deleted, the owner is only told
+        $note = ChangePlan::overLimitNote($plan);
 
         // In a paid period another plan is a plan change (prorated or scheduled), not a renewal
         if ($sub->status === 'active' && (int) $sub->plan_id !== (int) $plan->id && (int) $sub->next_plan_id !== (int) $plan->id) {
-            return $this->planChange($sub, $plan);
+            return $this->planChange($sub, $plan, $note);
         }
 
         $invoice = Billing::issueInvoice($sub, $plan, $data['billing_cycle']);
 
-        return messageResponse('ইনভয়েস তৈরি হয়েছে', $invoice->only(['invoice_number', 'amount', 'currency', 'due_date', 'billing_cycle']), 201);
+        return messageResponse(trim('ইনভয়েস তৈরি হয়েছে। ' . $note), $invoice->only(['invoice_number', 'amount', 'currency', 'due_date', 'billing_cycle']) + ['note' => $note], 201);
     }
 
     /** Upgrade now (after paying the difference) or move to a smaller plan when the period ends. */
@@ -134,11 +132,7 @@ class ShopController extends BaseController
         if ((int) $sub->plan_id === (int) $plan->id) {
             return messageResponse('আপনি এখন এই প্ল্যানেই আছেন।', ['code' => 'same_plan'], 422, 'error');
         }
-        if ($problem = ChangePlan::problem($plan)) {
-            return messageResponse($problem, ['code' => 'plan_too_small'], 422, 'error');
-        }
-
-        return $this->planChange($sub, $plan);
+        return $this->planChange($sub, $plan, ChangePlan::overLimitNote($plan));
     }
 
     public function keepPlan()
@@ -150,15 +144,16 @@ class ShopController extends BaseController
         return messageResponse('এখনকার প্ল্যানই থাকছে।');
     }
 
-    private function planChange($sub, Plan $plan)
+    private function planChange($sub, Plan $plan, ?string $note = null)
     {
         $change = ChangePlan::request($sub, $plan);
+        $add    = fn (string $message) => trim($message . ' ' . $note);
 
         return match ($change['result']) {
-            ChangePlan::NOW       => messageResponse("এখন থেকে আপনি {$plan->name} প্ল্যানে আছেন।", ['result' => 'now']),
-            ChangePlan::PAY       => messageResponse("পেমেন্ট হলেই {$plan->name} প্ল্যান চালু হবে।", ['result' => 'pay']
+            ChangePlan::NOW       => messageResponse($add("এখন থেকে আপনি {$plan->name} প্ল্যানে আছেন।"), ['result' => 'now', 'note' => $note]),
+            ChangePlan::PAY       => messageResponse($add("পেমেন্ট হলেই {$plan->name} প্ল্যান চালু হবে।"), ['result' => 'pay', 'note' => $note]
                 + $change['invoice']->only(['invoice_number', 'amount', 'currency', 'due_date', 'billing_cycle']), 201),
-            ChangePlan::SCHEDULED => messageResponse("{$change['at']->format('d/m/Y')} তারিখে {$plan->name} প্ল্যান চালু হবে। ততদিন এখনকার প্ল্যানই থাকবে।", ['result' => 'scheduled', 'at' => $change['at']]),
+            ChangePlan::SCHEDULED => messageResponse($add("{$change['at']->format('d/m/Y')} তারিখে {$plan->name} প্ল্যান চালু হবে। ততদিন এখনকার প্ল্যানই থাকবে।"), ['result' => 'scheduled', 'at' => $change['at'], 'note' => $note]),
         };
     }
 

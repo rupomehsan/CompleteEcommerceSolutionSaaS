@@ -42,8 +42,11 @@ const setup: setup_type = {
   // Field Selection for API requests
   select_fields: [
     "id",
+    "name",
+    "email",
     "phone_number",
     "address",
+    "division",
     "district",
     "thana",
     "village",
@@ -62,8 +65,11 @@ const setup: setup_type = {
   // Available columns for sorting
   sort_by_cols: [
     "id",
+    "name",
+    "email",
     "phone_number",
     "address",
+    "division",
     "district",
     "thana",
     "village",
@@ -80,8 +86,11 @@ const setup: setup_type = {
   // Table header columns (shown in list view)
   table_header_data: [
     "id",
+    "name",
+    "email",
     "phone_number",
     "address",
+    "division",
     "district",
     "thana",
     "village",
@@ -98,8 +107,11 @@ const setup: setup_type = {
   // Table row data fields (rendered in list view)
   table_row_data: [
     "id",
+    "name",
+    "email",
     "phone_number",
     "address",
+    "division",
     "district",
     "thana",
     "village",
@@ -116,8 +128,11 @@ const setup: setup_type = {
   // Quick view modal data fields
   quick_view_data: [
     "id",
+    "name",
+    "email",
     "phone_number",
     "address",
+    "division",
     "district",
     "thana",
     "village",

@@ -1,0 +1,15 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>frame size probe</title>
+<script>
+/*
+ * Reports this frame's own width to the page that embeds it. The storefront's video hero
+ * (resources/js/frontend/Pages/Themes/SingleProduct/Components/HeroSection.vue) uses it to find out
+ * whether this browser draws embedded frames at their real size. Some browsers first report the right
+ * size and only later the wrong one, so the width is sent several times; the last report counts.
+ * It must stay a plain static file.
+ */
+function send() { parent.postMessage({ k: "yt-probe", w: innerWidth }, "*"); }
+[100, 250, 500, 900, 1400].forEach(function (ms) { setTimeout(send, ms); });
+addEventListener("resize", send);
+</script>

@@ -23,6 +23,13 @@ class Model extends EloquentModel
 
     protected static function booted()
     {
+        // Blocking a customer in the admin (status inactive) also blocks their storefront login
+        static::updated(function ($data) {
+            if ($data->user_id && $data->wasChanged('status') && in_array($data->status, ['active', 'inactive'], true)) {
+                \App\Models\CustomerAccount::whereKey($data->user_id)->update(['status' => $data->status]);
+            }
+        });
+
         static::created(function ($data) {
             $random_no = random_int(100, 999) . $data->id . random_int(100, 999);
             $slug = $data->title ?? $data->name ?? 'item';

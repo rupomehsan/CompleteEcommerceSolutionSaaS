@@ -16,7 +16,7 @@
           <div class="fg-brand">
             <div class="fg-logo-wrap">
               <img v-if="siteData.logoUrl" :src="siteData.logoUrl" class="fg-logo-img" :alt="siteData.name" />
-              <span v-else class="fg-logo-emoji">🍛</span>
+              <span v-else class="fg-logo-emoji" aria-hidden="true">{{ (siteData.name || 'S').charAt(0) }}</span>
               <span class="fg-brand-name">{{ siteData.name }}<span class="fg-dot">.</span></span>
             </div>
             <p v-if="siteData.shortDescription" class="fg-tagline">{{ siteData.shortDescription }}</p>
@@ -44,19 +44,19 @@
           <!-- Contact column -->
           <div class="fg-col">
             <h4 class="fg-col-title">
-              <span class="fg-col-icon">📞</span> যোগাযোগ
+              <i class="fg-col-icon fa-solid fa-headset" aria-hidden="true"></i> যোগাযোগ
             </h4>
             <ul class="fg-list">
               <li v-if="siteData.phone">
-                <span class="fg-list-icon">📱</span>
+                <i class="fg-list-icon fa-solid fa-phone" aria-hidden="true"></i>
                 <a :href="`tel:${siteData.phone}`" class="fg-link">{{ siteData.phone }}</a>
               </li>
               <li v-if="siteData.address">
-                <span class="fg-list-icon">📍</span>
+                <i class="fg-list-icon fa-solid fa-location-dot" aria-hidden="true"></i>
                 <span>{{ siteData.address }}</span>
               </li>
               <li v-if="siteData.hours">
-                <span class="fg-list-icon">🕐</span>
+                <i class="fg-list-icon fa-regular fa-clock" aria-hidden="true"></i>
                 <span>{{ siteData.hours }}</span>
               </li>
             </ul>
@@ -65,13 +65,13 @@
           <!-- Order column -->
           <div class="fg-col">
             <h4 class="fg-col-title">
-              <span class="fg-col-icon">🛒</span> অর্ডার করুন
+              <i class="fg-col-icon fa-solid fa-bag-shopping" aria-hidden="true"></i> অর্ডার করুন
             </h4>
             <ul class="fg-list">
-              <li><span class="fg-list-icon">✅</span><span>অনলাইনে অর্ডার করুন</span></li>
-              <li><span class="fg-list-icon">🚚</span><span>দ্রুত হোম ডেলিভারি</span></li>
-              <li><span class="fg-list-icon">💳</span><span>ক্যাশ অন ডেলিভারি</span></li>
-              <li><span class="fg-list-icon">🎁</span><span>বিশেষ অফার ও ছাড়</span></li>
+              <li><i class="fg-list-icon fa-solid fa-circle-check" aria-hidden="true"></i><span>অনলাইনে অর্ডার করুন</span></li>
+              <li><i class="fg-list-icon fa-solid fa-truck-fast" aria-hidden="true"></i><span>দ্রুত হোম ডেলিভারি</span></li>
+              <li><i class="fg-list-icon fa-solid fa-hand-holding-dollar" aria-hidden="true"></i><span>ক্যাশ অন ডেলিভারি</span></li>
+              <li><i class="fg-list-icon fa-solid fa-gift" aria-hidden="true"></i><span>বিশেষ অফার ও ছাড়</span></li>
             </ul>
           </div>
 

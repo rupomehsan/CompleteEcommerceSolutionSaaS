@@ -57,5 +57,38 @@ Route::controller(BusinessController::class)->middleware('storefront:business')-
     Route::get('/blog/{slug}', 'post')->name('shop.post');
 });
 
+/* Professional storefront: customer accounts (guests can still order and follow it on /track) */
+Route::controller(\Modules\Controllers\Frontend\CustomerAccountController::class)->middleware(['storefront:business', 'locale'])->group(function () {
+    Route::get('/quick/{slug}', 'quick')->middleware('throttle:120,1');
+    Route::get('/track', 'track')->name('shop.track')->middleware('throttle:30,1');
+    Route::get('/account/login', 'loginPage')->name('shop.account.login');
+    Route::post('/account/login', 'login')->middleware('throttle:20,1');
+    Route::get('/account/register', 'registerPage')->name('shop.account.register');
+    Route::post('/account/register', 'register')->middleware('throttle:10,1');
+    Route::post('/account/logout', 'logout')->name('shop.account.logout');
+    Route::get('/account/forgot', 'forgotPage');
+    Route::post('/account/forgot', 'forgot')->middleware('throttle:5,1');
+    Route::get('/account/reset/{id}', 'resetPage')->middleware('signed')->name('shop.account.reset');
+    Route::post('/account/reset/{id}', 'reset')->middleware(['signed', 'throttle:10,1']);
+
+    Route::middleware('customer')->group(function () {
+        Route::get('/account', 'dashboard')->name('shop.account');
+        Route::get('/account/orders', 'orders');
+        Route::get('/account/orders/{number}', 'order');
+        Route::post('/account/orders/{number}/cancel', 'cancel');
+        Route::get('/account/profile', 'profilePage');
+        Route::post('/account/profile', 'profile');
+        Route::post('/account/password', 'password');
+        Route::get('/wishlist', 'wishlistPage')->name('shop.wishlist');
+        Route::get('/wishlist/items', 'wishlistItems')->middleware('throttle:60,1');
+        Route::post('/account/wishlist/sync', 'wishlistSync');
+        Route::post('/account/wishlist/toggle', 'wishlistToggle');
+    });
+});
+
+// Checkout of a logged-in buyer needs the session, so Professional shops post the order here (the public API stays for the other themes)
+Route::post('/checkout/place-order', [\Modules\Controllers\Frontend\PublicOrderController::class, 'placeOrder'])
+    ->middleware(['storefront:business', 'locale', 'throttle:place-order'])->name('shop.place-order');
+
 Route::get('/login', [AuthController::class, 'LoginPage'])->name('LoginPage');
 Route::get('/forgot-password', [AuthController::class, 'ForgotPassword'])->name('ForgotPassword');

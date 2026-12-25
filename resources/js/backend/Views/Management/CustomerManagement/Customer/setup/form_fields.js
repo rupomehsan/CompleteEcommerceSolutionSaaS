@@ -5,12 +5,17 @@
 
 export default [
 	{
-		name: "user_id",
-		label: "Select User",
-		type: "select",
-		multiple: false,
-		data_list: [],
-		api_end_point: "users",
+		name: "name",
+		label: "Enter Name",
+		type: "text",
+		value: "",
+		is_visible: true,
+		class: "col-md-6",
+	},
+	{
+		name: "email",
+		label: "Enter Email",
+		type: "text",
 		value: "",
 		is_visible: true,
 		class: "col-md-6",
@@ -28,6 +33,14 @@ export default [
 		label: "Enter Address",
 		type: "textarea",
 		rows: 4,
+		value: "",
+		is_visible: true,
+		class: "col-md-6",
+	},
+	{
+		name: "division",
+		label: "Enter Division",
+		type: "text",
 		value: "",
 		is_visible: true,
 		class: "col-md-6",

@@ -42,9 +42,9 @@ class UserChangePasswordValidation extends FormRequest
     public function rules(): array
     {
         return [
-            'current_password' => 'required|sometimes',
-            'new_password' => 'required|sometimes',
-            'confirm_new_password' => 'sometimes|required|same:new_password',
+            'current_password' => 'required|string',
+            'new_password' => 'required|string|min:8|different:current_password',
+            'confirm_new_password' => 'required|same:new_password',
         ];
     }
 }

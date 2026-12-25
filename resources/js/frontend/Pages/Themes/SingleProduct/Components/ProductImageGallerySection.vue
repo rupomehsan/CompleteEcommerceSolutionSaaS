@@ -20,7 +20,7 @@
           >
             {{ slides[activeIndex].label }}
           </div>
-          <div class="pg-zoom-hint">🔍 বড় করে দেখুন</div>
+          <div class="pg-zoom-hint"><i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i> বড় করে দেখুন</div>
         </div>
       </div>
 
@@ -35,7 +35,7 @@
         ></button>
       </div>
     </div>
-    <a href="#orderForm" class="pg-cta">▶ অর্ডার করুন</a>
+    <button type="button" class="pg-cta lp-btn lp-btn--primary lp-btn--lg" @click="store.goToOrder()"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> অর্ডার করুন</button>
     <!-- Lightbox popup -->
     <div v-if="lightboxOpen" class="pg-lightbox" @click.self="closeLightbox">
       <button class="pg-lb-close" @click="closeLightbox" aria-label="বন্ধ করুন">
@@ -80,7 +80,8 @@ import { computed, ref } from "vue";
 import { storeToRefs } from "pinia";
 import { useHomePageStore } from "../Store/index";
 
-const { menu, productGallerySettings, productGalleryItems } = storeToRefs(useHomePageStore());
+const store = useHomePageStore();
+const { menu, productGallerySettings, productGalleryItems } = storeToRefs(store);
 
 const product = computed(() => menu.value?.[0] || null);
 const productName = computed(() => product.value?.name || "প্রোডাক্ট");

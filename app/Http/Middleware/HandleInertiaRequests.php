@@ -37,6 +37,17 @@ class HandleInertiaRequests extends Middleware
     {
         return array_merge(parent::share($request), [
             // SaaS: "Powered by" badge for plans without remove_branding
+            // Storefront customer (Professional shops): who is signed in on this shop, if anyone
+            'customer' => function () {
+                if (!tenancy()->check() || !\Illuminate\Support\Facades\Auth::guard('customer')->check()) {
+                    return null;
+                }
+                $c = \Illuminate\Support\Facades\Auth::guard('customer')->user();
+
+                $p = $c->profile;   // the saved delivery place lives on the CRM profile
+
+                return ['name' => $c->name, 'phone' => $c->phone, 'email' => $c->email, 'division' => $p?->division, 'district' => $p?->district, 'thana' => $p?->thana, 'address' => $p?->address];
+            },
             'saas' => fn () => [
                 'show_branding' => tenancy()->check() && !\App\Tenancy\PlanLimits::feature('remove_branding'),
                 'signup_url'    => central_url('/signup'),

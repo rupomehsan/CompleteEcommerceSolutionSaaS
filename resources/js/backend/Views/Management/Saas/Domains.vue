@@ -1,7 +1,7 @@
 <template>
   <div class="py-3" style="max-width:900px">
     <h4 class="mb-1">কাস্টম ডোমেইন</h4>
-    <p class="text-muted">নিজের ডোমেইন (যেমন <b>rupomwatch.com</b>) দিয়ে শপ চালান। এই ফিচার Medium ও Professional প্ল্যানে পাওয়া যায়।</p>
+    <p class="text-muted">নিজের ডোমেইন (যেমন <b>rupomwatch.com</b>) দিয়ে শপ চালান। এই ফিচার সব প্ল্যানে (Basic, Medium ও Professional) পাওয়া যায়।</p>
 
     <div v-if="blocked" class="alert alert-warning">
       আপনার প্ল্যানে কাস্টম ডোমেইন নেই। <router-link :to="{ name: 'SaasBilling' }">আপগ্রেড করুন</router-link>

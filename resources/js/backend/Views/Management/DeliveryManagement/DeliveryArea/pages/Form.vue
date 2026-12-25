@@ -37,9 +37,15 @@
               :data_list="form_field.data_list"
               :is_visible="form_field.is_visible"
               :class="form_field.class"
+              :onchange="place_changed"
             />
           </template>
         </div>
+        <p class="text-muted small mt-1 mb-0">
+          Leave district or station empty to cover the whole division or district. At checkout the most specific area wins,
+          so "Dhaka › Dhaka" is used for Dhaka city and an area with nothing chosen covers everywhere else.
+          Add places under Configuration → Division / District / Station.
+        </p>
       </div>
       <div class="card-footer form-actions">
         <span class="form-actions-hint">
@@ -69,6 +75,7 @@ export default {
     form_fields,
     param_id: null,
     submitting: false,
+    places: [],
   }),
   created: function () {
     this.param_id = this.$route.params.id ?? null;
@@ -91,7 +98,37 @@ export default {
       get_all: "get_all",
       set_only_latest_data: "set_only_latest_data",
     }),
+    // Division > district > station come from the Configuration modules; the names are what is stored
+    load_places: async function () {
+      try {
+        this.places = (await axios.get("delivery-areas/places")).data?.data ?? [];
+      } catch (e) {
+        console.warn("Failed to load places", e);
+      }
+      this.fill_place_lists();
+    },
+    field_of(name) {
+      return this.form_fields.find((f) => f.name === name);
+    },
+    fill_place_lists() {
+      const list = (names) => [{ label: "— Any —", value: "" }, ...names.map((n) => ({ label: n, value: n }))];
+      const division = this.places.find((d) => d.name === this.field_of("division").value);
+      const district = division?.districts.find((d) => d.name === this.field_of("district").value);
+      this.field_of("division").data_list = list(this.places.map((d) => d.name));
+      this.field_of("district").data_list = list(division ? division.districts.map((d) => d.name) : []);
+      this.field_of("thana").data_list = list(district ? district.stations.map((s) => s.name) : []);
+    },
+    place_changed(event) {
+      const { name, value } = event.target;
+      if (!["division", "district"].includes(name)) return;
+      this.field_of(name).value = value;
+      // a new division clears the district and station below it; a new district clears the station
+      if (name === "division") this.field_of("district").value = "";
+      this.field_of("thana").value = "";
+      this.fill_place_lists();
+    },
     loadSelectOptions: async function () {
+      await this.load_places();
       for (const field of this.form_fields) {
         if (field.type === "select" && field.api_end_point) {
           try {
@@ -141,6 +178,7 @@ export default {
             }
           });
         });
+        this.fill_place_lists();
       }
     },
 

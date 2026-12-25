@@ -70,6 +70,7 @@ class PlanLimitsTest extends TenancyTestCase
     public function test_plan_feature_middleware(): void
     {
         Route::middleware(['api', 'plan.feature:custom_domain'])->get('api/__feature-check', fn () => 'ok');
+        $this->closeFeature('basic', 'custom_domain');   // a plan without the feature
         $basic = $this->makeTenant('lim-e', 'active', 'basic');
         $pro     = $this->makeTenant('lim-f', 'active', 'pro');
 

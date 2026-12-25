@@ -7,6 +7,10 @@ import { createInertiaApp, Link, Head } from "@inertiajs/vue3";
 import { createPinia } from "pinia";
 
 import Layout from "./Shared/Layout.vue";
+import { startMarketing } from "./Shared/marketing.js";
+import i18n from "./Shared/i18n.js";
+
+startMarketing();
 
 const pinia = createPinia();
 
@@ -26,6 +30,7 @@ createInertiaApp({
         const app = createApp({ render: () => h(App, props) });
         app.use(plugin);
         app.use(pinia);
+        app.use(i18n);
         app.component("Link", Link);
         app.component("Head", Head);
         app.mount(el);

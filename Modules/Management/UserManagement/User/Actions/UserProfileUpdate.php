@@ -26,14 +26,13 @@ class UserProfileUpdate
             }
 
             self::$model::query()->where('id', auth()->id())->update([
-                'user_name'    => $requestData['user_name'],
-                'name'   => $requestData['name'],
-                'name'    => $requestData['name'],
+                'name'         => $requestData['name'],
                 'image'        => $requestData['image'] ?? $data->image ?? 'avatar.png',
                 'email'        => $requestData['email'],
             ]);
 
-            $address = "{$requestData['state']} , {$requestData['city']} , {$requestData['post']} , {$requestData['country']}";
+            $parts = array_map(fn ($key) => trim((string) ($requestData[$key] ?? '')), ['city', 'state', 'post', 'country']);
+            $address = implode(', ', array_filter($parts, fn ($part) => $part !== ''));
 
 
             // Convert phone_numbers to JSON array if present
@@ -74,10 +73,10 @@ class UserProfileUpdate
                 ],
                 [
                     'phone_number' => $phoneNumber,
-                    'state'        => $requestData['state'],
-                    'city'         => $requestData['city'],
-                    'post'         => $requestData['post'],
-                    'country'      => $requestData['country'],
+                    'state'        => $requestData['state'] ?? null,
+                    'city'         => $requestData['city'] ?? null,
+                    'post'         => $requestData['post'] ?? null,
+                    'country'      => $requestData['country'] ?? null,
                     'address'      => $address,
                 ]
             );
@@ -97,7 +96,7 @@ class UserProfileUpdate
                 }
             }
 
-            return messageResponse('Item updated successfully', $data, 201);
+            return messageResponse('Profile updated', $data->fresh(), 201);
         } catch (\Exception $e) {
             return messageResponse($e->getMessage(), [], 500, 'server_error');
         }

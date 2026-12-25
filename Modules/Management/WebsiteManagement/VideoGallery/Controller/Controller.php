@@ -1,0 +1,77 @@
+<?php
+
+namespace Modules\Management\WebsiteManagement\VideoGallery\Controller;
+use Modules\Management\WebsiteManagement\VideoGallery\Actions\GetAllData;
+use Modules\Management\WebsiteManagement\VideoGallery\Actions\DestroyData;
+use Modules\Management\WebsiteManagement\VideoGallery\Actions\GetSingleData;
+use Modules\Management\WebsiteManagement\VideoGallery\Actions\StoreData;
+use Modules\Management\WebsiteManagement\VideoGallery\Actions\UpdateData;
+use Modules\Management\WebsiteManagement\VideoGallery\Actions\UpdateStatus;
+use Modules\Management\WebsiteManagement\VideoGallery\Actions\SoftDelete;
+use Modules\Management\WebsiteManagement\VideoGallery\Actions\RestoreData;
+use Modules\Management\WebsiteManagement\VideoGallery\Actions\ImportData;
+use Modules\Management\WebsiteManagement\VideoGallery\Validations\BulkActionsValidation;
+use Modules\Management\WebsiteManagement\VideoGallery\Validations\DataStoreValidation;
+use Modules\Management\WebsiteManagement\VideoGallery\Actions\BulkActions;
+use App\Http\Controllers\Controller as ControllersController;
+
+
+class Controller extends ControllersController
+{
+
+    public function index( ){
+
+        $data = GetAllData::execute();
+        return $data;
+    }
+
+    public function store(DataStoreValidation $request)
+    {
+        $data = StoreData::execute($request);
+        return $data;
+    }
+
+    public function show($slug)
+    {
+        $data = GetSingleData::execute($slug);
+        return $data;
+    }
+
+    public function update(DataStoreValidation $request, $slug)
+    {
+        $data = UpdateData::execute($request, $slug);
+        return $data;
+    }
+         public function updateStatus()
+    {
+        $data = UpdateStatus::execute();
+        return $data;
+    }
+
+    public function softDelete()
+    {
+        $data = SoftDelete::execute();
+        return $data;
+    }
+    public function destroy($slug)
+    {
+        $data = DestroyData::execute($slug);
+        return $data;
+    }
+    public function restore()
+    {
+        $data = RestoreData::execute();
+        return $data;
+    }
+    public function import()
+    {
+        $data = ImportData::execute();
+        return $data;
+    }
+    public function bulkAction(BulkActionsValidation $request)
+    {
+        $data = BulkActions::execute($request);
+        return $data;
+    }
+
+}

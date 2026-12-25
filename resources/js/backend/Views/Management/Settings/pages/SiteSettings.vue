@@ -70,9 +70,32 @@
                                     placeholder="Enter full address" :value="get_setting_value('address')"></textarea>
                             </div>
                             <div class="st-field st-full">
-                                <label>Marquee Text</label>
+                                <label>Marquee Text <span v-if="auth_info?.package?.key === 'pro'" class="st-hint">separate several messages with |</span></label>
                                 <input name="marquee" class="form-control" type="text"
-                                    placeholder="Scrolling announcement text..." :value="get_setting_value('marquee')" />
+                                    placeholder="Hotline: 017XXXXXXXX | Cash on delivery | Easy exchange" :value="get_setting_value('marquee')" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-if="auth_info?.package?.key === 'pro'" class="st-section">
+                        <div class="st-section-title"><i class="icon-magic-wand"></i> Storefront Design</div>
+                        <div class="st-grid-2">
+                            <div class="st-field">
+                                <label>Brand Color <span class="st-hint">buttons, badges and accents of your website</span></label>
+                                <input name="brand_color" class="form-control" type="color" style="height: 42px; padding: 4px"
+                                    :value="get_setting_value('brand_color') || '#8a1538'" />
+                            </div>
+                            <div class="st-field">
+                                <label>Courier Partners <span class="st-hint">comma separated, shown in the footer</span></label>
+                                <input name="courier_partners" class="form-control" type="text"
+                                    placeholder="Pathao, Steadfast, RedX, Sundarban" :value="get_setting_value('courier_partners')" />
+                            </div>
+                            <div class="st-field">
+                                <label>Website Language <span class="st-hint">first language visitors see; they can switch to the other one</span></label>
+                                <select name="default_language" class="form-control">
+                                    <option value="bn" :selected="(get_setting_value('default_language') || 'bn') === 'bn'">বাংলা (Bangla)</option>
+                                    <option value="en" :selected="get_setting_value('default_language') === 'en'">English</option>
+                                </select>
                             </div>
                         </div>
                     </div>

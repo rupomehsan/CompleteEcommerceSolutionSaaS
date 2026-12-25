@@ -76,8 +76,16 @@ class CustomDomainTest extends TenancyTestCase
         $this->freshAuth()->withToken($token)->postJson($this->shopUrl($shop, "api/v1/saas/domains/{$foreign}/primary"))->assertNotFound();
     }
 
-    public function test_starter_plan_has_no_custom_domains(): void
+    public function test_basic_plan_has_custom_domains(): void
     {
+        [$shop, $token] = $this->shopWithOwner('dom-b2', 'basic');
+
+        $this->freshAuth()->withToken($token)->postJson($this->shopUrl($shop, 'api/v1/saas/domains'), ['domain' => 'basic-shop.test'])->assertCreated();
+    }
+
+    public function test_a_plan_without_the_feature_has_no_custom_domains(): void
+    {
+        $this->closeFeature('basic', 'custom_domain');
         [$shop, $token] = $this->shopWithOwner('dom-d', 'basic');
 
         $this->freshAuth()->withToken($token)->postJson($this->shopUrl($shop, 'api/v1/saas/domains'), ['domain' => 'shop.test'])

@@ -32,6 +32,9 @@ class Model extends Authenticatable
 
     protected static function booted()
     {
+        // storefront customers are users with the Customer role: the admin side never sees them
+        static::addGlobalScope(new \App\Scopes\ExcludeCustomers());
+
         static::created(function ($data) {
             $random_no = random_int(100, 999) . $data->id . random_int(100, 999);
             $slug = $data->title . " " . $random_no;

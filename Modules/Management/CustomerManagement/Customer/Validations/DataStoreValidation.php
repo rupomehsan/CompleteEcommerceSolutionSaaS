@@ -42,7 +42,11 @@ class DataStoreValidation extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id' => ['required', 'sometimes', tenant_exists('users')],   // SaaS: own shop only
+            // a customer made in the admin has no login; one who signed up on the storefront is a user with the Customer role
+            'user_id' => ['nullable', 'sometimes', tenant_exists('users')],   // SaaS: own shop only
+            'name' => 'nullable|string|max:120',
+            'email' => 'nullable|email|max:150',
+            'division' => 'nullable|string|max:100',
             'phone_number' => 'required | sometimes',
             'address' => 'required | sometimes',
             'district' => 'required | sometimes',

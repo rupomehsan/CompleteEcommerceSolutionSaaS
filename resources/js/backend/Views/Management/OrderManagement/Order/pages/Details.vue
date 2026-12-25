@@ -38,11 +38,16 @@
             <div class="od-ship-title">Shipping Info :</div>
             <div class="od-ship-row od-ship-name">Name : {{ item.customer_name || "—" }}</div>
             <div class="od-ship-row od-ship-name">Phone : {{ item.customer_phone || "—" }}</div>
+            <div v-if="'customer_account_id' in item" class="od-ship-row">Customer : <strong>{{ item.customer_account_id ? "Registered account" : "Guest" }}</strong></div>
             <div v-if="item.customer_email" class="od-ship-row">Email : {{ item.customer_email }}</div>
             <div class="od-ship-row od-ship-name">Address : {{ item.delivery_address || "—" }}</div>
-            <div v-if="item.delivery_thana" class="od-ship-row">Thana : {{ item.delivery_thana }}</div>
+            <div v-if="item.delivery_thana" class="od-ship-row">Station : {{ item.delivery_thana }}</div>
+            <div v-if="item.delivery_division" class="od-ship-row">Division : {{ item.delivery_division }}</div>
             <div v-if="item.delivery_district" class="od-ship-row">District : {{ item.delivery_district }}</div>
             <div v-if="item.special_notes" class="od-ship-row">Note : {{ item.special_notes }}</div>
+            <div v-if="item.utm_source || item.fbclid || item.gclid || item.referrer" class="od-ship-row">
+              Source : <strong>{{ item.utm_source || "direct" }}</strong><span v-if="item.utm_medium"> / {{ item.utm_medium }}</span><span v-if="item.utm_campaign"> / {{ item.utm_campaign }}</span>
+            </div>
           </div>
 
           <!-- RIGHT: Order Meta -->

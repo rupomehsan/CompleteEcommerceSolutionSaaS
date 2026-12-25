@@ -20,10 +20,41 @@ class Model extends EloquentModel
         'image' => 'array',
         'regular_price' => 'float',
         'sales_price' => 'float',
+        'tags' => 'array',
     ];
+
+    /** Tags come from the form as a JSON list (chips) or a comma separated string; they are stored as a clean JSON list. */
+    public function setTagsAttribute($value): void
+    {
+        if (is_string($value)) {
+            $decoded = json_decode($value, true);
+            $value = is_array($decoded) ? $decoded : preg_split('/\s*,\s*/', $value, -1, PREG_SPLIT_NO_EMPTY);
+        }
+
+        $tags = [];
+        foreach ((array) $value as $tag) {
+            $tag = trim(strip_tags((string) $tag));
+            if ($tag !== '' && !in_array($tag, $tags, true)) {
+                $tags[] = mb_substr($tag, 0, 40);
+            }
+        }
+
+        $this->attributes['tags'] = $tags ? json_encode($tags, JSON_UNESCAPED_UNICODE) : null;
+    }
+
+    /** Yes/No columns: a blank form value means "no", never NULL. */
+    private const FLAGS = ['has_variant', 'is_package', 'is_demo', 'is_product_qty_multiply'];
 
     protected static function booted()
     {
+        static::saving(function ($data) {
+            foreach (self::FLAGS as $flag) {
+                if (array_key_exists($flag, $data->getAttributes()) && $data->getAttributes()[$flag] === null) {
+                    $data->setAttribute($flag, 0);
+                }
+            }
+        });
+
         static::created(function ($data) {
             $random_no = random_int(100, 999) . $data->id . random_int(100, 999);
             $slug = $data->title ?? $data->name ?? 'item';

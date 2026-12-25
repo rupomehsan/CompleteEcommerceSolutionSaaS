@@ -2,6 +2,7 @@
 import Layout from "../pages/Layout.vue";
 import AdminProfileSettings from "../pages/AdminProfileSettings.vue";
 import AdminSiteSettings from "../pages/SiteSettings.vue";
+import AdminMarketing from "../pages/Marketing.vue";
 
 
 const routes = {
@@ -17,6 +18,11 @@ const routes = {
             path: "site-settings",
             name: "AdminSiteSettings",
             component: AdminSiteSettings,
+        },
+        {
+            path: "marketing",
+            name: "AdminMarketing",
+            component: AdminMarketing,
         },
 
     ],

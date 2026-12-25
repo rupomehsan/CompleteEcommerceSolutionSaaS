@@ -15,6 +15,7 @@
 
     <div class="tb-right">
       <admin-switch v-if="is_platform" />
+      <language-switch />
 
       <!-- Package preview: local development only (PACKAGE_SWITCHER=true), see config/packages.php -->
       <label
@@ -39,7 +40,7 @@
         title="Visit website"
         aria-label="Visit website"
       >
-        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+        <i class="fa-solid fa-earth-asia" aria-hidden="true"></i>
       </a>
 
       <button
@@ -163,9 +164,10 @@ import { isDark, toggleTheme } from "../../../../utils/theme";
 import { is_framed, is_platform } from "../../../../utils/context.js";
 import Breadcrumbs from "./Breadcrumbs.vue";
 import AdminSwitch from "./AdminSwitch.vue";
+import LanguageSwitch from "../../../../GlobalComponents/UI/LanguageSwitch.vue";
 
 export default {
-  components: { Breadcrumbs, AdminSwitch },
+  components: { Breadcrumbs, AdminSwitch, LanguageSwitch },
 
   data: () => ({
     is_platform,

@@ -21,6 +21,19 @@ class Controller extends ControllersController
     public function index( ){
 
         $data = GetAllData::execute();
+
+        // The storefront reads this endpoint without logging in: never hand out SMTP / gateway secrets.
+        if (!auth('api')->check() && $data instanceof \Illuminate\Http\Response) {
+            $secret = ['mail_host', 'mail_port', 'mail_username', 'mail_password', 'mail_encryption', 'mail_from_address', 'mail_from_name', 'payment_store_id', 'payment_store_password'];
+            $json = json_decode(json_encode($data->getOriginalContent()), true);
+            $key = isset($json['data']['data']) ? 'nested' : 'flat';
+            $rows = $key === 'nested' ? $json['data']['data'] : ($json['data'] ?? null);
+            if (is_array($rows)) {
+                $rows = array_values(array_filter($rows, fn ($r) => !in_array($r['title'] ?? '', $secret, true)));
+                if ($key === 'nested') { $json['data']['data'] = $rows; } else { $json['data'] = $rows; }
+                return response($json, $data->getStatusCode());
+            }
+        }
         return $data;
     }
 

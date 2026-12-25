@@ -89,7 +89,7 @@ export default {
     localOpen: false,
   }),
   computed: {
-    ...mapState(auth_store, { has_permission: "has_permission", upgrade_for: "upgrade_for" }),
+    ...mapState(auth_store, { has_permission: "has_permission", upgrade_for: "upgrade_for", auth_info: "auth_info" }),
 
     label() {
       return humanize(this.menu_title);
@@ -98,7 +98,7 @@ export default {
       return this.sidebar ? this.sidebar.query.value : "";
     },
     permittedChildren() {
-      return this.menus.filter((menu) => !menu.permission || this.has_permission(menu.permission) || this.upgrade_of(menu));
+      return this.menus.filter((menu) => (!menu.only || menu.only === this.auth_info?.package?.key) && (!menu.permission || this.has_permission(menu.permission) || this.upgrade_of(menu)));
     },
     groupMatches() {
       return matchesQuery(this.menu_title, this.query);

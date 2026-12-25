@@ -89,6 +89,8 @@ export const initialState = {
     },
 
     orderSubmitting: false,
+    // Shown instead of the form after a successful order (thank-you panel)
+    orderDone: null as null | { number: string; total: number; name: string; phone: string },
 
     toastMsg: '',
     toastVisible: false,

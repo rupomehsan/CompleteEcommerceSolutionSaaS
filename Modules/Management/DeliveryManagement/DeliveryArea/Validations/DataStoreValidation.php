@@ -43,13 +43,13 @@ class DataStoreValidation extends FormRequest
     {
         return [
             'area_name' => 'required | sometimes',
-            'division' => 'required | sometimes',
-            'district' => 'required | sometimes',
-            'thana' => 'required | sometimes',
-            'delivery_days' => 'required | sometimes',
+            'division' => 'nullable|sometimes|string|max:100',
+            'district' => 'nullable|sometimes|string|max:100',
+            'thana' => 'nullable|sometimes|string|max:100',
+            'delivery_days' => 'nullable|sometimes|integer|min:0',
             'delivery_charge' => 'required | sometimes',
-            'is_available' => 'required | sometimes',
-            'cod_available' => 'required | sometimes',
+            'is_available' => 'nullable|sometimes',
+            'cod_available' => 'nullable|sometimes',
             'status' => ['sometimes', Rule::in(['active', 'inactive'])],
         ];
     }

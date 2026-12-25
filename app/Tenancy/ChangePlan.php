@@ -16,6 +16,8 @@ use Modules\Management\UserManagement\User\Database\Models\Model as User;
 /**
  * Moving a shop to another plan. No data is copied or deleted: only the plan
  * changes, and closed modules keep their rows for the day the shop returns.
+ * A shop may always move, also to a plan smaller than what it already has:
+ * nothing is deleted, only adding more is refused until it is under the limit.
  *
  *   During the trial   → at once, nothing to pay yet
  *   Upgrade            → an invoice for the difference over the remaining days;
@@ -124,22 +126,28 @@ class ChangePlan
         Audit::record($adminId, 'tenant.change_plan', $tenant->id, ['from' => $from?->slug, 'to' => $plan->slug, 'by' => $by]);
     }
 
-    /** Why the shop does not fit the plan, or null. Call inside the shop's context. */
-    public static function problem(Plan $plan): ?string
+    /**
+     * What the shop has above the new plan's limits, as a note for the owner, or
+     * null. Never blocks the change. Call inside the shop's context.
+     */
+    public static function overLimitNote(Plan $plan): ?string
     {
         $checks = [
             'max_products' => [Product::count(), 'প্রোডাক্ট'],
             'max_staff'    => [User::count(), 'ইউজার'],
         ];
 
+        $over = [];
         foreach ($checks as $key => [$used, $label]) {
             $limit = $plan->limit($key);
             if ($limit !== null && $used > (int) $limit) {
-                return "{$plan->name} প্ল্যানে সর্বোচ্চ {$limit}টি {$label} রাখা যায়, আপনার আছে {$used}টি। আগে কমিয়ে নিন, তারপর প্ল্যান বদলান।";
+                $over[] = "{$label} {$used}টি (সীমা {$limit}টি)";
             }
         }
 
-        return null;
+        return $over
+            ? 'আপনার ' . implode(', ', $over) . ' আছে। কিছুই মুছবে না, সব থাকবে; শুধু সীমার নিচে না নামা পর্যন্ত নতুন যোগ করা যাবে না।'
+            : null;
     }
 
     private static function upgradeInvoice(Subscription $sub, Plan $plan): Invoice

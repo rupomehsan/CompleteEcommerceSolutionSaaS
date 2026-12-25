@@ -44,14 +44,12 @@ class UserProfileUpdateValidation extends FormRequest
         return [
 
             // The unique rule used to sit outside the 'email' key, so it never ran
-            'email' => ['required', 'sometimes', Rule::unique('users', 'email')->where('tenant_id', tenancy()->id())->ignore(auth()->user()->id)],
-            'user_name' => 'required|string|max:255',
-            'name' => 'required|string|max:255',
-            'name' => 'required|string|max:255',
-            'image' => 'nullable | sometimes',
+            'email' => ['required', 'sometimes', 'email', 'max:50', Rule::unique('users', 'email')->where('tenant_id', tenancy()->id())->ignore(auth()->user()->id)],
+            // users has no user_name column; name is varchar(30), email varchar(50)
+            'name' => 'required|string|max:30',
+            'image' => 'nullable|sometimes|image|mimes:jpg,jpeg,png,webp|max:2048',
 
-            'password' => 'nullable|string|min:6',
-            'state' => 'required|string|max:255',
+            'state' => 'nullable|string|max:255',
             'city' => 'nullable|string|max:255',
             'post' => 'nullable|string|max:255',
             'country' => 'nullable|string|max:255',

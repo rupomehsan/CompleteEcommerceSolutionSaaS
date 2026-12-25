@@ -32,15 +32,15 @@
 |--------------------------------------------------------------------------
 */
 
-php artisan make:module BlogManagement/BlogCategory "[name:string-150,description:text,thumbnail:image-150,color:string-50,sort_order:integer,is_active:boolean]" --vue
+// SKIP (module already built): php artisan make:module BlogManagement/BlogCategory "[name:string-150,description:text,thumbnail:image-150,color:string-50,sort_order:integer,is_active:boolean]" --vue
 
-php artisan make:module BlogManagement/BlogTag "[name:string-150,color:color,sort_order:integer,is_active:boolean]" --vue
+// SKIP (module already built): php artisan make:module BlogManagement/BlogTag "[name:string-150,color:color,sort_order:integer,is_active:boolean]" --vue
 
-php artisan make:module BlogManagement/BlogWriter "[name:string-150,email:string-150,phone:string-20,bio:text,avatar:image-150,website:url,facebook_url:url,twitter_url:url,linkedin_url:url,is_active:boolean]" --vue
+// SKIP (module already built): php artisan make:module BlogManagement/BlogWriter "[name:string-150,email:string-150,phone:string-20,bio:text,avatar:image-150,website:url,facebook_url:url,twitter_url:url,linkedin_url:url,is_active:boolean]" --vue
 
-php artisan make:module BlogManagement/Blog "[blog_category_id:bigint{BlogManagement/BlogCategory},writer_id:bigint{BlogManagement/BlogWriter},title:string-200,short_description:text,content:longtext,reading_time:integer,average_rating:decimal,publish_date:date,scheduled_at:datetime,thumbnail_image:image-150,gallery:images,blog_type:enum-news.tutorial.opinion.review.case_study,content_format:enum-article.video.podcast.infographic,external_url:url,show_on_top:boolean-yes.no,allow_comments:boolean-yes.no,is_featured:boolean,is_published:boolean,video_link:string-200,meta_title:string-200,meta_description:text,meta_keywords:json]" --vue
+// SKIP (module already built): php artisan make:module BlogManagement/Blog "[blog_category_id:bigint{BlogManagement/BlogCategory},writer_id:bigint{BlogManagement/BlogWriter},title:string-200,short_description:text,content:longtext,reading_time:integer,average_rating:decimal,publish_date:date,scheduled_at:datetime,thumbnail_image:image-150,gallery:images,blog_type:enum-news.tutorial.opinion.review.case_study,content_format:enum-article.video.podcast.infographic,external_url:url,show_on_top:boolean-yes.no,allow_comments:boolean-yes.no,is_featured:boolean,is_published:boolean,video_link:string-200,meta_title:string-200,meta_description:text,meta_keywords:json]" --vue
 
-php artisan make:table BlogManagement/BlogTag/BlogBlogTag "[blog_id:bigint,blog_tag_id:bigint]"
+// SKIP (module already built): php artisan make:table BlogManagement/BlogTag/BlogBlogTag "[blog_id:bigint,blog_tag_id:bigint]"
 
 
 /*
@@ -97,11 +97,11 @@ php artisan make:module CrmManagement/CustomerCategory "[title:string-255,descri
 
 php artisan make:module CrmManagement/CustomerSourceType "[title:string-255,description:text]" --vue
 
-php artisan make:module CrmManagement/Customer "[customer_category_id:bigint{CrmManagement/CustomerCategory},customer_source_type_id:bigint{CrmManagement/CustomerSourceType},reference_by:bigint,name:string-255,phone:string-60,email:email,address:text]" --vue
+// SKIP (core already has this table, see docs/finla.html): php artisan make:module CrmManagement/Customer "[customer_category_id:bigint{CrmManagement/CustomerCategory},customer_source_type_id:bigint{CrmManagement/CustomerSourceType},reference_by:bigint,name:string-255,phone:string-60,email:email,address:text]" --vue
 
-php artisan make:module CrmManagement/CustomerContactHistory "[customer_id:bigint{CrmManagement/Customer},employee_id:bigint{UserManagement/User},date:date,note:text,contact_history_status:enum-planned.held.not_held,priority:enum-low.normal.medium.high.urgent.immediate]" --vue
+php artisan make:module CrmManagement/CustomerContactHistory "[customer_id:bigint{CustomerManagement/Customer},employee_id:bigint{UserManagement/User},date:date,note:text,contact_history_status:enum-planned.held.not_held,priority:enum-low.normal.medium.high.urgent.immediate]" --vue
 
-php artisan make:module CrmManagement/CustomerNextContactDate "[customer_id:bigint{CrmManagement/Customer},employee_id:bigint{UserManagement/User},next_date:date,contact_status:enum-pending.missed.done]" --vue
+php artisan make:module CrmManagement/CustomerNextContactDate "[customer_id:bigint{CustomerManagement/Customer},employee_id:bigint{UserManagement/User},next_date:date,contact_status:enum-pending.missed.done]" --vue
 
 php artisan make:module CrmManagement/ContactRequest "[name:string-255,email:email,phone:string-60,company_name:string-255,message:longtext,serve_status:enum-not_served.served]" --vue
 
@@ -121,7 +121,7 @@ php artisan make:table CrmManagement/SupportTicket/SupportMessage "[support_tick
 
 php artisan make:module WebsiteManagement/Outlet "[title:string-255,image:image-255,address:string-255,description:text,opening:string-255,contact_number_1:string-60,contact_number_2:string-60,contact_number_3:string-60,map:text,video_link:url]" --vue
 
-php artisan make:module WebsiteManagement/Banner "[title:string-255,sub_title:string-255,type:enum-slider.banner,image:image-255,description:string-255,link:url,position:string-100,btn_text:string-100,btn_link:url,text_position:string-50,serial:integer]" --vue
+// SKIP (core already has this table, see docs/finla.html): php artisan make:module WebsiteManagement/Banner "[title:string-255,sub_title:string-255,type:enum-slider.banner,image:image-255,description:string-255,link:url,position:string-100,btn_text:string-100,btn_link:url,text_position:string-50,serial:integer]" --vue
 
 php artisan make:module WebsiteManagement/PromotionalBanner "[title:string-255,heading:string-255,icon:image-255,heading_color:color,title_color:color,description:string-255,description_color:color,url:url,btn_text:string-100,btn_text_color:color,btn_bg_color:color,background_color:color,background_image:image-255,product_image:image-255,video_url:url,started_at:datetime,end_at:datetime,time_bg_color:color,time_font_color:color]" --vue
 
@@ -129,9 +129,9 @@ php artisan make:module WebsiteManagement/SideBanner "[title:string-255,banner_i
 
 php artisan make:module WebsiteManagement/CustomPage "[page_title:string-255,image:image-255,description:longtext,meta_title:string-255,meta_keyword:string-255,meta_description:text]" --vue
 
-php artisan make:module WebsiteManagement/Faq "[question:string-255,answer:longtext]" --vue
+// SKIP (core already has this table, see docs/finla.html): php artisan make:module WebsiteManagement/Faq "[question:string-255,answer:longtext]" --vue
 
-php artisan make:module WebsiteManagement/Testimonial "[customer_name:string-255,designation:string-255,customer_image:image-255,description:longtext,rating:decimal]" --vue
+// SKIP (core already has this table, see docs/finla.html): php artisan make:module WebsiteManagement/Testimonial "[customer_name:string-255,designation:string-255,customer_image:image-255,description:longtext,rating:decimal]" --vue
 
 php artisan make:module WebsiteManagement/VideoGallery "[title:string-255,source:text]" --vue
 
@@ -148,7 +148,7 @@ php artisan make:module WebsiteManagement/AboutPage "[section_title:string-255,s
 | cover some of general_infos. Remove GeneralInfo if you keep using it.
 */
 
-php artisan make:module SettingManagement/GeneralInfo "[company_name:string-255,tab_title:string-255,logo:image-255,logo_dark:image-255,fav_icon:image-255,short_description:longtext,contact:string-100,email:email,address:longtext,google_map_link:longtext,footer_copyright_text:string-255,payment_banner:image-255,guest_checkout:boolean-yes.no,play_store_link:url,app_store_link:url,custom_css:longtext,custom_js:longtext,header_script:longtext,footer_script:longtext,primary_color:color,secondary_color:color,tertiary_color:color,title_color:color,paragraph_color:color,border_color:color,meta_title:string-255,meta_keywords:string-255,meta_description:longtext,meta_og_title:string-255,meta_og_image:image-255,meta_og_description:longtext,facebook:url,instagram:url,twitter:url,linkedin:url,youtube:url,messenger:url,whatsapp:string-100,telegram:string-100,tiktok:url,pinterest:url,viber:string-100,google_analytic_status:boolean,google_analytic_tracking_id:string-255,google_tag_manager_status:boolean,google_tag_manager_id:string-255,fb_pixel_status:boolean,fb_pixel_app_id:string-255,fb_page_id:string-255,tawk_chat_status:boolean,tawk_chat_link:url,crisp_chat_status:boolean,crisp_website_id:string-255,messenger_chat_status:boolean,about_us:longtext,admin_login_bg_image:image-255,admin_login_bg_color:color]" --vue
+// SKIP (core already has this table, see docs/finla.html): php artisan make:module SettingManagement/GeneralInfo "[company_name:string-255,tab_title:string-255,logo:image-255,logo_dark:image-255,fav_icon:image-255,short_description:longtext,contact:string-100,email:email,address:longtext,google_map_link:longtext,footer_copyright_text:string-255,payment_banner:image-255,guest_checkout:boolean-yes.no,play_store_link:url,app_store_link:url,custom_css:longtext,custom_js:longtext,header_script:longtext,footer_script:longtext,primary_color:color,secondary_color:color,tertiary_color:color,title_color:color,paragraph_color:color,border_color:color,meta_title:string-255,meta_keywords:string-255,meta_description:longtext,meta_og_title:string-255,meta_og_image:image-255,meta_og_description:longtext,facebook:url,instagram:url,twitter:url,linkedin:url,youtube:url,messenger:url,whatsapp:string-100,telegram:string-100,tiktok:url,pinterest:url,viber:string-100,google_analytic_status:boolean,google_analytic_tracking_id:string-255,google_tag_manager_status:boolean,google_tag_manager_id:string-255,fb_pixel_status:boolean,fb_pixel_app_id:string-255,fb_page_id:string-255,tawk_chat_status:boolean,tawk_chat_link:url,crisp_chat_status:boolean,crisp_website_id:string-255,messenger_chat_status:boolean,about_us:longtext,admin_login_bg_image:image-255,admin_login_bg_color:color]" --vue
 
 php artisan make:module SettingManagement/GoogleRecaptcha "[captcha_site_key:string-255,captcha_secret_key:string-255]" --vue
 
@@ -161,29 +161,29 @@ php artisan make:module SettingManagement/SocialLogin "[fb_login_status:boolean,
 |--------------------------------------------------------------------------
 */
 
-php artisan make:module ProductManagement/Category "[name:string-255,icon:image-255,banner_image:image-255,featured:boolean,show_on_navbar:boolean-yes.no,serial:integer]" --vue
+// SKIP (core already has this table, see docs/finla.html): php artisan make:module ProductManagement/Category "[name:string-255,icon:image-255,banner_image:image-255,featured:boolean,show_on_navbar:boolean-yes.no,serial:integer]" --vue
 
-php artisan make:module ProductManagement/Subcategory "[category_id:bigint{ProductManagement/Category},name:string-255,icon:image-255,image:image-255,featured:boolean]" --vue
+// SKIP (core already has this table, see docs/finla.html): php artisan make:module ProductManagement/Subcategory "[category_id:bigint{ProductManagement/Category},name:string-255,icon:image-255,image:image-255,featured:boolean]" --vue
 
-php artisan make:module ProductManagement/ChildCategory "[category_id:bigint{ProductManagement/Category},subcategory_id:bigint{ProductManagement/Subcategory},name:string-255]" --vue
+// SKIP (core already has this table, see docs/finla.html): php artisan make:module ProductManagement/ChildCategory "[category_id:bigint{ProductManagement/Category},subcategory_id:bigint{ProductManagement/Subcategory},name:string-255]" --vue
 
 php artisan make:module ProductManagement/Brand "[name:string-255,logo:image-255,banner:image-255,categories:json,subcategories:json,childcategories:json,featured:boolean,serial:integer]" --vue
 
-php artisan make:module ProductManagement/Color "[name:string-255,code:color]" --vue
+// SKIP (core already has this table, see docs/finla.html): php artisan make:module ProductManagement/Color "[name:string-255,code:color]" --vue
 
 php artisan make:module ProductManagement/Flag "[name:string-255,icon:image-255,featured:boolean]" --vue
 
 php artisan make:module ProductManagement/ProductModel "[brand_id:bigint{ProductManagement/Brand},name:string-255,code:string-100]" --vue
 
-php artisan make:module ProductManagement/ProductSize "[name:string-255,serial:integer]" --vue
+// SKIP (core already has this table, see docs/finla.html): php artisan make:module ProductManagement/ProductSize "[name:string-255,serial:integer]" --vue
 
-php artisan make:table ProductManagement/ProductSize/ProductSizeValue "[product_size_id:bigint,name:string-255]"
+// SKIP (core already has this table, see docs/finla.html): php artisan make:table ProductManagement/ProductSize/ProductSizeValue "[product_size_id:bigint,name:string-255]"
 
 php artisan make:module ProductManagement/Unit "[name:string-255]" --vue
 
 php artisan make:module ProductManagement/ProductWarranty "[name:string-255,serial:integer]" --vue
 
-php artisan make:module ProductManagement/Product "[category_id:bigint{ProductManagement/Category},subcategory_id:bigint{ProductManagement/Subcategory},childcategory_id:bigint{ProductManagement/ChildCategory},brand_id:bigint{ProductManagement/Brand},model_id:bigint{ProductManagement/ProductModel},unit_id:bigint{ProductManagement/Unit},warranty_id:bigint{ProductManagement/ProductWarranty},flag_id:bigint{ProductManagement/Flag},store_id:bigint,name:string-255,product_type:string-100,code:string-100,image:image-255,multiple_images:images,short_description:longtext,description:longtext,size_chart:longtext,specification:longtext,warranty_policy:longtext,chest:string-100,length:string-100,sleeve:string-100,waist:string-100,weight:string-100,size_ratio:string-100,fabrication:text,fabrication_gsm_ounce:string-100,contact_number:string-60,price:double,discount_price:double,stock:double,low_stock:integer,reward_points:integer,avg_cost_price:double,last_purchase_price:double,average_costing_price:double,tags:json,video_url:url,is_product_qty_multiply:boolean,has_variant:boolean,is_demo:boolean,is_package:boolean,meta_title:string-255,meta_keywords:string-255,meta_description:text]" --vue
+// SKIP (core already has this table, see docs/finla.html): php artisan make:module ProductManagement/Product "[category_id:bigint{ProductManagement/Category},subcategory_id:bigint{ProductManagement/Subcategory},childcategory_id:bigint{ProductManagement/ChildCategory},brand_id:bigint{ProductManagement/Brand},model_id:bigint{ProductManagement/ProductModel},unit_id:bigint{ProductManagement/Unit},warranty_id:bigint{ProductManagement/ProductWarranty},flag_id:bigint{ProductManagement/Flag},store_id:bigint,name:string-255,product_type:string-100,code:string-100,image:image-255,multiple_images:images,short_description:longtext,description:longtext,size_chart:longtext,specification:longtext,warranty_policy:longtext,chest:string-100,length:string-100,sleeve:string-100,waist:string-100,weight:string-100,size_ratio:string-100,fabrication:text,fabrication_gsm_ounce:string-100,contact_number:string-60,price:double,discount_price:double,stock:double,low_stock:integer,reward_points:integer,avg_cost_price:double,last_purchase_price:double,average_costing_price:double,tags:json,video_url:url,is_product_qty_multiply:boolean,has_variant:boolean,is_demo:boolean,is_package:boolean,meta_title:string-255,meta_keywords:string-255,meta_description:text]" --vue
 
 php artisan make:table ProductManagement/Product/ProductImage "[product_id:bigint,image:string-255]"
 
@@ -193,7 +193,7 @@ php artisan make:table ProductManagement/Product/PackageProductItem "[package_pr
 
 php artisan make:table ProductManagement/Product/WishList "[user_id:bigint,product_id:bigint]"
 
-php artisan make:module ProductManagement/ProductReview "[product_id:bigint{ProductManagement/Product},user_id:bigint{UserManagement/User},rating:decimal,review:longtext,reply:longtext,review_status:enum-pending.approved]" --vue
+// SKIP (core already has this table, see docs/finla.html): php artisan make:module ProductManagement/ProductReview "[product_id:bigint{ProductManagement/Product},user_id:bigint{UserManagement/User},rating:decimal,review:longtext,reply:longtext,review_status:enum-pending.approved]" --vue
 
 php artisan make:module ProductManagement/ProductQuestionAnswer "[product_id:bigint{ProductManagement/Product},full_name:string-255,email:email,question:longtext,answer:longtext]" --vue
 
@@ -238,9 +238,9 @@ php artisan make:module InventoryManagement/ProductStock "[product_id:bigint{Pro
 | created_by is covered by the generator's "creator" column.
 */
 
-php artisan make:module OrderManagement/Order "[order_no:string-100,user_id:bigint{UserManagement/User},outlet_id:bigint{WebsiteManagement/Outlet},customer_src_type_id:bigint{CrmManagement/CustomerSourceType},order_date:datetime,estimated_dd:date,delivery_date:datetime,delivery_method:enum-home_delivery.store_pickup.pos_handover,payment_method:enum-cod.bkash.nagad.card.bank.sslcommerz.paypal.stripe,payment_status:enum-unpaid.success.failed,trx_id:string-255,bank_tran_id:string-255,order_status:enum-pending.confirmed.processing.shipped.delivered.cancelled.returned,sub_total:double,coupon_code:string-100,reference_code:string-100,discount:double,delivery_fee:double,vat:double,tax:double,coupon_price:double,coupon_discount:double,round_off:double,total:double,invoice_no:string-100,invoice_date:timestamp,invoice_generated:boolean,order_from:enum-web.app.pos.social,order_source:enum-ecommerce.pos,order_note:longtext,order_remarks:longtext,complete_order:boolean]" --vue
+// SKIP (core already has this table, see docs/finla.html): php artisan make:module OrderManagement/Order "[order_no:string-100,user_id:bigint{UserManagement/User},outlet_id:bigint{WebsiteManagement/Outlet},customer_src_type_id:bigint{CrmManagement/CustomerSourceType},order_date:datetime,estimated_dd:date,delivery_date:datetime,delivery_method:enum-home_delivery.store_pickup.pos_handover,payment_method:enum-cod.bkash.nagad.card.bank.sslcommerz.paypal.stripe,payment_status:enum-unpaid.success.failed,trx_id:string-255,bank_tran_id:string-255,order_status:enum-pending.confirmed.processing.shipped.delivered.cancelled.returned,sub_total:double,coupon_code:string-100,reference_code:string-100,discount:double,delivery_fee:double,vat:double,tax:double,coupon_price:double,coupon_discount:double,round_off:double,total:double,invoice_no:string-100,invoice_date:timestamp,invoice_generated:boolean,order_from:enum-web.app.pos.social,order_source:enum-ecommerce.pos,order_note:longtext,order_remarks:longtext,complete_order:boolean]" --vue
 
-php artisan make:table OrderManagement/Order/OrderDetail "[order_id:bigint,product_id:bigint,store_id:bigint,warehouse_id:bigint,warehouse_room_id:bigint,warehouse_room_carton_id:bigint,color_id:bigint,size_id:bigint,region_id:bigint,sim_id:bigint,storage_id:bigint,warranty_id:bigint,device_condition_id:bigint,unit_id:bigint,qty:double,unit_price:double,total_price:double,special_discount:double,reward_points:integer,avg_cost_price:double]"
+// SKIP (core already has this table, see docs/finla.html): php artisan make:table OrderManagement/Order/OrderDetail "[order_id:bigint,product_id:bigint,store_id:bigint,warehouse_id:bigint,warehouse_room_id:bigint,warehouse_room_carton_id:bigint,color_id:bigint,size_id:bigint,region_id:bigint,sim_id:bigint,storage_id:bigint,warranty_id:bigint,device_condition_id:bigint,unit_id:bigint,qty:double,unit_price:double,total_price:double,special_discount:double,reward_points:integer,avg_cost_price:double]"
 
 php artisan make:table OrderManagement/Order/ShippingInfo "[order_id:bigint,full_name:string-255,phone:string-60,email:string-255,gender:string-20,address:string-255,thana:string-100,post_code:string-20,city:string-100,country:string-100]"
 
@@ -295,7 +295,7 @@ php artisan make:module AccountManagement/MoneyDeposit "[deposit_date:date,refer
 
 php artisan make:module AccountManagement/MoneyTransfer "[transfer_code:string-100,transfer_date:date,reference_no:string-100,debit_account_id:bigint,credit_account_id:bigint,amount:double,note:text]" --vue
 
-php artisan make:module AccountManagement/CustomerPayment "[customer_id:bigint{CrmManagement/Customer},orderpayment_id:bigint,payment_date:date,payment_type:string-150,payment:double,payment_note:text]" --vue
+php artisan make:module AccountManagement/CustomerPayment "[customer_id:bigint{CustomerManagement/Customer},orderpayment_id:bigint,payment_date:date,payment_type:string-150,payment:double,payment_note:text]" --vue
 
 php artisan make:module AccountManagement/SupplierPayment "[supplier_id:bigint{InventoryManagement/ProductSupplier},purchasepayment_id:bigint,payment_date:date,payment_type:string-100,payment:double,payment_note:text]" --vue
 
@@ -348,7 +348,7 @@ php artisan make:table MlmManagement/MlmWithdrawalRequest/MlmWithdrawalHistory "
 | notifications -> push_notifications (avoids Laravel's own notifications table).
 */
 
-php artisan make:module MarketingManagement/PromoCode "[title:string-255,code:string-100,icon:image-255,description:longtext,effective_date:date,expire_date:date,type:enum-amount.percentage,value:double,minimum_order_amount:double]" --vue
+// SKIP (core already has this table, see docs/finla.html): php artisan make:module MarketingManagement/PromoCode "[title:string-255,code:string-100,icon:image-255,description:longtext,effective_date:date,expire_date:date,type:enum-amount.percentage,value:double,minimum_order_amount:double]" --vue
 
 php artisan make:module MarketingManagement/PushNotification "[title:string-255,server_key:string-255,fcm_url:url,topic:string-255,description:longtext]" --vue
 
@@ -359,3 +359,18 @@ php artisan make:module MarketingManagement/SmsTemplate "[title:string-255,descr
 php artisan make:module MarketingManagement/SmsHistory "[template_id:bigint{MarketingManagement/SmsTemplate},template_title:string-255,template_description:longtext,sending_type:enum-individual.everyone,individual_contact:string-255,sms_receivers:enum-no_order.having_orders,min_order:double,max_order:double,min_order_value:double,max_order_value:double]" --vue
 
 php artisan make:module MarketingManagement/EmailTemplate "[title:string-255,type:string-100,template_image:image-255,serial:integer]" --vue
+
+
+/*
+|--------------------------------------------------------------------------
+| Order Management — returns, refunds, exchanges   (added for the Professional panel)
+|--------------------------------------------------------------------------
+| Order itself is the core module (orders table); these three follow an order
+| after delivery. Order of lines matters: refund points to a return.
+*/
+
+php artisan make:module OrderManagement/OrderReturn "[return_no:string-100,order_id:bigint{OrderManagement/Order},customer_name:string-255,customer_phone:string-60,reason:enum-damaged.wrong_item.not_as_described.size_issue.changed_mind.other,return_status:enum-requested.approved.pickup_scheduled.received.rejected.completed,return_date:date,quantity:integer,return_amount:double,pickup_address:text,items_note:text,admin_note:text]" --vue
+
+php artisan make:module OrderManagement/OrderRefund "[refund_no:string-100,order_id:bigint{OrderManagement/Order},order_return_id:bigint{OrderManagement/OrderReturn},customer_name:string-255,customer_phone:string-60,refund_method:enum-original_payment.cash.bkash.nagad.bank.store_credit,refund_status:enum-pending.approved.processed.rejected,refund_date:date,refund_amount:double,trx_id:string-255,reason:text,note:text]" --vue
+
+php artisan make:module OrderManagement/OrderExchange "[exchange_no:string-100,order_id:bigint{OrderManagement/Order},order_return_id:bigint{OrderManagement/OrderReturn},old_product_id:bigint{ProductManagement/Product},new_product_id:bigint{ProductManagement/Product},customer_name:string-255,customer_phone:string-60,exchange_status:enum-requested.approved.shipped.completed.rejected,exchange_date:date,price_difference:double,reason:text,note:text]" --vue
